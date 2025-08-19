@@ -9,13 +9,13 @@ export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
-    console.log("❌ Unauthorized access attempt");
+    // console.log("❌ Unauthorized access attempt");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const userId = session.user._id;
 
-  console.error("Fetching pending assignments for user:", userId);
+  // console.log("Fetching pending assignments for user:", userId);
 
   await connectDB();
 
@@ -28,7 +28,7 @@ export async function GET(req: NextRequest) {
 
     const courseIds = user.myCourses.map((course: any) => course);
 
-    console.error("Courses found:", courseIds);
+    // console.log("Courses found:", courseIds);
 
     const pendingAssignments = await Assignment.find({
       courseId: { $in: courseIds },
@@ -37,11 +37,11 @@ export async function GET(req: NextRequest) {
       .limit(10)
       .lean(); // Convert to plain objects
 
-    console.error("Assignments found:", pendingAssignments.length);
+    // console.log("Assignments found:", pendingAssignments.length);
 
     return NextResponse.json(pendingAssignments);
   } catch (error) {
-    console.error("Error fetching pending assignments:", error);
+    // console.log("Error fetching pending assignments:", error);
     return NextResponse.json(
       { message: "Error fetching pending assignments", error },
       { status: 500 }

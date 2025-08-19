@@ -13,10 +13,12 @@ import Image from "next/image";
 import { CheckCheck, UserCircle2Icon } from "lucide-react";
 import Link from "next/link";
 import AssignmentDetailModal from "@components/dashboard/AssignmentDetail";
-import { useParams } from "next/navigation";
+import { useParams, usePathname } from "next/navigation";
+import ErrorBox from "@components/ErrorBox";
 
 const PendingAssignmentsPage: FC = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const pathname = usePathname();
   const [selectedAssignment, setSelectedAssignment] =
     useState<MutableAssignment | null>(null);
   const { submittedAssignments } = useSelector(
@@ -31,10 +33,10 @@ const PendingAssignmentsPage: FC = () => {
     if (!data || data.length === 0) {
       dispatch(fetchpendingAssignments());
     }
-  }, [dispatch, data]);
+  }, [dispatch, pathname]);
 
   return !selectedAssignment ? (
-    <main className="px-4 py-6 min-h-screen bg-white dark:bg-black text-black dark:text-white">
+    <main className="max-w-3xl w-full mx-auto bg-white dark:bg-opacityPrimary md:p-6 p-3 rounded-lg shadow-lg dark:border border-white/40 flex-1 my-6 relative !pb-16">
       <h1 className="text-3xl font-bold mb-6 text-darkPrimary dark:text-primary">
         Pending Assignments
       </h1>
@@ -43,7 +45,7 @@ const PendingAssignmentsPage: FC = () => {
           Array.from({ length: 4 }).map((_, index) => (
             <div
               key={index}
-              className="p-4 rounded-lg bg-zinc-100 dark:bg-zinc-900 border dark:border-white/30"
+              className="p-4 rounded-lg bg-zinc-100 dark:bg-opacityPrimary border dark:border-white/30"
             >
               <LineSkeleton index={3} assignment={true} />
             </div>
@@ -119,7 +121,7 @@ const PendingAssignmentsPage: FC = () => {
                       {assignment.createdBy.name}
                     </p>
                     <p className="body-2 text-gray-600 dark:text-gray-400 group-hover:underline">
-                      {assignment.createdBy.email}
+                      {assignment.createdBy.about}
                     </p>
                   </div>
                 </Link>
@@ -135,27 +137,7 @@ const PendingAssignmentsPage: FC = () => {
         )}
       </section>
 
-      {error && (
-        <div className="mt-8 p-4 bg-red-100 text-red-700 rounded-md border border-red-300 dark:bg-red-900 dark:text-red-200 dark:border-red-600">
-          <p className="body-2 font-medium">
-            Server error: Could not fetch assignments.
-          </p>
-          <p className="body-2">
-            Please contact{" "}
-            <a
-              href={`mailto:miracleibanze@gmail.com?subject=${encodeURIComponent(
-                "Assignment fetch fail"
-              )}&body=${encodeURIComponent(
-                "I'm facing an issue with loading assignments."
-              )}`}
-              className="underline"
-            >
-              miracleibanze@gmail.com
-            </a>{" "}
-            for support.
-          </p>
-        </div>
-      )}
+      {error && <ErrorBox />}
     </main>
   ) : (
     <AssignmentDetailModal

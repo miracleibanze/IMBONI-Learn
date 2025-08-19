@@ -1,6 +1,8 @@
 import { FC } from "react";
 import { CourseDocument, DetailedCourseDocument } from "@lib/models/Course";
 import Image from "next/image";
+import { Crown } from "lucide-react";
+import { useSession } from "next-auth/react";
 
 interface CourseCardProps {
   course: DetailedCourseDocument;
@@ -15,23 +17,30 @@ const CourseCard: FC<CourseCardProps> = ({
   created = false,
   searched,
 }) => {
+  const { data: session } = useSession();
   return (
     <div className="shrink-0 md:w-64 w-full h-full bg-white dark:bg-zinc-900 shadow-md rounded-lg overflow-hidden border border-gray-200  dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col">
       <div className="relative w-full bg-lightPrimary dark:bg-darkPrimary aspect-[3/2]">
         <Image
           src="/logo.png"
           alt={course.title}
-          layout="fill"
-          objectFit="contain"
-          className="p-5"
+          className="p-5 w-full h-full object-contain"
+          width={400}
+          height={190}
         />
         {course.status === "Published" ? (
-          purchased ? (
+          course.plan === "pro" ? (
+            <Crown className="absolute top-2 right-2 md:w-10 md:h-10 w-8 h-8 md:p-2 p-1.5 rounded-full bg-yellow-400 text-black" />
+          ) : purchased ? (
             <div className="absolute top-2 left-2 py-1 px-3 rounded-full bg-secondary text-black/90 font-semibold">
               {created ? "Created" : "Enrolled"}
             </div>
-          ) : (
+          ) : course.price === 0 ? (
             <div className="absolute top-2 right-2 py-1 px-3 rounded-full bg-opacityPrimary text-white font-semibold border border-secondary">
+              Free
+            </div>
+          ) : (
+            <div className="absolute top-2 left-2 py-1 px-3 rounded-full bg-secondary text-black/90 font-semibold">
               ${course.price}
             </div>
           )
@@ -40,6 +49,12 @@ const CourseCard: FC<CourseCardProps> = ({
             {created ? "Draft" : "Not available"}
           </div>
         )}
+        {course.instructor?._id === session?.user._id &&
+          course.students.length > 0 && (
+            <div className="absolute bottom-2 left-2 truncate py-1 px-3 rounded-full bg-zinc-300 text-black/90 font-semibold">
+              {`${course.students.length} students`}
+            </div>
+          )}
       </div>
       <div className="md:p-4 p-2 flex-1 h-full">
         <h3 className="text-lg font-semibold leading-tight truncate-two-lines">

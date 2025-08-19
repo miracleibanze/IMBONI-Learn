@@ -8,6 +8,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { fetchCoursesCreated } from "@redux/slices/coursesSlice";
 import { Question } from "@type/Assignment";
 import { Trash2 } from "lucide-react";
+import { useSession } from "next-auth/react";
 
 export default function AssignmentForm() {
   const searchParams = useSearchParams();
@@ -27,6 +28,7 @@ export default function AssignmentForm() {
   const { coursesCreated } = useSelector((state: RootState) => state.courses);
   const pathname = usePathname();
   const router = useRouter();
+  const { data: session } = useSession();
   const dispatch = useDispatch<AppDispatch>();
 
   useEffect(() => {
@@ -145,9 +147,9 @@ export default function AssignmentForm() {
       });
 
       alert("Assignment created successfully");
-      router.push(`/iLearn`);
+      router.push(`/iLearn/${session?.user.role}/assignments`);
     } catch (error: any) {
-      console.error(error);
+      // console.log(error);
       alert(error.response?.data?.error || "Failed to create assignment");
     }
   };

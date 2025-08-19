@@ -30,6 +30,7 @@ export interface CourseDocument extends Document {
   language: string;
   level: "Beginner" | "Intermediate" | "Advanced";
   price: number;
+  plan: string;
   status: "Draft" | "Published";
   students: string[]; // Array of User _ids who enrolled in the course
   tags: string[];
@@ -47,6 +48,7 @@ export interface DetailedCourseDocument extends Document {
   language: string;
   level: "Beginner" | "Intermediate" | "Advanced";
   price: number;
+  plan: string;
   status: "Draft" | "Published";
   students: string[]; // Array of User _ids who enrolled in the course
   tags: string[];
@@ -69,6 +71,7 @@ const CourseSchema = new Schema(
     level: { type: String },
     language: { type: String },
     price: { type: Number },
+    plan: { type: String, default: "basic" },
     thumbnail: { type: String },
     status: { type: String, enum: ["Draft", "Published"], default: "Draft" },
     tags: [{ type: String }],

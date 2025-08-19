@@ -11,7 +11,7 @@ const ErrorBox = () => {
         Please contact{" "}
         <a
           href={`mailto:miracleibanze@gmail.com?subject=${encodeURIComponent(
-            "Assignment fetch fail"
+            "Website fail to fetch data"
           )}&body=${encodeURIComponent(
             `I'm facing an issue with loading data on page ${pathname}.`
           )}`}

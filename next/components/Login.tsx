@@ -32,10 +32,10 @@ const LoginComponent: FC = () => {
       setError(result.error);
     } else {
       const userSession = await getSession(); // Retrieve session after login
-      console.log(userSession);
+      // console.log(userSession);
       if (userSession) {
         localStorage.setItem("learnTech", JSON.stringify(userSession.user)); // Save to localStorage
-        console.log("Session saved to localStorage");
+        // console.log("Session saved to localStorage");
       }
 
       redirect(callBackUrl); // Redirect on success
@@ -110,7 +110,7 @@ const LoginComponent: FC = () => {
               name="show"
               className="max-w-8 m-2"
               onChange={(event) => {
-                console.log(event.target.checked);
+                // console.log(event.target.checked);
                 setShowPassword(event.target.checked);
               }}
             />

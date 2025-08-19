@@ -13,7 +13,7 @@ export async function GET(req: Request) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      console.log("❌ Unauthorized access attempt");
+      // console.log("❌ Unauthorized access attempt");
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const userId = session?.user._id;
@@ -24,6 +24,8 @@ export async function GET(req: Request) {
     if (!user) {
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
+
+    // console.log("user is : ", user.image);
 
     return NextResponse.json(user);
   } catch (error) {
@@ -47,10 +49,31 @@ export async function PUT(req: NextRequest) {
   try {
     const updates = await req.json();
 
-    console.log("updates: ", updates);
+    // console.log("updates: ", updates);
+    // console.log("user :", userId);
 
+    if (!userId) {
+      const updatedUser = await User.findByIdAndUpdate(session.user._id, {
+        $set: updates,
+      })
+        .lean()
+        .exec();
+
+      if (!updatedUser) {
+        return NextResponse.json(
+          { message: "User not found" },
+          { status: 404 }
+        );
+      }
+
+      // // console.log("Update user : ", updatedUser);
+
+      return NextResponse.json(updatedUser);
+    }
+    // console.log("userId is : ", userId);
+    // console.log("updates are : ", updates);
     const updatedUser = await User.findByIdAndUpdate(
-      userId ? userId : session.user._id,
+      userId,
       { $set: updates },
       { new: true }
     )
@@ -63,11 +86,9 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
     }
 
-    // console.log("Update user : ", updatedUser);
-
-    return NextResponse.json(updatedUser);
+    return NextResponse.json({ status: 200 });
   } catch (error) {
-    console.error("Failed to update user:", error);
+    // console.log("Failed to update user:", error);
     return NextResponse.json({ message: "Update failed" }, { status: 500 });
   }
 }

@@ -37,7 +37,7 @@ const SendJoinRequest: FC<Props> = ({ course, close }) => {
         body: JSON.stringify({
           courseId: course._id,
           courseName: course.title,
-          instructorId: course.instructor.id,
+          instructorId: course.instructor._id,
           instructorName: course.instructor.name,
           coursePrice: course.price,
         }),

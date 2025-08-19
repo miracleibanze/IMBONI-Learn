@@ -19,7 +19,7 @@ export default function CourseForm() {
   const [price, setPrice] = useState(0);
   const [thumbnail, setThumbnail] = useState("");
   const [tags, setTags] = useState("");
-  const [status, setStatus] = useState<"Draft" | "Published">("Draft");
+  const [isSubmiting, setIsSubmiting] = useState(false);
 
   const [chapters, setChapters] = useState([
     { title: "", description: "", order: 1, content: "" },
@@ -47,6 +47,7 @@ export default function CourseForm() {
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
+    setIsSubmiting(true);
     e.preventDefault();
 
     const courseData = {
@@ -58,16 +59,17 @@ export default function CourseForm() {
       price,
       thumbnail,
       tags: tags.split(",").map((tag) => tag.trim()),
-      status,
       chapters,
     };
 
     try {
       const response = await axios.post("/api/courses/create", courseData);
-      router.push(`/iLearn/my-courses/${response.data._id}`);
+      router.push(`/iLearn/${session?.user.role}/courses/${response.data._id}`);
     } catch (error: any) {
-      console.error("Failed to create course:", error);
+      // console.log("Failed to create course:", error);
       alert(error.response?.data?.error || "Failed to create course.");
+    } finally {
+      setIsSubmiting(false);
     }
   };
 
@@ -175,19 +177,6 @@ export default function CourseForm() {
           />
         </div>
 
-        {/* Status */}
-        <div>
-          <label className="block font-medium mb-1">Status</label>
-          <select
-            value={status}
-            onChange={(e) => setStatus(e.target.value as any)}
-            className="w-full dark:bg-white/10 border border-opacityPrimary p-2 rounded outline-none"
-          >
-            <option value="Draft">Draft</option>
-            <option value="Published">Published</option>
-          </select>
-        </div>
-
         {/* Chapters */}
         <h2 className="text-2xl font-semibold mt-6">Chapters</h2>
         {chapters.map((chapter, index) => (
@@ -267,7 +256,7 @@ export default function CourseForm() {
           type="submit"
           className="bg-secondary text-white px-6 py-2 rounded mx-3"
         >
-          Create Course
+          {isSubmiting ? "Creating..." : "Create Course"}
         </button>
       </form>
     </div>

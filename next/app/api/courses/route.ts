@@ -21,12 +21,13 @@ export async function GET(req: Request) {
         $or: [{ title: { $regex: regex } }, { description: { $regex: regex } }],
       })
         .populate("instructor", "name picture email") // Optional
+        .select("-chapters")
         .skip(skip)
         .limit(limit);
 
       return NextResponse.json(courses, { status: 200 });
     } catch (error) {
-      console.error("[SEARCH COURSES ERROR]", error);
+      // console.log("[SEARCH COURSES ERROR]", error);
       return NextResponse.json(
         { message: "Error searching courses" },
         { status: 500 }
@@ -42,16 +43,16 @@ export async function GET(req: Request) {
       }
 
       const courses = await Course.find(query)
-        .select("title description status createdAt")
+        .select("title description students status createdAt plan")
         .skip(skip)
         .limit(limit)
         .sort({ createdAt: -1 });
 
-      console.log("courses found : ", courses);
+      // console.log("courses found : ", courses);
 
       return NextResponse.json(courses, { status: 200 });
     } catch (error) {
-      console.error("🚨 Error fetching courses:", error);
+      // console.log("🚨 Error fetching courses:", error);
       return NextResponse.json(
         { success: false, message: "Failed to fetch courses" },
         { status: 500 }
@@ -64,7 +65,7 @@ export async function POST() {
   try {
     await connectDB();
 
-    console.error("fetching top courses");
+    // console.log("fetching top courses");
     let topCourses = await Course.aggregate([
       // Ensure students array exists
       {
@@ -121,6 +122,7 @@ export async function POST() {
           level: 1,
           price: 1,
           status: 1,
+          plan: 1,
           students: 1,
           tags: 1,
           thumbnail: 1,
@@ -133,20 +135,21 @@ export async function POST() {
       },
     ]);
     // If not enough courses, return random 4 from all available
-    if (topCourses.length < 4) {
-      const allCourses = await Course.find({})
-        .populate("instructor", "_id name email picture")
-        .limit(4)
-        .lean();
-      topCourses = allCourses;
-    }
-    console.log("fetched courses in top courses: ", topCourses.length);
+    // if (topCourses.length < 4) {
+    //   const allCourses = await Course.find({})
+    //     .populate("instructor", "_id name email picture")
+    //     .select("-chapters")
+    //     .limit(4)
+    //     .lean();
+    //   topCourses = allCourses;
+    // }
+    // console.log("fetched courses in top courses: ", topCourses.length);
     return NextResponse.json(
       { success: true, data: topCourses },
       { status: 200 }
     );
   } catch (error) {
-    console.error("🚨 Error fetching top courses:", error);
+    // console.log("🚨 Error fetching top courses:", error);
     return NextResponse.json(
       { success: false, message: "Failed to fetch top courses" },
       { status: 500 }
@@ -182,7 +185,7 @@ export async function POST() {
 
 //     return NextResponse.json(courses, { status: 200 });
 //   } catch (error) {
-//     console.error("[GET COURSES ERROR]", error);
+//     // console.log("[GET COURSES ERROR]", error);
 //     return NextResponse.json({ message: "Error fetching courses" }, { status: 500 });
 //   }
 // }

@@ -15,18 +15,18 @@ import Link from "next/link";
 
 export const pricingPlans = [
   {
-    title: "Basic Plan",
-    price: "$19.99/month",
+    title: "Basic",
+    price: 40000,
     description: "Access all courses with limited features.",
   },
   {
-    title: "Pro Plan",
-    price: "$49.99/month",
+    title: "Pro",
+    price: 120000,
     description: "Access all courses and premium features.",
   },
   {
     title: "Single Course",
-    price: "$9.99/course",
+    price: 20000,
     description: "Purchase a single course.",
   },
 ];
@@ -35,6 +35,7 @@ const AdminSubscriptions = () => {
   const { students, loading } = useSelector(
     (state: RootState) => state.user.allUsers
   );
+  const [studentsList, setStudentsList] = useState(students);
   const dispatch = useDispatch<AppDispatch>();
   const pathname = usePathname();
   const [pageIndex, setPageIndex] = useState(0);
@@ -42,25 +43,33 @@ const AdminSubscriptions = () => {
   useEffect(() => {
     dispatch(fetchStudents({ index: pageIndex }));
   }, [pageIndex, dispatch, pathname]);
+  useEffect(() => {
+    setStudentsList(students);
+  }, [students]);
 
   // const fetchStudents = async () => {
   //   try {
   //     const { data } = await axios.get("/api/students/index");
   //     setStudents(data);
   //   } catch (error) {
-  //     console.error("Error fetching students", error);
+  //     // console.log("Error fetching students", error);
   //   } finally {
   //     setLoading(false);
   //   }
   // };
 
-  const updateSubscription = async (userId: string, plan: string) => {
+  const updateSubscription = async (
+    userId: string,
+    value: string | number,
+    field: string
+  ) => {
     dispatch(
       updateOtherUserField({
-        updates: { subscriptionPlan: plan },
+        updates: { [field]: value },
         userId: userId,
       })
     );
+    dispatch(fetchStudents({ index: pageIndex }));
   };
 
   return (
@@ -93,46 +102,88 @@ const AdminSubscriptions = () => {
                     <td className="border border-gray-300 p-2">...</td>
                   </tr>
                 ))
-              : students.map((student: any, index) => (
-                  <tr key={student._id}>
-                    <td className="border p-2">
-                      {pageIndex * 12 + index + 1}.
-                    </td>
-                    <td className="border text-sm p-2 text-sky-600 dark:text-sky-400 hover:underline">
-                      <Link href={`/iLearn/profile/${student.username}`}>
-                        {student.name}
-                      </Link>
-                    </td>
-                    <td className="border p-2">{student.email}</td>
-                    <td className="border p-2">{student.fees}</td>
-                    <td className="border !p-0">
-                      <select
-                        className="border p-2 rounded w-full dark:bg-opacityPrimary"
-                        value={student.subscriptionPlan}
-                        onChange={(e) =>
-                          updateSubscription(student._id, e.target.value)
-                        }
+              : studentsList.map((student: any, index) => {
+                  const plan = pricingPlans.find(
+                    (item) => item.title === "Pro"
+                  );
+                  return (
+                    <tr key={student._id}>
+                      <td className="border p-2">
+                        {pageIndex * 12 + index + 1}.
+                      </td>
+                      <td className="border text-sm p-2 text-sky-600 dark:text-sky-400 hover:underline">
+                        <Link href={`/iLearn/profile/${student.username}`}>
+                          {student.name}
+                        </Link>
+                      </td>
+                      <td className="border p-2">{student.email}</td>
+                      <td
+                        className={`border !p-0 ${
+                          plan &&
+                          student.fees > plan.price &&
+                          student.subscriptionPlan === "Basic"
+                            ? "bg-yellow-400"
+                            : ""
+                        }`}
                       >
-                        {pricingPlans.map((plan) => (
-                          <option
-                            key={plan.title}
-                            value={plan.title}
-                            className="w-full flex justify-between items-center gap-3 text-black"
-                          >
-                            <span>{plan.title}</span>
-                            <span>
-                              {plan.title === student.subscriptionPlan ? (
-                                <Check />
-                              ) : (
-                                <Dot />
-                              )}
-                            </span>
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                ))}
+                        <input
+                          type="string"
+                          value={student.fees}
+                          className="w-full p-2 rounded dark:bg-opacityPrimary"
+                          onChange={(e) => {
+                            setStudentsList((prev) =>
+                              prev.map((item: any) =>
+                                item._id === student._id
+                                  ? { ...item, fees: e.target.value }
+                                  : item
+                              )
+                            );
+                          }}
+                          onBlur={(e) => {
+                            updateSubscription(
+                              student._id,
+                              parseInt(e.target.value),
+                              "fees"
+                            );
+                            e.target.value = Number(
+                              e.target.value
+                            ).toLocaleString("en-US");
+                          }}
+                        />
+                      </td>
+                      <td className="border !p-0">
+                        <select
+                          className="border p-2 rounded w-full dark:bg-opacityPrimary"
+                          value={student.subscriptionPlan}
+                          onChange={(e) =>
+                            updateSubscription(
+                              student._id,
+                              e.target.value,
+                              "subscriptionPlan"
+                            )
+                          }
+                        >
+                          {pricingPlans.map((plan) => (
+                            <option
+                              key={plan.title}
+                              value={plan.title}
+                              className="w-full flex justify-between items-center gap-3 text-black"
+                            >
+                              <span>{`${plan.title} Plan`}</span>
+                              <span>
+                                {plan.title === student.subscriptionPlan ? (
+                                  <Check />
+                                ) : (
+                                  <Dot />
+                                )}
+                              </span>
+                            </option>
+                          ))}
+                        </select>
+                      </td>
+                    </tr>
+                  );
+                })}
           </tbody>
         </table>
       </div>

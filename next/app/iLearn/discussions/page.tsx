@@ -14,6 +14,7 @@ import {
   removeUnreadMessage,
 } from "@redux/slices/NotificationsSlice";
 import { ChevronsDown } from "lucide-react";
+import ErrorBox from "@components/ErrorBox";
 
 export default function ConversationPage() {
   const { data: session } = useSession();
@@ -133,7 +134,7 @@ export default function ConversationPage() {
       const res = await axios.get(`http://localhost:5000/get-messages/${id}`);
       setMessages(res.data || []);
     } catch (err) {
-      console.error("Failed to fetch messages", err);
+      // console.log("Failed to fetch messages", err);
     }
   };
 
@@ -158,7 +159,7 @@ export default function ConversationPage() {
       setNewMessage("");
     } catch (err) {
       setError(true);
-      console.error("Message send error:", err);
+      // console.log("Message send error:", err);
     }
   };
 
@@ -257,9 +258,12 @@ export default function ConversationPage() {
             </p>
           )}
           {error && (
-            <p className="text-sm text-red-600 dark:text-red-400">
-              Failed to join conversation. Try again later!
-            </p>
+            <>
+              <p className="text-sm text-red-600 dark:text-red-400">
+                Failed to join conversation. Try again later!
+              </p>
+              <ErrorBox />
+            </>
           )}
           {showScrollButton && (
             <div className="fixed bottom-20 right-6 z-50">

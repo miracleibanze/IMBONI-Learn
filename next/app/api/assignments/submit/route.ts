@@ -10,7 +10,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { userId, type, name, assignmentId, answers, codeAnswer } = body;
 
-    // console.log(body);
+    // // console.log(body);
 
     if (!userId || !assignmentId || !type) {
       return NextResponse.json(
@@ -60,7 +60,7 @@ export async function POST(req: Request) {
       { status: 201 }
     );
   } catch (error) {
-    console.error("Answer submission error:", error);
+    // console.log("Answer submission error:", error);
     return NextResponse.json(
       { message: "Internal Server Error. Contact +250794881466 for help." },
       { status: 500 }
@@ -79,7 +79,7 @@ export async function PATCH(req: Request) {
     marks,
   };
 
-  // console.log("to update :", body);
+  // // console.log("to update :", body);
   const update = await Assignment.findByIdAndUpdate(
     assignmentId,
     { $push: { marks: mark } },
@@ -88,6 +88,6 @@ export async function PATCH(req: Request) {
 
   if (!update)
     return NextResponse.json({ error: "Not found" }, { status: 404 });
-  console.log("update :", update);
+  // console.log("update :", update);
   return NextResponse.json(update);
 }

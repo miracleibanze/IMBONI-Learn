@@ -9,10 +9,6 @@ export async function GET(req: Request) {
   const query = searchParams.get("q")?.trim() || null;
   const indexParam = searchParams.get("index") || "";
   const role = searchParams.get("role") || "";
-  console.error(
-    "users searchParams : ",
-    query && indexParam ? "true" : "false"
-  );
   if (query) {
     const index = parseInt(indexParam, 10);
     const limit = 12;
@@ -38,7 +34,7 @@ export async function GET(req: Request) {
 
       return NextResponse.json(users, { status: 200 });
     } catch (error) {
-      console.error("[SEARCH USERS ERROR]", error);
+      // console.log("[SEARCH USERS ERROR]", error);
       return NextResponse.json(
         { message: "Error searching users" },
         { status: 500 }
@@ -64,7 +60,7 @@ export async function GET(req: Request) {
           .limit(12)
           .exec();
 
-    // console.error("random Users found : ", users);
+    // // console.log("random Users found : ", users);
 
     return NextResponse.json(users, { status: 200 });
   }

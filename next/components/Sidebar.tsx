@@ -49,7 +49,7 @@ const Sidebar: FC<SidebarProps> = ({
   return (
     <>
       <div
-        className={`fixed inset-0 bg-black/60 md:hidden z-[100] ${
+        className={`fixed inset-0 bg-black/60 sm:hidden z-[100] ${
           !isOpenNavigation && "hidden"
         } `}
         onClick={handleToggleSidebar}
@@ -73,7 +73,7 @@ const Sidebar: FC<SidebarProps> = ({
               alt={Background.name}
               className="h-full object-cover object-left"
             />
-            <div className="absolute inset-0 bg-overlayPrimary dark:bg-opacityPrimary" />
+            <div className="absolute inset-0 bg-opacityPrimary dark:bg-opacityPrimary" />
           </div>
         )}
 
@@ -83,120 +83,86 @@ const Sidebar: FC<SidebarProps> = ({
               <Image
                 src="/logo.png"
                 alt="logo"
-                width={100}
+                width={400}
                 className="h-10 w-auto"
-                height={30}
+                height={90}
               />
             </div>
           </Link>
         </header>
-        <main className="overflow-hidden">
-          {/* <Link
-            onClick={handleLinkClick} // Close sidebar on link click
-            href={
-              user?.role === "student"
-                ? `/iLearn/${encodeURIComponent(user?.name as string)}?pin=${
-                    user?._id
-                  }`
-                : `/iLearn/${user?.role}/${encodeURIComponent(
-                    user?.name as string
-                  )}?pin=${user?._id}`
-            }
-          >
-            <div className="w-max mx-auto border border-white">
-              {user?.picture ? (
-                <Image
-                  src={user?.picture}
-                  alt="profile"
-                  width={80} // Set an appropriate width
-                  height={80} // Set an appropriate height
-                  className="w-[5rem] aspect-[9/12] object-cover"
-                />
-              ) : (
-                <div className="bg-zinc-300/50 aspect-square w-max h-[4rem] flex items-center justify-center">
-                  <i className="fas fa-user text-[3rem]"></i>
-                </div>
-              )}
-            </div>
-            <div className="text-center p-4">
-              <p className="body-1 leading-none">
-                {user?.name ? user?.name : "Loading..."}
-              </p>
-              <p className="text-[11px] text-white/90 mb-1">
-                {user?.email ? user?.email : "..."}
-              </p>
-              <button className="button border rounded-full !py-1 capitalize">
-                {user?.role ? user?.role : "..."}
-              </button>
-            </div>
-          </Link> */}
-          {!navbarBack.state ? (
-            <nav>
-              {status === "authenticated"
-                ? getLinks({ role: session?.user?.role }).map((link, index) => (
-                    <Link
-                      key={index}
-                      href={link.path || ""}
-                      onClick={handleLinkClick} // Close sidebar on link click
-                      className={`flex items-center space-x-2 py-2 px-4 text-sm ${
-                        pathname.startsWith(link.path) &&
-                        link.path !== "/iLearn"
-                          ? "border-l-4 border-secondary bg-lightPrimary pl-3"
-                          : Background
-                          ? "hover:bg-opacityPrimary"
-                          : "hover:bg-white/30"
-                      }
+        <main className="overflow-hidden flex flex-col overflow-y-auto">
+          {status === "authenticated"
+            ? getLinks({
+                role: session?.user?.role,
+                username: session?.user.username,
+              }).map((link, index) => (
+                <div
+                  key={index}
+                  className={`
+                     ${
+                       index ===
+                       getLinks({ role: session?.user?.role }).length - 1
+                         ? "mb-10"
+                         : ""
+                     }`}
+                >
+                  <Link
+                    href={link.path || ""}
+                    onClick={handleLinkClick} // Close sidebar on link click
+                    className={`flex items-center space-x-2 py-2 px-4 text-sm ${
+                      pathname.startsWith(link.path) && link.path !== "/iLearn"
+                        ? link.subLinks &&
+                          link?.subLinks.some(
+                            (item) =>
+                              pathname.startsWith(item.path) ||
+                              pathname.startsWith("/iLearn/profile/")
+                          )
+                          ? "border-l-4 border-secondary bg-white/20 underline underline-offset-4"
+                          : "border-l-4 border-secondary bg-lightPrimary pl-3"
+                        : Background
+                        ? "hover:bg-opacityPrimary"
+                        : "hover:bg-white/20"
+                    } 
                     ${
                       pathname === "/iLearn" &&
                       link.path === "/iLearn" &&
                       "border-l-4 border-secondary bg-primary pl-3"
-                    }
-                    `}
-                    >
-                      <link.icon className="w-5 h-5" />
-                      <span>{link.name}</span>
-                    </Link>
-                  ))
-                : Array.from({ length: 5 }).map((_, index) => (
-                    <div
-                      key={index}
-                      className={`h-8 px-4 bg-white/40 w-full mb-1`}
-                    />
-                  ))}
-            </nav>
-          ) : (
-            <>
-              <Link
-                href={navbarBack.url || ""}
-                className="w-full py-2 px-2 flex items-center gap-2"
-              >
-                <ArrowLeft />
-                {navbarBack.title}
-              </Link>
-
-              <div
-                className={`w-full flex flex-col h-full max-h-[20rem] overflow-y-auto`}
-              >
-                {navbarBack.list?.map((link, index) => (
-                  <Link
-                    key={index}
-                    href={(link.url as string) || ""}
-                    onClick={handleLinkClick} // Close sidebar on link click
-                    className={`flex items-center space-x-2 py-2 pl-6 text-sm ${
-                      pathname.startsWith(
-                        `${navbarBack.url}/${encodeURIComponent(link.url)}`
-                      )
-                        ? "underline"
-                        : ""
-                    }
-                    `}
+                    }`}
                   >
+                    <link.icon className="w-5 h-5" />
                     <span>{link.name}</span>
                   </Link>
-                ))}
-              </div>
-            </>
-          )}
+                  {pathname.startsWith(link.path) &&
+                    link.path !== "/iLearn" &&
+                    link.subLinks &&
+                    link.subLinks.length > 0 && (
+                      <div className="w-full flex flex-col pl-3 ml-3 border-l border-white/50">
+                        {link.subLinks.map((subLink) => (
+                          <Link
+                            href={subLink.path || ""}
+                            onClick={handleLinkClick} // Close sidebar on subLink click
+                            className={`flex items-center space-x-2 pl-2 py-2 pr-4 text-sm ${
+                              pathname.startsWith(subLink.path)
+                                ? "bg-lightPrimary"
+                                : Background
+                                ? "hover:bg-opacityPrimary"
+                                : "hover:bg-white/20"
+                            }`}
+                          >
+                            {/* <subLink.icon className="w-5 h-5" /> */}
+                            <span>{subLink.name}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                </div>
+              ))
+            : Array.from({ length: 5 }).map((_, index) => (
+                <div
+                  key={index}
+                  className={`h-8 px-4 bg-white/40 w-full mb-1`}
+                />
+              ))}
         </main>
       </aside>
     </>

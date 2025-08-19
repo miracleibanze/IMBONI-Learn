@@ -103,7 +103,7 @@ const DashboardNavbar: FC = () => {
   }, [pathname, status]);
 
   useEffect(() => {
-    console.log("isSearching: ", isSearching);
+    // console.log("isSearching: ", isSearching);
   }, [isSearching]);
 
   useEffect(() => {
@@ -143,15 +143,11 @@ const DashboardNavbar: FC = () => {
     if (theme === "dark") {
       const root = document.documentElement;
       root.classList.add("dark");
-      console.log("turning theme to dark");
     } else {
       const root = document.documentElement;
       root.classList.remove("dark");
-      console.log("turning theme to light :", theme);
+      // console.log("turning theme to light :", theme);
     }
-    console.log(
-      `user.theme : ${user?.preferredTheme} and session.user.theme: ${session?.user.preferredTheme}`
-    );
   }, [theme, user]);
 
   useEffect(() => {
@@ -170,9 +166,6 @@ const DashboardNavbar: FC = () => {
 
   useEffect(() => {
     if (!user || !session?.user) return;
-    console.log(
-      `color : ${user?.preferredColorScheme} to ${session?.user.preferredColorScheme} \n theme : ${user?.preferredTheme} to ${session?.user.preferredTheme} \n SidebarBg: ${user.preferredSidebarBg}`
-    );
     setTheme(user.preferredTheme);
     const needToSave =
       user?.preferredTheme !== session?.user?.preferredTheme ||
@@ -245,7 +238,7 @@ const DashboardNavbar: FC = () => {
           onClick={() => dispatch(toggleNavigation())}
         >
           {isOpenNavigation ? <SidebarOpen /> : <SidebarClose />}
-          <span className="hidden md:inline-block">{title}</span>
+          <span className="hidden md:inline-block truncate">{title}</span>
         </div>
         {isSearching && (
           <div className="sm:hidden">
@@ -280,7 +273,7 @@ const DashboardNavbar: FC = () => {
             <Search />
           </button>
 
-          {isSearching && (
+          {isSearching && searchingText !== "" && (
             <div
               className="absolute top-full left-0 right-0 bg-white dark:bg-zinc-900 shadow-lg border border-t-0 border-zinc-300 dark:border-zinc-600 rounded-b-md overflow-hidden z-10"
               onClick={() => setIsSearching(false)}
@@ -289,10 +282,10 @@ const DashboardNavbar: FC = () => {
                 href={`/iLearn/search?q=${encodeURIComponent(searchingText)}`}
                 className="block px-4 py-2 bg-zinc-100 dark:bg-white/10 text-sm"
               >
-                View all results for <strong>{searchingText}</strong>
+                <strong>{searchingText}</strong> All results
               </Link>
               <p className="italic text-zinc-500 dark:text-white/50 text-xs border-b border-zinc-500 dark:border-white/50 w-full px-2 bg-zinc-100 dark:bg-white/10">
-                Suggested
+                IMBONILean Suggests
               </p>
               <Link
                 href={`/iLearn/search?q=${encodeURIComponent(
@@ -317,7 +310,7 @@ const DashboardNavbar: FC = () => {
                 className="block px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm"
                 target="_blank"
               >
-                Google: {searchingText}
+                <i className="fa-brand fa-google"></i> Search with google
               </a>
             </div>
           )}

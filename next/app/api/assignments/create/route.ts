@@ -61,7 +61,7 @@ export default async function handler(
 
     return res.status(201).json(assignment);
   } catch (error: any) {
-    console.error("🚨 Error creating assignment:", error);
+    // console.log("🚨 Error creating assignment:", error);
     return res
       .status(500)
       .json({ message: "Error creating assignment", error: error.message });

@@ -12,7 +12,7 @@ export async function GET(req: Request) {
 
     const session = await getServerSession(authOptions);
     if (!session || !session.user) {
-      console.log("❌ Unauthorized access attempt");
+      // console.log("❌ Unauthorized access attempt");
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const userId = session.user._id;
@@ -25,22 +25,16 @@ export async function GET(req: Request) {
     }
 
     const instructorId = new Types.ObjectId(userId);
-    console.error("User ID received:", userId);
-    console.error(
-      "Converted Instructor ID:",
-      instructorId,
-      " ",
-      typeof instructorId
-    );
+    // console.log("User ID received:", userId);
     const courses = await Course.find({ instructor: instructorId })
-      .populate("instructor", "name email picture")
+      .populate("instructor", "name email picture plan price")
       .exec();
 
-    console.log("Number of courses found: ", courses.length);
+    // console.log("Number of courses found: ", courses.length);
 
     return NextResponse.json({ success: true, data: courses }, { status: 200 });
   } catch (error) {
-    console.error("🚨 Error fetching courses:", error);
+    // console.log("🚨 Error fetching courses:", error);
     return NextResponse.json(
       { success: false, message: "Failed to fetch courses" },
       { status: 500 }
@@ -58,7 +52,7 @@ export async function POST(
 
     // Extract userId from params
     const { userId } = params;
-    console.log("User ID received is:", userId);
+    // console.log("User ID received is:", userId);
 
     // Validate userId
     if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
@@ -71,7 +65,7 @@ export async function POST(
     // Fetch user data
     const user = await User.findById(userId);
     if (!user) {
-      console.error("User not found");
+      // console.log("User not found");
       return NextResponse.json(
         { success: false, message: "User not found" },
         { status: 404 }
@@ -81,12 +75,14 @@ export async function POST(
     // Fetch courses not enrolled by the user
     const courses = await Course.find({
       _id: { $nin: user.myCourses }, // Use $nin to exclude multiple IDs
-    }).exec();
+    })
+      .select("-chapters")
+      .exec();
 
-    console.log("Number of courses found:", courses.length);
+    // console.log("Number of courses found:", courses.length);
     return NextResponse.json({ success: true, data: courses }, { status: 200 });
   } catch (error) {
-    console.error("🚨 Error fetching top courses:", error);
+    // console.log("🚨 Error fetching top courses:", error);
     return NextResponse.json(
       { success: false, message: "Failed to fetch top courses" },
       { status: 500 }

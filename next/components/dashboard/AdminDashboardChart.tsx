@@ -44,13 +44,6 @@ const AdminDashboardChart: React.FC<AdminDashboardChartProps> = ({ data }) => {
     analyticsLabels.push(data[index].month);
   }
 
-  useEffect(() => {
-    if (analyticsData.length === data.length)
-      console.log("analytics data: ", analyticsData);
-    if (analyticsLabels.length === data.length)
-      console.log("analytics lebels: ", analyticsLabels);
-  }, [analyticsData, analyticsLabels]);
-
   const chartData = {
     labels: analyticsLabels,
     datasets: [

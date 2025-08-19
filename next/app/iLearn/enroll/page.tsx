@@ -10,7 +10,7 @@ import { CourseCardSkeleton } from "@components/designs/Skeletons";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 
-const page: FC = () => {
+const CoursesPage: FC = () => {
   const pathname = usePathname();
   const dispatch = useDispatch<AppDispatch>();
   const { data, coursesToEnrollLoading, coursesToEnrollError } = useSelector(
@@ -59,4 +59,4 @@ const page: FC = () => {
   );
 };
 
-export default page;
+export default CoursesPage;

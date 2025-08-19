@@ -44,14 +44,14 @@ axiosInstance.interceptors.response.use(
         (error.response.data as any)?.message || "An error occurred.";
 
       if (status === 401) {
-        console.error("Unauthorized, please login again.");
+        // console.log("Unauthorized, please login again.");
       } else if (status === 500) {
-        console.error("Internal server error, please try again later.");
+        // console.log("Internal server error, please try again later.");
       } else {
-        console.error(`Error ${status}: ${message}`);
+        // console.log(`Error ${status}: ${message}`);
       }
     } else {
-      console.error("Network error or no response from server.");
+      // console.log("Network error or no response from server.");
     }
 
     return Promise.reject(error);

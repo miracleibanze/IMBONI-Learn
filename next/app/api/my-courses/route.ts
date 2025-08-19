@@ -3,7 +3,7 @@ import { Course } from "@lib/models/Course";
 import { connectDB } from "@lib/db";
 import { User } from "@lib/models/User";
 import { UserType } from "@type/User";
-import mongoose from "mongoose";
+import mongoose, { Types } from "mongoose";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@app/api/auth/[...nextauth]/route";
 
@@ -15,29 +15,34 @@ export async function GET(
     await connectDB();
     const session = await getServerSession(authOptions);
     if (!session || !session.user) {
-      console.log("❌ Unauthorized access attempt");
+      // console.log("❌ Unauthorized access attempt");
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const userId = session.user._id;
 
-    console.error("user id received is: ", userId);
+    // console.log("user id received is: ", userId);
     const user: UserType | null = await User.findById(userId);
 
     if (!user) {
-      console.error("user is not found");
+      // console.log("user is not found");
       throw new Error("user not found");
     }
-    console.error("user is found");
-
+    const enrolledCourse = user.myCourses.map((item) => item.toString());
+    const myId = new Types.ObjectId(userId);
+    // console.log("courses :", user.myCourses);
     const courses = await Course.find({
-      _id: { $in: user.myCourses },
+      $and: [
+        { _id: { $in: user.myCourses } },
+        { $nor: [{ instructor: myId }] },
+      ],
     })
-      .select("title description tags category status")
+      .select("title description tags plan category status price")
       .exec();
-    console.error("This is the length of my courses: ", courses.length);
+
+    // console.log("This is the length of my courses: ", courses.length);
     return NextResponse.json({ success: true, data: courses }, { status: 200 });
   } catch (error) {
-    console.error("🚨 Error fetching courses:", error);
+    // console.log("🚨 Error fetching courses:", error);
     return NextResponse.json(
       { success: false, message: "Failed to fetch courses" },
       { status: 500 }
@@ -50,13 +55,13 @@ export async function POST(request: Request) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
-    console.log("❌ Unauthorized access attempt");
+    // console.log("❌ Unauthorized access attempt");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const userId = session?.user._id;
-    console.log("User ID received is:", userId);
+    // console.log("User ID received is:", userId);
 
     // Validate userId
     if (!userId || !mongoose.Types.ObjectId.isValid(userId)) {
@@ -69,7 +74,7 @@ export async function POST(request: Request) {
     // Fetch user data
     const user = await User.findById(userId);
     if (!user) {
-      console.error("User not found");
+      // console.log("User not found");
       return NextResponse.json(
         { success: false, message: "User not found" },
         { status: 404 }
@@ -80,13 +85,13 @@ export async function POST(request: Request) {
     const courses = await Course.find({
       _id: { $nin: user.myCourses }, // Use $nin to exclude multiple IDs
     })
-      .select("title description tags students price category status")
+      .select("title description tags students price plan category status")
       .exec();
 
-    console.log("Number of courses found:", courses.length);
+    // console.log("Number of courses found:", courses.length);
     return NextResponse.json({ success: true, data: courses }, { status: 200 });
   } catch (error) {
-    console.error("🚨 Error fetching top courses:", error);
+    // console.log("🚨 Error fetching top courses:", error);
     return NextResponse.json(
       { success: false, message: "Failed to fetch top courses" },
       { status: 500 }
@@ -105,7 +110,7 @@ export async function PUT(req: NextRequest) {
   try {
     const updates = await req.json();
 
-    console.log("updates: ", updates);
+    // console.log("updates: ", updates);
 
     const updatedUser = await User.findByIdAndUpdate(
       session.user._id,
@@ -119,11 +124,11 @@ export async function PUT(req: NextRequest) {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
     }
 
-    // console.log("Update user : ", updatedUser);
+    // // console.log("Update user : ", updatedUser);
 
     return NextResponse.json(updatedUser);
   } catch (error) {
-    console.error("Failed to update user:", error);
+    // console.log("Failed to update user:", error);
     return NextResponse.json({ message: "Update failed" }, { status: 500 });
   }
 }

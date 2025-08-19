@@ -40,7 +40,7 @@ const Chatbot = () => {
         ]);
       }
     } catch (err) {
-      console.error(err);
+      // console.log(err);
     } finally {
       setGenerating(false);
       setPrompt(""); // Clear the input field
@@ -48,7 +48,7 @@ const Chatbot = () => {
   };
   const animateText = (text) => {
     if (!text) {
-      console.error("Received undefined or empty text for animation.");
+      // console.log("Received undefined or empty text for animation.");
       return;
     }
 

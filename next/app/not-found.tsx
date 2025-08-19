@@ -1,11 +1,35 @@
 "use client";
 
 import { OopsImage } from "@assets";
+import { useEffect } from "react";
+import { useSession } from "next-auth/react";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
+import themePresets, { ThemeName } from "@lib/ThemePresets";
+import { useSelector } from "react-redux";
+import { RootState } from "@redux/store";
 
 const notFound = () => {
   const router = useRouter();
+  const pathname = usePathname();
+  const { user } = useSelector((state: RootState) => state.user);
+  const { data: session } = useSession();
+  useEffect(() => {
+    const preferred =
+      user && user.preferredColorScheme
+        ? user.preferredColorScheme
+        : session?.user && session.user.preferredColorScheme
+        ? session.user.preferredColorScheme
+        : "sky";
+    // console.log("preferred theme: ", preferred);
+    const theme = themePresets[preferred as ThemeName];
+    if (theme) {
+      const root = document.documentElement;
+      Object.entries(theme).forEach(([key, value]) => {
+        root.style.setProperty(key, value);
+      });
+    }
+  }, [session, pathname]);
   return (
     <div className="flex flex-col items-center justify-center h-screen text-center">
       <Image

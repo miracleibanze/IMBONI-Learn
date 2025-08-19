@@ -11,7 +11,7 @@ export interface UserType {
   preferredColorScheme: string;
   preferredSidebarBg: string;
   subscriptionPlan: string;
-  fees: string;
+  fees: number;
   lastActive: number;
   role: string;
   progress: Array<{

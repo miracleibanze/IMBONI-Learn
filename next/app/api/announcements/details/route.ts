@@ -10,14 +10,14 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
-    console.log("❌ Unauthorized access attempt");
+    // console.log("❌ Unauthorized access attempt");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
     const body = await req.json();
     const { id, announcementId } = body;
-    console.log("Parsed user ID:", id);
+    // console.log("Parsed user ID:", id);
 
     const userFound =
       id !== "00000"
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json(userFound, { status: 200 });
   } catch (error) {
-    console.error("🚨 Error updating announcement:", error);
+    // console.log("🚨 Error updating announcement:", error);
     return NextResponse.json(
       { success: false, message: "Failed to update announcement" },
       { status: 500 }

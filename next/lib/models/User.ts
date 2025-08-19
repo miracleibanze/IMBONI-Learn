@@ -12,8 +12,10 @@ const UserSchema = new Schema(
     updates: { type: Boolean, default: false },
     lastActive: { type: Number },
     preferredTheme: { type: String, default: "light" },
+    fees: { type: Number, default: 0 },
     preferredColorScheme: { type: String, default: "sky" },
     preferredSidebarBg: { type: String },
+    subscriptionPlan: { type: String },
     role: { type: String, default: "student", required: true },
     progress: [
       {

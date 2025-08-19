@@ -105,7 +105,7 @@ export default function InstructorDashboardPage() {
             </p>
           </div>
           <div className="flex items-center gap-2 text-zinc-400 max-md:pt-2">
-            <Link href="/iLearn/instructor/create/announcement">
+            <Link href="/iLearn/create/announcement">
               <button className="button bg-primary text-white flex items-center">
                 <PlusIcon /> Create
               </button>

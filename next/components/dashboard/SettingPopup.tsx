@@ -25,6 +25,7 @@ import { User } from "next-auth";
 import Image from "next/image";
 import { AppDispatch, RootState } from "@redux/store";
 import { SideBarBackgounds } from "@features/constants";
+import Link from "next/link";
 
 interface Props {
   currentTheme: string;
@@ -51,7 +52,7 @@ const SettingsPopup: FC<Props> = ({
     try {
       await signOut({ callbackUrl: "/login" });
     } catch (error) {
-      console.error("🚨 Error during logout:", error);
+      // console.log("🚨 Error during logout:", error);
     } finally {
       closePopup();
     }
@@ -100,7 +101,7 @@ const SettingsPopup: FC<Props> = ({
           <span className="font-semibold text-sm">Dark Mode</span>
           <button
             onClick={toggleThemeMode}
-            className="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-700"
+            className="p-1.5 rounded-full bg-zinc-100 dark:bg-zinc-700 border border-black/70 dark:border-white/50"
             aria-label="Toggle dark mode"
           >
             {themeMode === "light" ? <Moon /> : <Sun />}
@@ -168,33 +169,36 @@ const SettingsPopup: FC<Props> = ({
         </div>
 
         <div className="border-t border-zinc-300 dark:border-white/20 pt-3">
-          <button
-            onClick={() => {
-              router.push("/iLearn/profile");
-              closePopup();
-            }}
-            className="w-full flex items-center gap-2 p-2 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-left text-sm"
-          >
-            <UserIcon size={18} /> View Profile
-          </button>
-          <button
-            onClick={() => {
-              router.push("/iLearn/security");
-              closePopup();
-            }}
-            className="w-full flex items-center gap-2 p-2 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-left text-sm"
-          >
-            <Shield size={18} /> Security & Privacy
-          </button>
-          <button
-            onClick={() => {
-              router.push("/iLearn/security");
-              closePopup();
-            }}
-            className="w-full flex items-center gap-2 p-2 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-left text-sm"
-          >
-            <Settings size={18} /> General Setting
-          </button>
+          <Link href={`/iLearn/profile/${session?.user.username}`}>
+            <button
+              onClick={() => {
+                closePopup();
+              }}
+              className="w-full flex items-center gap-2 p-2 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-left text-sm"
+            >
+              <UserIcon size={18} /> View Profile
+            </button>
+          </Link>
+          <Link href={"/iLearn/security"}>
+            <button
+              onClick={() => {
+                closePopup();
+              }}
+              className="w-full flex items-center gap-2 p-2 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-left text-sm"
+            >
+              <Shield size={18} /> Security & Privacy
+            </button>
+          </Link>
+          <Link href={"/iLearn/setting"}>
+            <button
+              onClick={() => {
+                closePopup();
+              }}
+              className="w-full flex items-center gap-2 p-2 rounded hover:bg-zinc-200 dark:hover:bg-zinc-700 text-left text-sm"
+            >
+              <Settings size={18} /> General Setting
+            </button>
+          </Link>
           <button
             onClick={handleLogout}
             className="w-full flex items-center gap-2 p-2 rounded hover:bg-red-100 dark:hover:bg-red-900 text-left text-sm text-red-600 dark:text-red-400"

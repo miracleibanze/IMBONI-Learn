@@ -23,12 +23,12 @@ function initialize(server: any) {
   io.on("connection", (socket: Socket) => {
     console.log("Client connected:", socket.id);
 
-    socket.on("joinCourseRoom", (courseId: string) => {
+    socket.on("joinRoom", (courseId: string) => {
       socket.join(courseId);
       console.log(`Socket ${socket.id} joined room ${courseId}`);
     });
 
-    socket.on("leaveCourseRoom", (courseId: string) => {
+    socket.on("leaveRoom", (courseId: string) => {
       socket.leave(courseId);
       console.log(`Socket ${socket.id} left room ${courseId}`);
     });

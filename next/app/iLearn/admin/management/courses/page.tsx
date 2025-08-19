@@ -3,51 +3,71 @@
 import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "@redux/store";
-import { fetchStudents, fetchTeachers } from "@redux/slices/userSlice";
+import {
+  fetchDraftCourses,
+  fetchPublishedCourses,
+} from "@redux/slices/coursesSlice";
 import Link from "next/link";
+import ErrorBox from "@components/ErrorBox";
 
-export default function UsersAdminPage() {
+export default function CoursesAdminPage() {
   const dispatch = useDispatch<AppDispatch>();
-  const { students, teachers, loading, error } = useSelector(
-    (state: RootState) => state.user.allUsers
-  );
-  const [view, setView] = useState<"students" | "teachers">("students");
+  const {
+    data: published,
+    loading: loadingPublished,
+    error: errorPublished,
+  } = useSelector((state: RootState) => state.courses.publishedCourses);
+  const {
+    data: drafts,
+    loading: loadingDrafts,
+    error: errorDrafts,
+  } = useSelector((state: RootState) => state.courses.draftCourses);
+
+  const [view, setView] = useState<"published" | "draft">("published");
   const [pageIndex, setPageIndex] = useState(0);
 
   useEffect(() => {
-    if (view === "students") {
-      dispatch(fetchStudents({ index: pageIndex }));
+    if (view === "published") {
+      dispatch(fetchPublishedCourses({ index: pageIndex }));
     } else {
-      dispatch(fetchTeachers({ index: pageIndex }));
+      dispatch(fetchDraftCourses({ index: pageIndex }));
     }
   }, [view, pageIndex, dispatch]);
 
-  const users = view === "students" ? students : teachers;
+  const courses = view === "published" ? published : drafts;
+  const loading = view === "published" ? loadingPublished : loadingDrafts;
+  const error = view === "published" ? errorPublished : errorDrafts;
 
   return (
     <div className="p-4 max-w-5xl w-full mx-auto">
-      <h3 className="h3 font-bold mb-6">Manage Users</h3>
+      <h3 className="h3 font-bold mb-6">Courses Management</h3>
 
       <div className="mb-4">
         <button
           className={`px-4 py-2 mr-2 rounded ${
-            view === "students"
+            view === "published"
               ? "bg-primary text-white"
               : "bg-gray-200 hover:scale-[1.03] dark:bg-white/20 transition-all"
           }`}
-          onClick={() => setView("students")}
+          onClick={() => {
+            setView("published");
+            setPageIndex(0);
+          }}
         >
-          Students
+          Published Courses
         </button>
         <button
           className={`px-4 py-2 rounded ${
-            view === "teachers"
+            view === "draft"
               ? "bg-primary text-white"
               : "bg-gray-200 hover:scale-[1.03] dark:bg-white/20 transition-all"
           }`}
-          onClick={() => setView("teachers")}
+          onClick={() => {
+            setView("draft");
+            setPageIndex(0);
+          }}
         >
-          Teachers
+          Draft Courses
         </button>
       </div>
 
@@ -58,20 +78,27 @@ export default function UsersAdminPage() {
               <p className="w-20 h-20 rounded-full aspect-square border-y-secondary border-x-primary border-4 flex-0 animate-spin transition-[1s]"></p>
             </p>
           )}
-          {error && <p className="text-red-600 italic">{error}</p>}
+          {error && (
+            <>
+              <p className="text-red-600 italic">{error}</p>
+              <ErrorBox />
+            </>
+          )}
 
           <thead>
             <tr>
-              <th className="border border-gray-300 p-2">Name</th>
-              <th className="border border-gray-300 p-2">Email</th>
-              <th className="border border-gray-300 p-2">Role</th>
-              <th className="border border-gray-300 p-2">About</th>
+              <th className="border border-gray-300 p-2">Title</th>
+              <th className="border border-gray-300 p-2">Description</th>
+              <th className="border border-gray-300 p-2">Students</th>
+              <th className="border border-gray-300 p-2">Status</th>
+              <th className="border border-gray-300 p-2"> Time</th>
             </tr>
           </thead>
           <tbody className="relative">
             {loading ? (
               Array.from({ length: 8 }).map((_, index) => (
                 <tr key={index}>
+                  <td className="border border-gray-300 p-2">...</td>
                   <td className="border border-gray-300 p-2">...</td>
                   <td className="border border-gray-300 p-2">...</td>
                   <td className="border border-gray-300 p-2">...</td>
@@ -85,26 +112,36 @@ export default function UsersAdminPage() {
                   <td className="border border-gray-300 p-2">...</td>
                   <td className="border border-gray-300 p-2">...</td>
                   <td className="border border-gray-300 p-2">...</td>
+                  <td className="border border-gray-300 p-2">...</td>
                 </tr>
               ))
-            ) : users.length === 0 ? (
+            ) : courses.length === 0 ? (
               <tr>
                 <td colSpan={4} className="text-center p-4">
-                  No more {view} found.
+                  No {pageIndex !== 0 && "more"} {view} found.
                 </td>
               </tr>
             ) : (
-              users.map((user) => (
-                <tr key={user._id}>
+              courses.map((course) => (
+                <tr key={course._id}>
                   <td className="border border-gray-300 p-2 text-sky-600 dark:text-sky-400 hover:underline">
-                    <Link href={`/iLearn/profile/${user.username}`}>
-                      {user.name}
+                    <Link
+                      href={`/iLearn/admin/management/courses/${course._id}`}
+                    >
+                      {course.title}
                     </Link>
                   </td>
-                  <td className="border border-gray-300 p-2">{user.email}</td>
-                  <td className="border border-gray-300 p-2">{user.role}</td>
                   <td className="border border-gray-300 p-2">
-                    {user.about || "-"}
+                    {course.description || "-"}
+                  </td>
+                  <td className="border border-gray-300 p-2">
+                    {course.students.length}
+                  </td>
+                  <td className="border border-gray-300 p-2">
+                    {course.status}
+                  </td>
+                  <td className="border border-gray-300 p-2">
+                    {new Date(course.createdAt).toLocaleDateString()}
                   </td>
                 </tr>
               ))
@@ -123,8 +160,8 @@ export default function UsersAdminPage() {
         </button>
         <span>Page {pageIndex + 1}</span>
         <button
-          disabled={users.length < 12}
-          className="px-3 py-1 rounded disabled:opacity-50 disabled:dark:text-black bg-primary"
+          disabled={courses.length < 12}
+          className="px-3 py-1 bg-primary rounded disabled:opacity-50 disabled:dark:text-black"
           onClick={() => setPageIndex((p) => p + 1)}
         >
           Next

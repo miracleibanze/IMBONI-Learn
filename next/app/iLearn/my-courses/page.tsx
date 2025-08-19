@@ -1,27 +1,44 @@
 "use client";
 
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
-import { FC, useEffect } from "react";
-import { fetchMyCourses } from "@redux/slices/coursesSlice";
 import { useSession } from "next-auth/react";
-import { Loader } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import {
+  fetchCoursesCreated,
+  fetchMyCourses,
+} from "@redux/slices/coursesSlice";
+import { AppDispatch, RootState } from "@redux/store";
+import { FC, useEffect, useState } from "react";
 import CourseCard from "@components/CourseCard";
 import { CourseCardSkeleton } from "@components/designs/Skeletons";
-import { usePathname } from "next/navigation";
 import Link from "next/link";
+import ErrorBox from "@components/ErrorBox";
+import { usePathname } from "next/navigation";
 
-const page: FC = () => {
-  const { data: session } = useSession();
-  const dispatch = useDispatch<AppDispatch>();
+const MyCoursesPage: FC = () => {
   const pathname = usePathname();
-  const { data, myCourseLoading, myCourseError } = useSelector(
-    (state: RootState) => state.courses.myCourses
+  const { data: session } = useSession();
+  const { coursesCreated, myCourses } = useSelector(
+    (state: RootState) => state.courses
   );
-  useEffect(() => {
-    if (!data || data.length === 0) dispatch(fetchMyCourses());
-  }, []);
 
+  const [areEnrolledCourses, setAreEnrolledCourses] = useState(
+    session?.user.role === "student"
+  );
+  const dispatch = useDispatch<AppDispatch>();
+  const data = areEnrolledCourses ? myCourses.data : coursesCreated.data;
+  const loading = areEnrolledCourses
+    ? myCourses.myCourseLoading
+    : coursesCreated.coursesCreatedLoading;
+  const error = areEnrolledCourses
+    ? myCourses.myCourseError
+    : coursesCreated.coursesCreatedError;
+
+  useEffect(() => {
+    // if (!data || data.length === 0) {
+    // console.log("fetching again : ", areEnrolledCourses);
+    dispatch(areEnrolledCourses ? fetchMyCourses() : fetchCoursesCreated());
+    // }
+  }, [dispatch, pathname, areEnrolledCourses]);
   return (
     <main className="h-full flex-1 px-4 py-6">
       <h4 className="h4 font-semibold text-darkPrimary dark:text-zinc-200">
@@ -30,38 +47,61 @@ const page: FC = () => {
       <p className="body-2 text-primary leading-none mb-5">
         All Course i Have been enrolled in and assignmenting out.
       </p>
-      <div className="flex gap-x-4 gap-y-3 flex-wrap w-full max-md:justify-center">
-        {myCourseError && (
-          <p className="text-red-400 body-2">{myCourseError}</p>
-        )}
-        {data.length > 0 ? (
-          data.map((course, index) => (
-            <Link
-              href={`/iLearn/my-courses/${course._id}`}
-              key={course._id + " " + index}
-              className="shrink-0 w-64 bg-white dark:bg-zinc-900 shadow-md rounded-lg overflow-hidden border border-gray-200  dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col"
-            >
-              <CourseCard
-                course={course}
-                purchased={true}
-                created={session?.user && session.user.role === "instructor"}
-              />
-            </Link>
-          ))
-        ) : myCourseLoading ? (
+      {session?.user.role !== "student" && (
+        <div className="mb-4">
+          <button
+            className={`px-4 py-2 mr-2 rounded ${
+              !areEnrolledCourses
+                ? "bg-primary text-white"
+                : "bg-gray-200 hover:scale-[1.03] dark:bg-white/20 transition-all"
+            }`}
+            onClick={() => {
+              setAreEnrolledCourses(false);
+            }}
+          >
+            Created Courses
+          </button>
+          <button
+            className={`px-4 py-2 rounded ${
+              areEnrolledCourses
+                ? "bg-primary text-white"
+                : "bg-gray-200 hover:scale-[1.03] dark:bg-white/20 transition-all"
+            }`}
+            onClick={() => {
+              setAreEnrolledCourses(true);
+            }}
+          >
+            Enrolled Courses
+          </button>
+        </div>
+      )}
+      <div className="flex gap-x-4 flex-wrap gap-y-3 mx-auto">
+        {error && <ErrorBox />}
+        {loading ? (
           Array.from({ length: 8 }).map((_, index) => (
             <CourseCardSkeleton key={index} />
           ))
+        ) : data.length > 0 ? (
+          data.map((course) => (
+            <Link
+              href={
+                session?.user.role === "strudent"
+                  ? `/iLearn/my-courses/${course._id}`
+                  : `/iLearn/${session?.user.role}/courses/${course._id}`
+              }
+            >
+              <CourseCard course={course} created={true} />
+            </Link>
+          ))
         ) : (
-          <div className="w-full h-52 flex items-center justify-center">
-            <p className="text-gray-500 text-sm text-center py-2">
-              No course available.
-            </p>
-          </div>
+          <p>
+            You have {areEnrolledCourses ? "enrolled in " : "created"} no course
+            yet
+          </p>
         )}
       </div>
     </main>
   );
 };
 
-export default page;
+export default MyCoursesPage;

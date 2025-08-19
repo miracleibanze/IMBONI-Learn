@@ -53,10 +53,10 @@ const RegisterComponent: FC = () => {
       }
 
       setStep(3);
-      console.log("User registered successfully:", data);
+      // console.log("User registered successfully:", data);
     } catch (error: any) {
       setError(error.message);
-      console.error("Registration error:", error);
+      // console.log("Registration error:", error);
     } finally {
       setIsRegistering(false);
     }
@@ -75,10 +75,10 @@ const RegisterComponent: FC = () => {
       setError(result.error);
     } else {
       const userSession = await getSession(); // Retrieve session after login
-      console.log(userSession);
+      // console.log(userSession);
       if (userSession) {
         localStorage.setItem("learnTech", JSON.stringify(userSession.user)); // Save to localStorage
-        console.log("Session saved to localStorage");
+        // console.log("Session saved to localStorage");
       }
 
       redirect(callBackUrl); // Redirect on success

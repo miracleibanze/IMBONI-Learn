@@ -106,7 +106,7 @@ export const updateUserInfo = createAsyncThunk(
   "user/updateUserInfo",
   async (updates: Partial<UserType>, { rejectWithValue }) => {
     try {
-      console.log("updating user ...", updates);
+      // console.log("updating user ...", updates);
       const response = await axios.put(`/api/user`, updates);
       updateUserField(response.data);
       return response.data;
@@ -122,7 +122,7 @@ export const updateOtherUserField = createAsyncThunk(
     { rejectWithValue }
   ) => {
     try {
-      console.log("updating user ...", updates);
+      // console.log("updating user ...", updates);
       const response = await axios.put(`/api/user?userId=${userId}`, updates);
       return response.data;
     } catch (error: any) {
@@ -166,14 +166,13 @@ export const updateUserProgress = createAsyncThunk(
   }
 );
 
-// Create the user slice
 const userSlice = createSlice({
   name: "user",
   initialState,
   reducers: {
     // Sync action to update any field of the user object
     updateUserField: (state, action: PayloadAction<Partial<UserType>>) => {
-      console.log("changes being made on user : ", action.payload);
+      // console.log("changes being made on user : ", action.payload);
       if (state.user) {
         state.user = { ...state.user, ...action.payload };
       }

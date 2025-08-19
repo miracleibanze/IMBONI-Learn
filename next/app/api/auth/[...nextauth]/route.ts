@@ -36,6 +36,8 @@ export const authOptions: NextAuthOptions = {
           throw new Error("Wrong password. Please check your password.");
         }
 
+        // console.log("user found : ", user);
+
         return {
           _id: user._id.toString(),
           id: user._id.toString(),
@@ -77,7 +79,7 @@ export const authOptions: NextAuthOptions = {
     },
 
     async session({ session, token }) {
-      console.log("🔄 Updating session...");
+      // console.log("🔄 Updating session...");
       return {
         ...session,
         user: {
@@ -140,7 +142,7 @@ export { handler as GET, handler as POST };
 
 //       alert("Profile updated and session refreshed.");
 //     } catch (err) {
-//       console.error(err);
+//       // console.log(err);
 //       alert("Failed to update user.");
 //     }
 //   };

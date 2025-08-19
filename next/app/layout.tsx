@@ -80,64 +80,60 @@ function MainLayout({ children }: { children: React.ReactNode }) {
 
   const { data: session, status } = useSession();
 
-  useEffect(() => {
-    console.log("Session Data:", session);
-    console.log("Pathname:", pathname);
-    const supportedLinksForBack = [
-      /^\/dashboard\/my-courses\/[0-9a-fA-F]{24}$/,
-      /^\/dashboard\/enroll\/[0-9a-fA-F]{24}$/,
-      /^\/dashboard\/course\/[0-9a-fA-F]{24}$/,
-    ];
-    const startingLinksForBack = ["/iLearn/my-courses/study"];
+  // useEffect(() => {
+  //   const supportedLinksForBack = [
+  //     /^\/dashboard\/my-courses\/[0-9a-fA-F]{24}$/,
+  //     /^\/dashboard\/enroll\/[0-9a-fA-F]{24}$/,
+  //     /^\/dashboard\/course\/[0-9a-fA-F]{24}$/,
+  //   ];
+  //   const startingLinksForBack = ["/iLearn/my-courses/study"];
 
-    const isSupported =
-      supportedLinksForBack.some((pattern) => pattern.test(pathname)) ||
-      startingLinksForBack.some((link) => pathname.startsWith(link));
+  //   const isSupported =
+  //     supportedLinksForBack.some((pattern) => pattern.test(pathname)) ||
+  //     startingLinksForBack.some((link) => pathname.startsWith(link));
 
-    const object: navbarBackType = {
-      state: isSupported,
-      title: "",
-      url: "",
-      list: [],
-    };
-    if (isSupported) {
-      const matchedLinks = getLinks({ role: session?.user.role }).filter(
-        (link) => {
-          if (pathname.startsWith(link.path) && link.path !== "/iLearn")
-            return link;
-        }
-      );
+  //   const object: navbarBackType = {
+  //     state: isSupported,
+  //     title: "",
+  //     url: "",
+  //     list: [],
+  //   };
+  //   if (isSupported) {
+  //     const matchedLinks = getLinks({ role: session?.user.role }).filter(
+  //       (link) => {
+  //         if (pathname.startsWith(link.path) && link.path !== "/iLearn")
+  //           return link;
+  //       }
+  //     );
 
-      if (matchedLinks.length > 0) {
-        const matchedLink = matchedLinks[0];
-        console.log(matchedLink);
-        if (matchedLink.path === "/iLearn/enroll") {
-          object.title = matchedLink.name;
-          object.url = matchedLink.path;
-          object.list = coursesToEnroll.data.map((item) => ({
-            url: item._id as string,
-            name: item.title as string,
-          }));
-        } else if (matchedLink.path === "/iLearn/my-courses") {
-          object.title = matchedLink.name;
-          object.url = matchedLink.path;
-          object.list = myCourses.data.map((item) => ({
-            url: encodeURIComponent(item.title) + "/" + item._id,
-            name: item.title as string,
-          }));
-        } else if (matchedLink.path === "/iLearn/my-courses/study") {
-          object.title = matchedLink.name;
-          object.url = matchedLink.path;
-          object.list = myCourses.data.map((item) => ({
-            url: encodeURIComponent(item.title) + "/" + item._id,
-            name: item.title as string,
-          }));
-        }
-      }
-      console.log(object);
-    }
-    dispatch(setNavigationBackState(object));
-  }, [session, pathname, coursesToEnroll.data, myCourses.data, dispatch]);
+  //     if (matchedLinks.length > 0) {
+  //       const matchedLink = matchedLinks[0];
+  //       if (matchedLink.path === "/iLearn/enroll") {
+  //         object.title = matchedLink.name;
+  //         object.url = matchedLink.path;
+  //         object.list = coursesToEnroll.data.map((item) => ({
+  //           url: item._id as string,
+  //           name: item.title as string,
+  //         }));
+  //       } else if (matchedLink.path === "/iLearn/my-courses") {
+  //         object.title = matchedLink.name;
+  //         object.url = matchedLink.path;
+  //         object.list = myCourses.data.map((item) => ({
+  //           url: encodeURIComponent(item.title) + "/" + item._id,
+  //           name: item.title as string,
+  //         }));
+  //       } else if (matchedLink.path === "/iLearn/my-courses/study") {
+  //         object.title = matchedLink.name;
+  //         object.url = matchedLink.path;
+  //         object.list = myCourses.data.map((item) => ({
+  //           url: encodeURIComponent(item.title) + "/" + item._id,
+  //           name: item.title as string,
+  //         }));
+  //       }
+  //     }
+  //   }
+  //   dispatch(setNavigationBackState(object));
+  // }, [session, pathname, coursesToEnroll.data, myCourses.data, dispatch]);
 
   const navbarPaths = [
     "/",

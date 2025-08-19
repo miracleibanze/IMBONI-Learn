@@ -18,7 +18,7 @@ export const joinRoom = (roomId: string) => {
   if (!joinedRooms.has(roomId)) {
     sock.emit("joinRoom", roomId);
     joinedRooms.add(roomId);
-    console.log("Joined room:", roomId);
+    // console.log("Joined room:", roomId);
   }
 };
 

@@ -9,7 +9,7 @@ export async function PUT(request: Request) {
     const session = await getServerSession(authOptions);
 
     if (!session || !session.user) {
-      console.log("❌ Unauthorized access attempt");
+      // console.log("❌ Unauthorized access attempt");
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -49,7 +49,7 @@ export async function PUT(request: Request) {
 
     return NextResponse.json({ message: "Progress updated successfully" });
   } catch (error) {
-    console.error("Error updating user progress:", error);
+    // console.log("Error updating user progress:", error);
     return NextResponse.json(
       { message: "Failed to update progress" },
       { status: 500 }

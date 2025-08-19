@@ -1,7 +1,10 @@
 "use client";
 
+import { useParams, usePathname } from "next/navigation";
+import Error from "@app/error";
+import { fetchDetailedCourse } from "@redux/slices/coursesSlice";
 import Image from "next/image";
-import { ChevronRight, Settings, UserCircle2Icon } from "lucide-react";
+import { ChevronRight, Crown, Settings, UserCircle2Icon } from "lucide-react";
 import Link from "next/link";
 import { pcBook2 } from "@assets";
 import React, { FC, useEffect, useState } from "react";
@@ -16,6 +19,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { toggleCourseStatus } from "@redux/slices/coursesSlice";
 import { AppDispatch, RootState } from "@redux/store";
 import { updateUserField } from "@redux/slices/userSlice";
+import { IJoinRequest } from "@lib/models/JoinRequest";
 
 interface Props {
   course: DetailedCourseDocument;
@@ -28,12 +32,13 @@ interface CourseDetailsProps {
   enrolled: boolean;
 }
 
-const CourseDetails: FC<CourseDetailsProps> = ({
-  course,
-  loading,
-  enrolled,
-}) => {
+const CourseDetails = () => {
+  const { courseId }: { courseId: string } = useParams();
   const router = useRouter();
+  const pathname = usePathname();
+  const { data, detailedCourseLoading, detailedCourseError } = useSelector(
+    (state: RootState) => state.courses.detailedCourse
+  );
   const [isSendRequest, setIsSendRequest] = useState<boolean>(false);
   const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [agreedToPay, setAgreedToPay] = useState(false);
@@ -42,15 +47,36 @@ const CourseDetails: FC<CourseDetailsProps> = ({
   const [issettingWindowOpen, SetIsSettingWindowOpen] = useState(false);
   const { data: session } = useSession();
   const [coursePublished, setCoursePublished] = useState(
-    course?.status === "Published"
+    data?.status === "Published"
   );
+  const [isSubscriptionInsufficient, setIsSubscriptionInsufficient] =
+    useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.user);
-  const hasPrice = course?.price && course.price > 0;
+  const hasPrice = data?.price && data.price > 0;
+
+  const [error, setError] = useState(null);
+
+  const enrolled = user?.myCourses.includes((data && data._id) || "");
+
+  useEffect(() => {
+    if (courseId && data?._id !== courseId) {
+      dispatch(fetchDetailedCourse(courseId));
+    }
+  }, [courseId, pathname]);
+  useEffect(() => {
+    if (detailedCourseLoading) {
+      setError(detailedCourseError);
+    }
+  }, [detailedCourseError]);
+
+  if (error) {
+    return <Error error={{ message: error }} reset={() => setError(null)} />;
+  }
 
   const handleSendRequest = async () => {
-    if (!course || !user) return;
+    if (!data || !user) return;
     if (!agreedToTerms) {
       alert("Please agree to the terms and conditions first.");
       return;
@@ -64,28 +90,24 @@ const CourseDetails: FC<CourseDetailsProps> = ({
       setIsSubmitting(true);
       setSubmitStatus(null);
 
-      const res = await fetch("/api/courses/join-request", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          courseId: course._id,
-          courseName: course.title,
-          instructorId: course.instructor.id,
-          instructorName: course.instructor.name,
-          coursePrice: course.price,
-        }),
+      const res = await axios.post("/api/courses/join-request", {
+        courseId: data._id,
+        courseName: data.title,
+        instructorId: data.instructor._id,
+        instructorName: data.instructor.name,
+        coursePrice: data.price,
       });
 
-      const data = await res.json();
+      // const result = await res.json();
 
-      if (!res.ok) {
+      if (!res.data) {
         setSubmitStatus(false);
         return;
       }
       const currentJoinRequestArray: string[] = user.joinRequests;
       dispatch(
         updateUserField({
-          joinRequests: [...currentJoinRequestArray, course._id],
+          joinRequests: [...currentJoinRequestArray, data._id],
         })
       );
 
@@ -104,49 +126,60 @@ const CourseDetails: FC<CourseDetailsProps> = ({
     try {
       setIsUpdatingStatus(true);
 
-      const res = await axios.patch(`/api/courses/${course?._id}`);
+      const res = await axios.patch(`/api/courses/${data?._id}`);
 
       if (res.status === 200) {
         setCoursePublished((prev) => !prev);
       }
       dispatch(toggleCourseStatus());
     } catch (error) {
-      console.error("Error toggling course status:", error);
+      // console.log("Error toggling course status:", error);
     } finally {
       setIsUpdatingStatus(false);
     }
   };
 
   useEffect(() => {
-    if (course && user?.joinRequests.includes(course?._id)) {
+    if (data && user?.joinRequests.includes(data?._id)) {
       setSubmitStatus(true);
     } else {
     }
-  }, [user, course]);
+  }, [user, data]);
 
   return (
     <>
       <div className="min-h-screen dark:text-gray-100 md:p-6 p-4">
         <GoBack />
-        {!loading ? (
+        {!detailedCourseLoading ? (
           <>
             <div className="max-w-4xl mx-auto bg-white dark:bg-opacityPrimary md:p-6 p-3 rounded-lg shadow-lg dark:border border-white/40">
-              <div className="mb-4">
+              <div className="mb-4 relative">
                 <Image
-                  src={pcBook2 || course?.thumbnail}
-                  alt={course?.title || ""}
+                  src={pcBook2 || data?.thumbnail}
+                  alt={data?.title || ""}
                   width={200}
                   height={150}
-                  className="w-full md:h-72 h-52 object-cover rounded-lg shadow-md"
+                  className="w-full md:h-72 h-52 object-cover rounded-lg shadow-md rounded-tr-3xl"
                 />
+                {data?.plan === "pro" && (
+                  <Crown className="absolute top-2 right-2 md:w-10 md:h-10 w-8 h-8 md:p-2 p-1.5 rounded-full bg-yellow-400 text-black" />
+                )}{" "}
+                {data?.students &&
+                  (data?.instructor._id === session?.user._id ||
+                    session?.user.role === "admin") &&
+                  data.students.length > 0 && (
+                    <div className="absolute bottom-2 left-2 truncate py-1 px-3 rounded-full bg-zinc-300 text-black/90 font-semibold">
+                      {`${data.students.length} students`}
+                    </div>
+                  )}
               </div>
 
-              <h1 className="text-3xl font-bold">{course?.title}</h1>
+              <h1 className="text-3xl font-bold">{data?.title}</h1>
               <p className="text-gray-600 dark:text-gray-300 mt-2">
-                {course?.description}
+                {data?.description}
               </p>
               <div className="mt-4 flex flex-wrap gap-2">
-                {course?.tags.map((tag) => (
+                {data?.tags.map((tag) => (
                   <span
                     key={tag}
                     className="px-3 py-1 bg-primary text-white rounded-full text-sm cursor-pointer"
@@ -162,32 +195,35 @@ const CourseDetails: FC<CourseDetailsProps> = ({
                     session?.user.role !== "instructor" ? (
                       "paid"
                     ) : (
-                      <>${course?.price}</>
+                      <>${data?.price}</>
                     )
                   ) : (
-                    <>${course?.price}</>
+                    <>${data?.price}</>
                   )}
                 </span>
               </p>
               <p className="mt-2">
-                Level: <span className="font-medium">{course?.level}</span>
+                Plan: <span className="font-medium">{data?.plan}</span>
+              </p>
+              <p>
+                Level: <span className="font-medium">{data?.level}</span>
               </p>
               <p>
                 Status:{" "}
                 <span className={`font-medium text-secondary`}>
-                  {course?.status}
+                  {data?.status}
                 </span>
               </p>
-              <p>Category: {course?.category}</p>
+              <p>Category: {data?.category}</p>
               <p className="text-primary">Instructor</p>
               <Link
-                href={course?.instructor.id ? course?.instructor.id : ""}
+                href={data?.instructor._id ? data?.instructor._id : ""}
                 className="flex items-center"
               >
-                {course?.instructor?.picture ? (
+                {data?.instructor?.picture ? (
                   <Image
-                    src={course?.instructor?.picture}
-                    alt={course?.instructor?.name}
+                    src={data?.instructor?.picture}
+                    alt={data?.instructor?.name}
                     width={40}
                     height={40}
                     className="w-12 h-12 rounded-full object-cover"
@@ -197,31 +233,31 @@ const CourseDetails: FC<CourseDetailsProps> = ({
                 )}
                 <div className="ml-3">
                   <p className="text-gray-800 dark:text-zinc-200 font-semibold">
-                    {course?.instructor.name}
+                    {data?.instructor.name}
                     {session &&
-                      course?.instructor.id === session?.user._id &&
+                      data?.instructor._id === session?.user._id &&
                       " (You)"}
                   </p>
                   <p className="text-gray-600 dark:text-zinc-100 text-sm">
-                    {course?.instructor.email}
+                    {data?.instructor.email}
                   </p>
                 </div>
               </Link>
-              <p>Language: {course?.language}</p>
-              <p>Chapters: {course?.chapters}</p>
-              {course?.status !== "Published" && (
+              <p>Language: {data?.language}</p>
+              <p>Chapters: {data?.chapters}</p>
+              {data?.status !== "Published" && (
                 <p className="text-red-600 dark:text-red-400 text-sm w-full text-end mt-4">
                   Not Yet Published
                 </p>
               )}
               <div
                 className={`w-full flex pt-6 px-4 gap-2 ${
-                  course?.instructor.id === session?.user._id || enrolled
+                  data?.instructor._id === session?.user._id || enrolled
                     ? "justify-between"
                     : "justify-end"
                 }`}
               >
-                {(course?.instructor.id === session?.user._id || enrolled) && (
+                {(data?.instructor._id === session?.user._id || enrolled) && (
                   <button
                     className="button bg-secondary text-white flex gap-2 items-center"
                     onClick={() => SetIsSettingWindowOpen(true)}
@@ -233,18 +269,21 @@ const CourseDetails: FC<CourseDetailsProps> = ({
                 <button
                   className="button bg-primary text-white flex gap-2 items-center disabled:bg-zinc-700/50"
                   disabled={
-                    course?.instructor.id !== session?.user._id &&
-                    course?.status !== "Published"
+                    data?.instructor._id !== session?.user._id &&
+                    data?.status !== "Published"
                   }
                   onClick={() =>
                     enrolled
                       ? router.push(
-                          course
+                          data
                             ? `/iLearn/my-courses/study/${encodeURIComponent(
-                                course.title
-                              )}/${course?._id}`
+                                data.title
+                              )}/${data?._id}`
                             : ""
                         )
+                      : session?.user.subscriptionPlan === "Basic" &&
+                        data?.plan === "pro"
+                      ? setIsSubscriptionInsufficient(true)
                       : setIsSendRequest(true)
                   }
                 >
@@ -257,14 +296,15 @@ const CourseDetails: FC<CourseDetailsProps> = ({
           <CourseDetailsSkeleton />
         )}
       </div>
+
       {/* <SendJoinRequest
         course={course}
         close={() => }
       /> */}
-      {course && isSendRequest && (
+      {data && isSendRequest && (
         <PopupModal onClose={() => setIsSendRequest(false)}>
           <h2 className="text-xl font-bold text-darkPrimary mb-2">
-            Join Course: {course.title}
+            Join Course: {data.title}
           </h2>
           <p className="text-sm mb-4 text-gray-700 dark:text-gray-300">
             To join this course, you must agree to the terms and possibly pay
@@ -295,8 +335,7 @@ const CourseDetails: FC<CourseDetailsProps> = ({
                 />
                 <span>
                   I accept to pay the course fee of{" "}
-                  <strong className="text-secondary">{course.price} RWF</strong>
-                  .
+                  <strong className="text-secondary">{data.price} RWF</strong>.
                 </span>
               </label>
             )}
@@ -355,7 +394,7 @@ const CourseDetails: FC<CourseDetailsProps> = ({
               Course Settings
             </h2>
 
-            {session?.user.role === "instructor" ? (
+            {data && session?.user.role === "instructor" ? (
               <div className="space-y-4">
                 <p className="text-sm text-gray-700 dark:text-gray-200">
                   As the instructor, you can manage this course rollout and
@@ -366,7 +405,7 @@ const CourseDetails: FC<CourseDetailsProps> = ({
                   <span>Course Status:</span>
                   <button
                     onClick={toggleCoursePublish}
-                    disabled={isUpdatingStatus}
+                    disabled={isUpdatingStatus || data.chapters < 3}
                     className={`px-4 py-1 rounded ${
                       coursePublished
                         ? "bg-red-500 hover:bg-red-600"
@@ -380,12 +419,12 @@ const CourseDetails: FC<CourseDetailsProps> = ({
                       : "Publish"}
                   </button>
                 </div>
-
+                <p className="w-full flex justify-end mb-4">
+                  You must at least have 3 chapters
+                </p>
                 <button
                   onClick={() =>
-                    router.push(
-                      `/iLearn/instructor/course/${course?._id}/manage`
-                    )
+                    router.push(`/iLearn/instructor/course/${data?._id}/manage`)
                   }
                   className="button bg-primary text-white"
                 >
@@ -395,7 +434,7 @@ const CourseDetails: FC<CourseDetailsProps> = ({
             ) : (
               <div className="space-y-4">
                 <p className="text-sm text-gray-700 dark:text-gray-200">
-                  You are enrolled in this course. Here are your available
+                  You are enrolled in this data. Here are your available
                   actions.
                 </p>
 
@@ -416,6 +455,30 @@ const CourseDetails: FC<CourseDetailsProps> = ({
                 </button>
               </div>
             )}
+          </div>
+        </PopupModal>
+      )}
+      {isSubscriptionInsufficient && (
+        <PopupModal onClose={() => setIsSubscriptionInsufficient(false)}>
+          <h4 className="h4 font-bold">Insufficient fund</h4>
+          <p className="body-2">
+            You subscription is not enough to continue to this course, please
+            upgrade to Pro plan or buy only this data.
+          </p>
+          <div className="flex justify-between space-x-4 pt-6">
+            <button
+              onClick={() => alert("Feature not implemented: Track Progress")}
+              className="button w-full bg-primary text-white"
+            >
+              Later
+            </button>
+
+            <button
+              onClick={() => alert("Feature not implemented: Leave course")}
+              className="button w-full bg-red-500 text-white"
+            >
+              Upgrade
+            </button>
           </div>
         </PopupModal>
       )}

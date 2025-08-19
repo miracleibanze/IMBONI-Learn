@@ -12,13 +12,13 @@ export async function GET(req: Request) {
 
   const session = await getServerSession(authOptions);
   if (!session || !session.user || session.user.role !== "instructor") {
-    console.log("❌ Unauthorized access attempt");
+    // console.log("❌ Unauthorized access attempt");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   const userId = session.user._id;
-  console.error(userId);
-  console.error("fetching assignments by :", userId);
+  // console.log(userId);
+  // console.log("fetching assignments by :", userId);
   try {
     const assignments = (await Assignment.find().lean().exec()).filter(
       (item) => item.createdBy.id === userId
@@ -27,11 +27,11 @@ export async function GET(req: Request) {
     if (!assignments)
       return NextResponse.json("Unable to find assignments", { status: 404 });
 
-    console.log("assignment found : ", assignments.length);
+    // console.log("assignment found : ", assignments.length);
 
     return NextResponse.json(assignments, { status: 200 });
   } catch (error: any) {
-    console.error("🚨 Error fetching assignments:", error);
+    // console.log("🚨 Error fetching assignments:", error);
     return NextResponse.json(
       { error: "Server error", details: error.message },
       { status: 500 }
@@ -43,7 +43,7 @@ export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user?._id) {
-      console.log("❌ Unauthorized access attempt");
+      // console.log("❌ Unauthorized access attempt");
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
@@ -102,7 +102,7 @@ export async function POST(req: Request) {
       { status: 200 }
     );
   } catch (error) {
-    console.error("🚨 Error creating assignment:", error);
+    // console.log("🚨 Error creating assignment:", error);
     return NextResponse.json(
       { success: false, message: "Failed creating assignment" },
       { status: 500 }

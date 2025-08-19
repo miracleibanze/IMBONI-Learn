@@ -8,12 +8,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
 import { usePathname } from "next/navigation";
 import { fetchCoursesCreated } from "@redux/slices/coursesSlice";
-import { ArrowLeft, ChevronRight, Clock12 } from "lucide-react";
+import { ArrowLeft, ChevronRight, Clock12, PlusIcon } from "lucide-react";
 import {
   fetchCreatedAssignments,
   MutableAssignment,
 } from "@redux/slices/assignmentsSlice";
 import PopupModal from "@components/designs/PopupModal";
+import Link from "next/link";
 
 interface IUser {
   _id: string;
@@ -57,7 +58,7 @@ export default function AssignmentSubmissions({
   //       setStudentsInfo(userRes.data); // [{_id, name, email}, ...]
   //     }
   //   } catch (err) {
-  //     console.error("Error fetching assignment:", err);
+  //     // console.log("Error fetching assignment:", err);
   //   }
   // };
 
@@ -101,13 +102,13 @@ export default function AssignmentSubmissions({
   // useEffect(() => {
   const fetchAnswer = async (assignmentId: string) => {
     setLoading(true);
-    console.log("fetching answers");
+    // console.log("fetching answers");
     try {
       const res = await axios.get(`/api/assignments/${assignmentId}`);
       setAnswers(res.data);
       setLoading(false);
     } catch (err) {
-      console.error("Error fetching student answer:", err);
+      // console.log("Error fetching student answer:", err);
     } finally {
       setLoading(false);
     }
@@ -122,6 +123,7 @@ export default function AssignmentSubmissions({
     name: string;
     marks: number;
   }) => {
+    setLoading(true);
     const response = await axios.patch("/api/assignments/submit", {
       assignmentId: selectedAssignment?._id,
       id,
@@ -129,17 +131,27 @@ export default function AssignmentSubmissions({
       marks,
     });
     if (response.data) {
-      console.log("unable to save marks");
+      // console.log("unable to save marks");
     }
+    setLoading(false);
   };
 
   return (
     <div className="max-w-3xl w-full mx-auto bg-white dark:bg-opacityPrimary md:p-6 p-3 rounded-lg shadow-lg dark:border border-white/40 flex-1 my-6 flex flex-col">
       {!selectedAssignment && (
         <>
-          <h2 className="text-2xl font-bold mb-4">Assignments</h2>
+          <h2 className="text-2xl flex flex-wrap font-bold mb-4">
+            <span className="w-full flex-1">Assignments</span>
+            <Link href="/iLearn/create?type=Assignment" className="ml-auto">
+              <button
+                className="button bg-primary text-white flex items-center"
+                data-testid="create-announcement-button"
+              >
+                <PlusIcon /> Create
+              </button>
+            </Link>
+          </h2>
           <div className="w-full p-2">
-            {coursesCreated.data && coursesCreated.data.length}
             {coursesCreated.coursesCreatedLoading ? (
               <div className="w-full text-bold h-40 flex-center flex-col font-semibold gap-3">
                 <span>Loading...</span>
@@ -165,18 +177,30 @@ export default function AssignmentSubmissions({
                       {course.title}
                     </p>
                     <div className="ml-4 py-2 flex flex-col">
-                      {relatedAssignments?.map((item) => (
-                        <div
-                          key={item._id}
-                          className="w-full font-light flex gap-2 hover:bg-zinc-300 dark:hover:bg-white/30 py-2 rounded-md px-2"
-                          onClick={() => {
-                            fetchAnswer(item._id);
-                            setSelectedAssignment(item);
-                          }}
-                        >
-                          <ChevronRight /> {item.title}
-                        </div>
-                      ))}
+                      {!loading ? (
+                        relatedAssignments.length > 0 ? (
+                          relatedAssignments?.map((item) => (
+                            <div
+                              key={item._id}
+                              className="w-full font-light flex gap-2 hover:bg-zinc-300 dark:hover:bg-white/30 py-2 rounded-md px-2"
+                              onClick={() => {
+                                fetchAnswer(item._id);
+                                setSelectedAssignment(item);
+                              }}
+                            >
+                              <ChevronRight /> {item.title}
+                            </div>
+                          ))
+                        ) : (
+                          <p className="w-full text-bold text-center">
+                            You have assignment in here.
+                          </p>
+                        )
+                      ) : (
+                        <p className="w-full text-bold text-center skeleton-shimmer">
+                          ...
+                        </p>
+                      )}
                     </div>
                   </div>
                 );
@@ -192,12 +216,14 @@ export default function AssignmentSubmissions({
 
       {selectedAssignment && (
         <>
-          <button
-            className="py-1 pr-2 pl-1 text-white bg-zinc-400 dark:bg-white/20 flex text-sm rounded-md mb-4"
-            onClick={() => setSelectedAssignment(null)}
-          >
-            <ArrowLeft /> Back
-          </button>
+          <div>
+            <button
+              className="py-1 pr-2 pl-1 text-white bg-zinc-400 dark:bg-white/20 flex text-sm rounded-md mb-4"
+              onClick={() => setSelectedAssignment(null)}
+            >
+              <ArrowLeft /> Back
+            </button>
+          </div>
           <h2 className="text-2xl font-bold mb-4 text-primary dark:text-lightPrimary">
             {selectedAssignment?.type + " : " + selectedAssignment?.title}
           </h2>
@@ -229,7 +255,7 @@ export default function AssignmentSubmissions({
                   {answers.length > 0 ? (
                     answers.map((item, index) => {
                       let marks;
-                      // console.log(
+                      // // console.log(
                       //   selectedAnswer
                       //     ? selectedAssignment.marks?.includes({
                       //         id: selectedAnswer.userId,

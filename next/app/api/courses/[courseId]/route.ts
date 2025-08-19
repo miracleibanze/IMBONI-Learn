@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { Course } from "@lib/models/Course";
-import { Content } from "@lib/models/Content";
 import mongoose from "mongoose";
 import { connectDB } from "@lib/db";
 
@@ -53,6 +52,7 @@ export async function GET(
           status: 1,
           students: 1,
           tags: 1,
+          plan: 1,
           thumbnail: 1,
           chapters: { $size: "$chapters" }, // Count chapters at DB level
           instructor: {
@@ -75,7 +75,7 @@ export async function GET(
 
     return NextResponse.json(courseData[0]);
   } catch (error) {
-    console.error("Error fetching course details:", error);
+    // console.log("Error fetching course details:", error);
     return NextResponse.json(
       { message: "Failed to fetch course details" },
       { status: 500 }
@@ -85,7 +85,7 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } }
+  { params }: { params: { courseId: string } }
 ) {
   await connectDB();
   const session = await getServerSession(authOptions);
@@ -94,11 +94,10 @@ export async function PATCH(
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  const courseId = params.id;
+  const courseId = await params.courseId;
 
   try {
-    const course = await Course.findById(courseId);
-
+    const course = await Course.findById(courseId).exec();
     if (!course) {
       return NextResponse.json(
         { message: "Course not found" },
@@ -112,7 +111,7 @@ export async function PATCH(
     }
 
     // Toggle status: if currently 'published', switch to 'draft'; otherwise publish it
-    course.status = course.status === "published" ? "draft" : "published";
+    course.status = course.status === "Published" ? "Draft" : "Published";
     await course.save();
 
     return NextResponse.json(
@@ -123,7 +122,7 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (err) {
-    console.error("Error toggling course status:", err);
+    // console.log("Error toggling course status:", err);
     return NextResponse.json(
       { message: "Server error while toggling course status" },
       { status: 500 }

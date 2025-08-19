@@ -25,15 +25,15 @@ export async function GET(
 
   try {
     // Debug log (you can remove this in production)
-    console.log("📘 Fetching answers for assignment:", assignmentId);
+    // console.log("📘 Fetching answers for assignment:", assignmentId);
 
     const answers = await Answer.find({ assignmentId }).lean().exec();
 
-    console.log("✅ Answers retrieved:", answers.length);
+    // console.log("✅ Answers retrieved:", answers.length);
 
     return NextResponse.json(answers, { status: 200 });
   } catch (error: any) {
-    console.error("🚨 Error fetching answers:", error);
+    // console.log("🚨 Error fetching answers:", error);
     return NextResponse.json(
       { error: "Internal Server Error", details: error.message },
       { status: 500 }

@@ -21,11 +21,11 @@ export async function GET(
       );
     }
 
-    console.error("found contents", course);
+    // console.log("found contents", course);
 
     return NextResponse.json({ chapters: course.chapters });
   } catch (error) {
-    console.error("❌ Error fetching chapters:", error);
+    // console.log("❌ Error fetching chapters:", error);
     return NextResponse.json(
       { success: false, message: "Server error" },
       { status: 500 }

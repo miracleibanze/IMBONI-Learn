@@ -11,7 +11,7 @@ declare module "next-auth" {
       subscriptionPlan: string;
       email: string;
       role: string;
-      fees: string;
+      fees: number;
       picture?: string;
       lastActive: number;
       preferredTheme: string;
@@ -29,7 +29,7 @@ declare module "next-auth" {
     subscriptionPlan: string;
     email: string;
     role: string;
-    fees: string;
+    fees: number;
     picture?: string;
     lastActive: number;
     preferredTheme: string;
@@ -45,7 +45,7 @@ declare module "next-auth" {
     about: string;
     subscriptionPlan: string;
     email: string;
-    fees: string;
+    fees: number;
     picture?: string;
     lastActive: number;
     preferredTheme: string;

@@ -155,8 +155,13 @@ const Page = () => {
       {/* People Results */}
       {searchText !== "" && selectedCategory !== "courses" && (
         <>
-          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b">
-            People
+          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b flex flex-wrap justify-between gap-x-7">
+            <span>People</span>
+            <Link href={"/iLearn/search/people"} className="ml-auto">
+              <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
+                View more
+              </button>
+            </Link>
           </h4>
           <div className="w-full flex gap-x-2 flex-wrap gap-y-4 px-4">
             {people.loading && peoplePageIndex === 0 ? (
@@ -243,8 +248,13 @@ const Page = () => {
       {/* Courses Results */}
       {searchText !== "" && selectedCategory !== "people" && (
         <>
-          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b">
-            Courses
+          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b flex flex-wrap justify-between gap-x-7">
+            <span>Courses</span>
+            <Link href={"/iLearn/search/courses"} className="ml-auto">
+              <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
+                View more
+              </button>
+            </Link>
           </h4>
           <div className="w-full flex gap-x-2 flex-wrap gap-y-4 px-4">
             {courses.loading && coursesPageIndex === 0 ? (
@@ -270,7 +280,7 @@ const Page = () => {
                   <CourseCard
                     course={course}
                     purchased={user?.myCourses?.includes(course._id)}
-                    created={session?.user?.role === "instructor"}
+                    created={course.instructor._id === session?.user?.role}
                   />
                 </Link>
               ))
@@ -294,36 +304,13 @@ const Page = () => {
       )}
       {searchText === "" && (
         <>
-          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b">
-            Suggested Courses
-          </h4>
-          <div className="w-full flex gap-x-2 flex-wrap gap-y-4 px-4 mb-8">
-            {top4Courses.top4CoursesLoading ? (
-              Array.from({ length: 4 }).map((_, index) => (
-                <CourseCardSkeleton key={index} />
-              ))
-            ) : top4Courses.data.length > 0 ? (
-              top4Courses.data.map((course) => (
-                <Link
-                  key={course._id}
-                  href={courseLink(course._id)}
-                  className="shrink-0 w-64 bg-white dark:bg-zinc-900 shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col"
-                >
-                  <CourseCard
-                    course={course}
-                    purchased={user?.myCourses?.includes(course._id)}
-                    created={session?.user?.role === "instructor"}
-                  />
-                </Link>
-              ))
-            ) : (
-              <p className="min-w-full px-4 py-8 font-bold text-zinc-500 dark:text-white/80 text-center">
-                No courses found.
-              </p>
-            )}
-          </div>
-          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b">
-            People you may know
+          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b flex flex-wrap justify-between gap-x-7">
+            <span>People you may know</span>
+            <Link href={"/iLearn/search/people"} className="ml-auto">
+              <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
+                View more
+              </button>
+            </Link>
           </h4>
           <div className="w-full flex gap-x-2 flex-wrap gap-y-4 px-4">
             {randomUsers.loading ? (
@@ -391,6 +378,40 @@ const Page = () => {
             ) : (
               <p className="min-w-full px-4 py-8 font-bold text-zinc-500 dark:text-white/80 text-center">
                 No people found.
+              </p>
+            )}
+          </div>
+
+          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b flex flex-wrap justify-between gap-x-7">
+            <span>Suggested Courses</span>
+            <Link href={"/iLearn/search/courses"} className="ml-auto">
+              <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
+                View more
+              </button>
+            </Link>
+          </h4>
+          <div className="w-full flex gap-x-2 flex-wrap gap-y-4 px-4 mb-8">
+            {top4Courses.top4CoursesLoading ? (
+              Array.from({ length: 4 }).map((_, index) => (
+                <CourseCardSkeleton key={index} />
+              ))
+            ) : top4Courses.data.length > 0 ? (
+              top4Courses.data.map((course) => (
+                <Link
+                  key={course._id}
+                  href={courseLink(course._id)}
+                  className="shrink-0 w-64 bg-white dark:bg-zinc-900 shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col"
+                >
+                  <CourseCard
+                    course={course}
+                    purchased={user?.myCourses?.includes(course._id)}
+                    created={course.instructor._id === session?.user._id}
+                  />
+                </Link>
+              ))
+            ) : (
+              <p className="min-w-full px-4 py-8 font-bold text-zinc-500 dark:text-white/80 text-center">
+                No courses found.
               </p>
             )}
           </div>

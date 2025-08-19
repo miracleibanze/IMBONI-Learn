@@ -26,7 +26,7 @@ const Navbar: FC<{ user?: string }> = ({ user }) => {
   const handleScroll = (
     section: "about" | "features" | "courses" | "pricing"
   ) => {
-    console.log("scroll fn" + section);
+    // console.log("scroll fn" + section);
     dispatch(scrollToSection(section));
   };
 

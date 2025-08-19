@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@lib/db";
 import { User } from "@lib/models/User";
-import assignment from "@lib/models/assignment";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@app/api/auth/[...nextauth]/route";
+import { Assignment } from "@lib/models/Assignment";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
   if (!session || !session.user) {
-    console.log("❌ Unauthorized access attempt");
+    // console.log("❌ Unauthorized access attempt");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -31,11 +31,10 @@ export async function GET(req: NextRequest) {
     const courseIds = user.myCourses.map((course: any) => course.toString());
 
     // Fetch pending assignment for courses the user is enrolled in, limit to 10
-    const pendingAssignments = await assignment
-      .find({
-        courseId: { $in: courseIds },
-        finishedStudents: { $ne: userId },
-      })
+    const pendingAssignments = await Assignment.find({
+      courseId: { $in: courseIds },
+      finishedStudents: { $ne: userId },
+    })
       .sort({ createdAt: -1 }) // Sort by createdAt in descending order
       .limit(10); // Limit to 10 assignments
 

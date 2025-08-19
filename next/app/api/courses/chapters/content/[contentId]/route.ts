@@ -11,7 +11,7 @@ export async function GET(
 
     await connectDB();
 
-    console.error("Content Id: ", contentId);
+    // console.log("Content Id: ", contentId);
 
     const content = await Content.findById(contentId).exec();
 
@@ -24,7 +24,7 @@ export async function GET(
 
     return NextResponse.json({ content });
   } catch (error) {
-    console.error("❌ Error fetching content:", error);
+    // console.log("❌ Error fetching content:", error);
     return NextResponse.json(
       { success: false, message: "Server error" },
       { status: 500 }

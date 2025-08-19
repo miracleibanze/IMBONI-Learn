@@ -31,7 +31,13 @@ const AssignmentSchema = new Schema(
       type: mongoose.Schema.Types.ObjectId,
       ref: "Course",
     },
-    questions: [{ type: Schema.Types.ObjectId, ref: "Question" }],
+    questions: [
+      {
+        question: { type: String, required: true },
+        options: [{ type: String, required: true }],
+        correctIndex: { type: Number },
+      },
+    ],
     codeInstructions: { type: String },
     students: [{ type: String }],
     marks: [

@@ -8,25 +8,24 @@ import { Course } from "@lib/models/Course";
 
 export async function GET(req: Request) {
   await connectDB();
-  console.log("✅ Connected to database");
 
   const session = await getServerSession(authOptions);
   if (!session || !session.user) {
-    console.log("❌ Unauthorized access attempt");
+    // console.log("❌ Unauthorized access attempt");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
-    console.log("🔍 Fetching user and enrolled courses...");
+    // console.log("🔍 Fetching user and enrolled courses...");
     const user = await User.findById(session.user._id)
       .select("myCourses role")
       .exec();
     if (!user) {
-      console.log("❌ User not found in database");
+      // console.log("❌ User not found in database");
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    console.log("✅ User found:", user.myCourses);
+    // console.log("✅ User found:", user.myCourses);
 
     let enrolledCourseIds;
 
@@ -37,7 +36,7 @@ export async function GET(req: Request) {
       enrolledCourseIds = user.myCourses;
     }
 
-    console.log("📚 Enrolled Course IDs:", enrolledCourseIds);
+    // console.log("📚 Enrolled Course IDs:", enrolledCourseIds);
 
     const announcements = await Announcement.aggregate([
       {
@@ -73,12 +72,12 @@ export async function GET(req: Request) {
       { $sort: { createdAt: -1 } },
       { $limit: 10 },
     ]);
-    // console.log("final announcement : ", announcements[2]);
+    // // console.log("final announcement : ", announcements[2]);
 
-    console.log("📢 Announcements fetched:", announcements.length);
+    // console.log("📢 Announcements fetched:", announcements.length);
     return NextResponse.json(announcements, { status: 200 });
   } catch (error: any) {
-    console.error("🚨 Error fetching announcements:", error);
+    // console.log("🚨 Error fetching announcements:", error);
     return NextResponse.json(
       { error: "Server error", details: error.message },
       { status: 500 }
@@ -91,7 +90,7 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
-    console.log("❌ Unauthorized access attempt");
+    // console.log("❌ Unauthorized access attempt");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
@@ -111,15 +110,15 @@ export async function POST(req: Request) {
       courseId,
       createdBy: teacher,
     });
-    console.log("newAnnouncemnt :", newAnnouncement);
-    console.log(
-      `"createdBy :", ${session.user.role} and about: ${session.user.about}`
-    );
+    // console.log("newAnnouncemnt :", newAnnouncement);
+    // console.log(
+    // `"createdBy :", ${session.user.role} and about: ${session.user.about}`
+    // );
     await newAnnouncement.save();
 
     return NextResponse.json({ status: 200 });
   } catch (error) {
-    console.error("🚨 Error updating announcement:", error);
+    // console.log("🚨 Error updating announcement:", error);
     return NextResponse.json(
       { success: false, message: "Failed to update announcement" },
       { status: 500 }

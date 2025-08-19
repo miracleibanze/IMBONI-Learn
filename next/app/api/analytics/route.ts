@@ -38,15 +38,15 @@ export async function GET(req: Request) {
 
     // 4. Monthly course creation counts (last 6 months)
     const now = new Date();
-    const sixMonthsAgo = new Date();
-    sixMonthsAgo.setMonth(now.getMonth() - 5);
-    sixMonthsAgo.setDate(1); // from start of the month
+    const eightMonthsAgo = new Date();
+    eightMonthsAgo.setMonth(now.getMonth() - 8);
+    eightMonthsAgo.setDate(1); // from start of the month
 
     // Aggregate by month and year
     const monthlyAggregation = await Course.aggregate([
       {
         $match: {
-          createdAt: { $gte: sixMonthsAgo },
+          createdAt: { $gte: eightMonthsAgo },
         },
       },
       {
@@ -85,9 +85,9 @@ export async function GET(req: Request) {
 
     // Fill months with zero count if missing
     const monthlyCourseCounts = [];
-    for (let i = 0; i < 6; i++) {
+    for (let i = 0; i < 9; i++) {
       const date = new Date();
-      date.setMonth(now.getMonth() - 5 + i);
+      date.setMonth(now.getMonth() - 8 + i);
       const year = date.getFullYear();
       const month = date.getMonth() + 1;
 
@@ -101,8 +101,8 @@ export async function GET(req: Request) {
       });
     }
 
-    console.error("monthlyCourseCount : ", monthlyCourseCounts);
-    console.error("monthlyAggregation : ", monthlyAggregation.length);
+    // console.log("monthlyCourseCount : ", monthlyCourseCounts);
+    // console.log("monthlyAggregation : ", monthlyAggregation.length);
 
     return NextResponse.json({
       totalCourses,
@@ -113,7 +113,7 @@ export async function GET(req: Request) {
       monthlyCourseCounts,
     });
   } catch (error) {
-    console.error("[Course Analytics ERROR]", error);
+    // console.log("[Course Analytics ERROR]", error);
     return NextResponse.json(
       { message: "Failed to fetch course analytics" },
       { status: 500 }

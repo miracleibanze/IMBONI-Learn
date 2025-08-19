@@ -13,7 +13,7 @@ const useFormattedPathSegment = (role: string, pathname: string) => {
         : segments[1] === role
         ? segments[2]
         : segments[1];
-    console.log("segment : ", selectedSegment);
+    // console.log("segment : ", selectedSegment);
     return selectedSegment
       ? decodeURIComponent(selectedSegment.replace(/-/g, " "))
       : "";

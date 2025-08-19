@@ -270,7 +270,7 @@ const courseSlice = createSlice({
   reducers: {
     toggleCourseStatus: (state) => {
       if (!state.detailedCourse.data) {
-        console.log("no detailedCourse");
+        // console.log("no detailedCourse");
         return;
       }
 

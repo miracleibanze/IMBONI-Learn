@@ -19,9 +19,11 @@ const initialState: JoinRequestState = {
 // Thunk action to fetch pending requestss
 export const fetchJoinRequests = createAsyncThunk(
   "joinRequest/fetchjoinrequests",
-  async (_, { rejectWithValue }) => {
+  async ({ index }: { index: number }, { rejectWithValue }) => {
     try {
-      const response = await axios.get(`/api/courses/join-request`);
+      const response = await axios.get(
+        `/api/courses/join-request?index=${index}`
+      );
       return response.data;
     } catch (err: any) {
       return rejectWithValue(
@@ -35,7 +37,12 @@ export const fetchJoinRequests = createAsyncThunk(
 const requestsSlice = createSlice({
   name: "joinRequest",
   initialState,
-  reducers: {},
+  reducers: {
+    removeConfirmedRequest: (state, action) => {
+      const requests = state.data.filter((item) => item._id !== action.payload);
+      state.data = requests;
+    },
+  },
   extraReducers: (builder) => {
     builder
       .addCase(fetchJoinRequests.pending, (state) => {
@@ -53,10 +60,11 @@ const requestsSlice = createSlice({
 });
 
 // Exporting actions
-// export const {
-//   setpendingRequestss,
-//   setSubmittedRequestss,
-//   setCreatedRequestss,
-// } = requestsSlice.actions;
+export const {
+  removeConfirmedRequest,
+  //   setpendingRequestss,
+  //   setSubmittedRequestss,
+  //   setCreatedRequestss,
+} = requestsSlice.actions;
 
 export default requestsSlice.reducer;

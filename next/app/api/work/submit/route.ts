@@ -1,6 +1,6 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import { connectDB } from "@lib/db";
-import assignment from "@lib/models/assignment";
+import { Assignment } from "@lib/models/Assignment";
 
 export default async function handler(
   req: NextApiRequest,
@@ -14,7 +14,7 @@ export default async function handler(
   const { assignmentId, studentId } = req.body;
 
   try {
-    await assignment.findByIdAndUpdate(assignmentId, {
+    await Assignment.findByIdAndUpdate(assignmentId, {
       $addToSet: { finishedStudents: studentId },
     });
     res.status(200).json({ message: "assignment submitted successfully" });

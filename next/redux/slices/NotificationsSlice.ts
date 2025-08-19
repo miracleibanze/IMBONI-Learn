@@ -87,7 +87,7 @@ const notificationsSlice = createSlice({
     silenceUnreadMessageNotifications: (state) => {
       state.unreadMessageStatus = false;
       const hasActiveGeneral = state.general.length > 0;
-      console.log("silenceUnreadMessageNotification off");
+      // console.log("silenceUnreadMessageNotification off");
       if (!hasActiveGeneral) {
         if (
           state.general.length > 0 &&

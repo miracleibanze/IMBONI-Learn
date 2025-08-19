@@ -1,6 +1,6 @@
-import { FC } from "react";
+import React from "react";
 
-const page: FC = () => {
+const page = () => {
   return <div>Setting</div>;
 };
 

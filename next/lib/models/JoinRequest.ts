@@ -8,6 +8,7 @@ export interface IJoinRequest extends Document {
   instructorName: string;
   name: string;
   userId: string;
+  userPicture: string;
   coursePrice: string;
   createdAt: Date;
 }
@@ -20,6 +21,7 @@ const JoinRequestSchema = new Schema<IJoinRequest>(
     instructorName: { type: String, required: true },
     name: { type: String, required: true },
     userId: { type: String, required: true },
+    userPicture: { type: String },
     coursePrice: { type: String, required: true },
   },
   { timestamps: true }
@@ -29,4 +31,4 @@ export const JoinRequest =
   mongoose.models.JoinRequest ||
   mongoose.model<IJoinRequest>("JoinRequest", JoinRequestSchema);
 
-console.log("✅ JoinRequest model registered");
+// console.log("✅ JoinRequest model registered");

@@ -58,7 +58,7 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
         answers,
       };
 
-      console.log("Submitted assignment with answers:", submittedAssignment);
+      // console.log("Submitted assignment with answers:", submittedAssignment);
 
       const response = await axios.post(
         "/api/assignments/submit",
@@ -78,7 +78,7 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
       );
       close();
     } catch (err: any) {
-      console.error("Quiz submission error:", err);
+      // console.log("Quiz submission error:", err);
       setError("An error occurred during submission. Please try again.");
     }
   };
@@ -101,7 +101,7 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
         codeAnswer,
       };
 
-      // console.log("Submitted code assignment:", submittedAssignment);
+      // // console.log("Submitted code assignment:", submittedAssignment);
 
       const response = await axios.post(
         "/api/assignments/submit",
@@ -121,7 +121,7 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
       );
       close();
     } catch (err: any) {
-      console.error("Code submission error:", err);
+      // console.log("Code submission error:", err);
       setError("An error occurred during submission. Please try again.");
     }
   };

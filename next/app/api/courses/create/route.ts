@@ -24,11 +24,10 @@ export async function POST(req: Request) {
       price,
       thumbnail,
       tags,
-      status,
       chapters,
     } = body;
 
-    console.log("body :", body);
+    // console.log("body :", body);
     // Basic validation
     if (!title || !description) {
       return NextResponse.json(
@@ -60,11 +59,11 @@ export async function POST(req: Request) {
       price,
       thumbnail,
       tags: tags || [],
-      status: status || "draft",
       instructor: session.user._id,
-      chapters: savedChapters.map((c) => c._id),
+      chapters,
     });
 
+    // console.log("created course:", newCourse);
     const createdCourse = await newCourse.save();
 
     await User.findByIdAndUpdate(session.user._id, {
@@ -73,11 +72,11 @@ export async function POST(req: Request) {
       .lean()
       .exec();
 
-    console.log("created course:", createdCourse);
+    // console.log("created course:", createdCourse);
 
     return NextResponse.json(createdCourse, { status: 201 });
   } catch (error: any) {
-    console.error("[COURSE_POST_ERROR]", error);
+    // console.log("[COURSE_POST_ERROR]", error);
     return NextResponse.json(
       { error: "Internal Server Error", details: error.message },
       { status: 500 }

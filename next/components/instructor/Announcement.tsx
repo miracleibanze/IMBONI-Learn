@@ -44,7 +44,7 @@ export default function AnnouncementForm() {
       alert("✅ Announcement created successfully");
       router.push("/iLearn");
     } catch (err: any) {
-      console.error(err);
+      // console.log(err);
       setError(err.response?.data?.error || "Failed to create announcement");
     }
   };

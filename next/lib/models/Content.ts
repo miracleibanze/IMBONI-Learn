@@ -22,4 +22,4 @@ const ContentSchema = new Schema({
 export const Content =
   mongoose.models.Content || mongoose.model("Content", ContentSchema);
 
-console.log("✅ Content model registered");
+// console.log("✅ Content model registered");

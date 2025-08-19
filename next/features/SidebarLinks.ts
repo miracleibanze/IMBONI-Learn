@@ -1,3 +1,4 @@
+import { useSession } from "next-auth/react";
 import {
   Home,
   Users,
@@ -12,90 +13,164 @@ import {
   BookOpenCheck,
   UserPlus,
   Search,
+  BookLock,
+  UserIcon,
+  Shield,
+  ArrowLeft,
 } from "lucide-react";
+import { usePathname } from "next/navigation";
 
-const commonLinks = [
-  { name: "Dashboard", icon: Home, path: "/iLearn" },
-  { name: "Explore", icon: Search, path: "/iLearn/search" },
-];
+const getLinks = ({ role, username }: { role?: string; username?: string }) => {
+  interface ILink {
+    name: string;
+    icon: any;
+    path: string;
+    subLinks?: {
+      name: string;
+      path: string;
+    }[];
+  }
+  const pathname = usePathname();
+  const commonLinks: ILink[] = [
+    { name: "Dashboard", icon: Home, path: "/iLearn" },
+    { name: "Explore", icon: Search, path: "/iLearn/search" },
+  ];
 
-const studentLinks = [
-  { name: "My Courses", icon: BookOpen, path: "/iLearn/my-courses" },
-  { name: "Enroll", icon: GraduationCap, path: "/iLearn/enroll" },
-  { name: "Rankings", icon: Users, path: "/iLearn/rankings" },
-  {
-    name: "Assignments",
-    icon: ClipboardList,
-    path: "/iLearn/assignments",
-  },
-  {
-    name: "Discussions",
-    icon: MessageSquare,
-    path: "/iLearn/discussions",
-  },
-];
+  const studentLinks: ILink[] = [
+    { name: "My Courses", icon: BookOpen, path: "/iLearn/my-courses" },
+    { name: "Enroll", icon: GraduationCap, path: "/iLearn/enroll" },
+    { name: "Rankings", icon: Users, path: "/iLearn/rankings" },
+    {
+      name: "Assignments",
+      icon: ClipboardList,
+      path: "/iLearn/assignments",
+    },
+    {
+      name: "Discussions",
+      icon: MessageSquare,
+      path: "/iLearn/discussions",
+    },
+  ];
 
-const instructorLinks = [
-  {
-    name: "My Courses",
-    icon: BookOpen,
-    path: "/iLearn/instructor/courses",
-  },
-  {
-    name: "Create Content",
-    icon: PlusSquare,
-    path: "/iLearn/create",
-  },
-  {
-    name: "Assignments",
-    icon: BookOpenCheck,
-    path: "/iLearn/instructor/assignments",
-  },
-  {
-    name: "Grading",
-    icon: ClipboardList,
-    path: "/iLearn/instructor/grading",
-  },
-  {
-    name: "Requests",
-    icon: UserPlus,
-    path: "/iLearn/instructor/requests",
-  },
-];
+  const instructorLinks: ILink[] = [
+    {
+      name: "My Courses",
+      icon: BookOpen,
+      path: "/iLearn/instructor/courses",
+    },
+    {
+      name: "Create Content",
+      icon: PlusSquare,
+      path: "/iLearn/create",
+    },
+    {
+      name: "Assignments",
+      icon: BookOpenCheck,
+      path: "/iLearn/instructor/assignments",
+    },
+    {
+      name: "Grading",
+      icon: ClipboardList,
+      path: "/iLearn/instructor/grading",
+    },
+    {
+      name: "Discussions",
+      icon: MessageSquare,
+      path: "/iLearn/instructor/discussions",
+    },
+  ];
 
-const adminLinks = [
-  {
-    name: "Create Content",
-    icon: PlusSquare,
-    path: "/iLearn/create",
-  },
-  {
-    name: "User Management",
-    icon: Users,
-    path: "/iLearn/admin/users",
-  },
-  {
-    name: "Course Management",
-    icon: BookOpen,
-    path: "/iLearn/admin/courses",
-  },
-  {
-    name: "Analytics",
-    icon: ChartNoAxesCombined,
-    path: "/iLearn/admin/analytics",
-  },
-  {
-    name: "Subscriptions",
-    icon: DollarSign,
-    path: "/iLearn/admin/subscriptions",
-  },
-];
+  const adminLinks: ILink[] = [
+    {
+      name: "My Courses",
+      icon: BookOpen,
+      path: "/iLearn/admin/courses",
+    },
+    {
+      name: "Create Content",
+      icon: PlusSquare,
+      path: "/iLearn/create",
+    },
+    {
+      name: "User Management",
+      icon: Users,
+      path: "/iLearn/admin/management/users",
+    },
+    {
+      name: "Course Management",
+      icon: BookLock,
+      path: "/iLearn/admin/management/courses",
+    },
+    {
+      name: "Analytics",
+      icon: ChartNoAxesCombined,
+      path: "/iLearn/admin/analytics",
+    },
+    {
+      name: "Subscriptions",
+      icon: DollarSign,
+      path: "/iLearn/admin/subscriptions",
+    },
+    {
+      name: "Requests",
+      icon: UserPlus,
+      path: "/iLearn/admin/requests",
+    },
+  ];
 
-const premiumLinks = [
-  { name: "Chatbot", icon: MessageSquare, path: "/iLearn/chatbot" },
-];
+  const premiumLinks: ILink[] = [
+    { name: "Chatbot", icon: MessageSquare, path: "/iLearn/chatbot" },
+  ];
 
-const getLinks = ({ role }: { role?: string }) => {
+  const menuLinks: ILink[] = [
+    {
+      name: "Back",
+      icon: ArrowLeft,
+      path: `/iLearn`,
+    },
+    {
+      name: "View Profile",
+      icon: UserIcon,
+      path: `/iLearn/profile/${username}`,
+    },
+    {
+      name: "Security & Privacy",
+      icon: Shield,
+      path: "/iLearn/security",
+    },
+    {
+      name: "General Setting",
+      icon: Settings,
+      path: "/iLearn/setting",
+      subLinks: [
+        {
+          name: "Profile",
+          path: "/iLearn/setting/profile",
+        },
+        {
+          name: "Account setting",
+          path: "/iLearn/setting/account",
+        },
+        {
+          name: "Appearance & Accessibility",
+          path: "/iLearn/setting/appearance&accessibility",
+        },
+        {
+          name: "Preferences",
+          path: "/iLearn/setting/preferences",
+        },
+      ],
+    },
+  ];
+
+  if (
+    menuLinks.some(
+      (item) =>
+        pathname.startsWith(item.path) ||
+        pathname.startsWith("/iLearn/profile/")
+    )
+  )
+    return menuLinks;
   if (role === "admin") return [...commonLinks, ...adminLinks];
   if (role === "instructor") return [...commonLinks, ...instructorLinks];
   if (role === "student") return [...commonLinks, ...studentLinks];

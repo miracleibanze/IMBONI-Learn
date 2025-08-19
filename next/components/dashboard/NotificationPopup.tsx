@@ -81,7 +81,7 @@ const NotificationPopup: FC<NotificationPopupProps> = ({
       }
     } catch (error) {
       setError("Couldn't save at the moment, try again later!");
-      console.log(error);
+      // console.log(error);
     } finally {
       setIsSaving(false);
     }
@@ -191,9 +191,6 @@ const NotificationPopup: FC<NotificationPopupProps> = ({
                           className="py-1 px-2 rounded bg-red-600 dark:bg-red-400 flex-center text-white gap-1"
                           onClick={async () => {
                             dispatch(removeSystemNotification(item.id));
-                            console.log(
-                              `return to ${session?.user.preferredTheme} and ${session?.user.preferredColorScheme} `
-                            );
                             handleCancelChanges();
                             setOpenLinks("");
                           }}

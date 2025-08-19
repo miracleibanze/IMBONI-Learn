@@ -58,15 +58,20 @@ export default function DashLayout({
 
     if (status === "authenticated" && session?.user._id) {
       if (!user || user._id !== session.user._id) {
-        dispatch(fetchUser(session.user._id));
+        dispatch(fetchUser());
       }
     }
   }, [session, user, dispatch]);
 
   // ✅ Apply theme colors
   useEffect(() => {
-    const preferred = session?.user ? session.user.preferredColorScheme : "sky";
-    console.log("preferred theme: ", preferred);
+    const preferred =
+      user && user.preferredColorScheme
+        ? user.preferredColorScheme
+        : session?.user && session.user.preferredColorScheme
+        ? session.user.preferredColorScheme
+        : "sky";
+    // console.log("preferred theme: ", preferred);
     const theme = themePresets[preferred as ThemeName];
     if (theme) {
       const root = document.documentElement;
@@ -74,7 +79,7 @@ export default function DashLayout({
         root.style.setProperty(key, value);
       });
     }
-  }, [session?.user, session?.user?.preferredColorScheme]);
+  }, [session, session?.user, session?.user?.preferredColorScheme, pathname]);
 
   useEffect(() => {
     if (session?.user.role === "admin") return;
