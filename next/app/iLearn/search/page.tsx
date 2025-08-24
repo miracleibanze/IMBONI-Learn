@@ -20,6 +20,7 @@ import Link from "next/link";
 import CourseCard from "@components/CourseCard";
 import { useSession } from "next-auth/react";
 import { fetchTop4Courses } from "@redux/slices/coursesSlice";
+import { PersonCardSkeleton } from "@components/PersonCard";
 
 const Page = () => {
   const dispatch = useDispatch<AppDispatch>();
@@ -159,23 +160,14 @@ const Page = () => {
             <span>People</span>
             <Link href={"/iLearn/search/people"} className="ml-auto">
               <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
-                View more
+                View all
               </button>
             </Link>
           </h4>
           <div className="w-full flex gap-x-2 flex-wrap gap-y-4 px-4">
             {people.loading && peoplePageIndex === 0 ? (
               Array.from({ length: 4 }).map((_, index) => (
-                <div
-                  className="w-52 h-72 rounded-lg border shadow flex flex-col"
-                  key={index}
-                >
-                  <div className="w-full bg-zinc-200 dark:bg-white/20 h-20 skeleton-shimmer" />
-                  <div className="w-20 bg-white dark:bg-zinc-900 h-20 aspect-square -translate-y-1/2 rounded-full ml-2" />
-                  <div className="w-full h-full flex-1 -translate-y-8">
-                    <LineSkeleton noBorder index={4} />
-                  </div>
-                </div>
+                <PersonCardSkeleton key={index} />
               ))
             ) : peopleList.length > 0 ? (
               peopleList.map((person) => (
@@ -232,16 +224,18 @@ const Page = () => {
               </p>
             )}
           </div>
-          {peopleList.length % 12 === 0 && !people.loading && (
-            <div className="flex justify-center mt-4">
-              <button
-                onClick={loadMorePeople}
-                className="px-4 py-2 bg-primary text-white rounded-md"
-              >
-                Load More People
-              </button>
-            </div>
-          )}
+          {peopleList.length % 12 === 0 &&
+            !people.loading &&
+            peopleList.length > 0 && (
+              <div className="flex justify-center mt-4">
+                <button
+                  onClick={loadMorePeople}
+                  className="px-4 py-2 bg-primary text-white rounded-md"
+                >
+                  Load More People
+                </button>
+              </div>
+            )}
         </>
       )}
 
@@ -252,23 +246,14 @@ const Page = () => {
             <span>Courses</span>
             <Link href={"/iLearn/search/courses"} className="ml-auto">
               <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
-                View more
+                View all
               </button>
             </Link>
           </h4>
           <div className="w-full flex gap-x-2 flex-wrap gap-y-4 px-4">
             {courses.loading && coursesPageIndex === 0 ? (
               Array.from({ length: 4 }).map((_, index) => (
-                <div
-                  className="w-52 h-72 rounded-lg border shadow flex flex-col"
-                  key={index}
-                >
-                  <div className="w-full bg-zinc-200 dark:bg-white/20 h-20 skeleton-shimmer" />
-                  <div className="w-20 bg-white dark:bg-zinc-900 h-20 aspect-square -translate-y-1/2 rounded-full ml-2" />
-                  <div className="w-full h-full flex-1 -translate-y-8">
-                    <LineSkeleton noBorder index={4} />
-                  </div>
-                </div>
+                <PersonCardSkeleton key={index} />
               ))
             ) : courseList.length > 0 ? (
               courseList.map((course) => (
@@ -290,16 +275,18 @@ const Page = () => {
               </p>
             )}
           </div>
-          {courseList.length % 12 === 0 && !courses.loading && (
-            <div className="flex justify-center mt-4">
-              <button
-                onClick={loadMoreCourses}
-                className="px-4 py-2 bg-primary text-white rounded-md"
-              >
-                Load More Courses
-              </button>
-            </div>
-          )}
+          {courseList.length % 12 === 0 &&
+            !courses.loading &&
+            courseList.length > 0 && (
+              <div className="flex justify-center mt-4">
+                <button
+                  onClick={loadMoreCourses}
+                  className="px-4 py-2 bg-primary text-white rounded-md"
+                >
+                  Load More Courses
+                </button>
+              </div>
+            )}
         </>
       )}
       {searchText === "" && (
@@ -308,23 +295,14 @@ const Page = () => {
             <span>People you may know</span>
             <Link href={"/iLearn/search/people"} className="ml-auto">
               <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
-                View more
+                View all
               </button>
             </Link>
           </h4>
           <div className="w-full flex gap-x-2 flex-wrap gap-y-4 px-4">
             {randomUsers.loading ? (
               Array.from({ length: 4 }).map((_, index) => (
-                <div
-                  className="w-52 h-72 rounded-lg border shadow flex flex-col"
-                  key={index}
-                >
-                  <div className="w-full bg-zinc-200 dark:bg-white/20 h-20 skeleton-shimmer" />
-                  <div className="w-20 bg-white dark:bg-zinc-900 h-20 aspect-square -translate-y-1/2 rounded-full ml-2" />
-                  <div className="w-full h-full flex-1 -translate-y-8">
-                    <LineSkeleton noBorder index={4} />
-                  </div>
-                </div>
+                <PersonCardSkeleton key={index} />
               ))
             ) : randomUsers.data.length > 0 ? (
               randomUsers.data.map((person) => (
@@ -386,7 +364,7 @@ const Page = () => {
             <span>Suggested Courses</span>
             <Link href={"/iLearn/search/courses"} className="ml-auto">
               <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
-                View more
+                View all
               </button>
             </Link>
           </h4>

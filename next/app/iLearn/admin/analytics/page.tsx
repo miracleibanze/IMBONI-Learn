@@ -140,7 +140,6 @@ export default function CourseAnalyticsPage() {
           </BarChart>
         </ResponsiveContainer>
       </div>
-      {JSON.stringify(analytics.monthlyCourseCounts)}
     </div>
   );
 }

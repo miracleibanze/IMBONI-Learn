@@ -94,7 +94,7 @@ export async function PATCH(
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  const courseId = await params.courseId;
+  const { courseId } = await params;
 
   try {
     const course = await Course.findById(courseId).exec();
@@ -106,7 +106,10 @@ export async function PATCH(
     }
 
     // Only instructor can toggle the course status
-    if (course.instructor.toString() !== session.user._id) {
+    if (
+      // course.instructor.toString() !== session.user._id ||
+      session.user.role === "students"
+    ) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 

@@ -1,6 +1,12 @@
 import AssignmentDetailModal from "@components/dashboard/AssignmentDetail";
 import { LineSkeleton } from "@components/designs/Skeletons";
-import { CheckCheck, EyeIcon } from "lucide-react";
+import {
+  CheckCheck,
+  EyeIcon,
+  LoaderCircleIcon,
+  LoaderIcon,
+  Settings,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
@@ -47,15 +53,19 @@ const Assignments: FC<{ session: User }> = ({ session }) => {
           }).map((_, index) => {
             const item = pendingAssignments.data[index];
             const isSubmitted = submittedAssignments.data.includes(item._id);
-            return session.role === "student" ? (
+            return session._id !== item.createdBy.id ? (
               <div
                 className="w-full px-3 border-t border-gray-300 dark:border-white/50 py-2 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-200/10 flex"
                 key={index}
                 onClick={() => setSelectedAssignment(item)}
               >
                 <span className="flex items-center -translate-x-1.5">
-                  {((item.students && item.students.includes(session._id)) ||
-                    isSubmitted) && <CheckCheck className="text-darkPrimary" />}
+                  {(item.students && item.students.includes(session._id)) ||
+                  isSubmitted ? (
+                    <CheckCheck className="text-darkPrimary" />
+                  ) : (
+                    <LoaderIcon className="text-secondary" />
+                  )}
                 </span>
                 <div className="flex-1 w-full dark:text-white/90">
                   <h3 className="text-lg font-semibold">{item.title}</h3>
@@ -67,18 +77,17 @@ const Assignments: FC<{ session: User }> = ({ session }) => {
             ) : (
               <Link
                 href={`/iLearn/instructor/assignments?ref=${item._id}`}
-                className="w-full px-3 border-t border-gray-300 dark:border-white/50 py-2 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-200/10 flex"
+                className="w-full px-3 border-t border-gray-300 dark:border-white/50 py-2 cursor-pointer hover:bg-gray-200 dark:hover:bg-gray-200/10 flex relative"
                 key={index}
               >
-                <span className="flex items-center -translate-x-1.5">
-                  {((item.students && item.students.includes(session._id)) ||
-                    isSubmitted) && <CheckCheck className="text-darkPrimary" />}
-                </span>
                 <div className="flex-1 w-full dark:text-white/90">
                   <h3 className="text-lg font-semibold">{item.title}</h3>
                   <p className="text-sm truncate text-zinc-600 dark:text-white/70">
                     {item.description}
                   </p>
+                </div>
+                <div className="absolute top-0 right-0 bottom-0 w-16 bg-slate-300 dark:bg-gray-700 flex-center">
+                  <Settings />
                 </div>
               </Link>
             );

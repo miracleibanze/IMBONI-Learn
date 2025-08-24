@@ -88,6 +88,31 @@ export async function POST(req: Request) {
   }
 }
 
+export async function PUT(req: Request) {
+  await connectDB();
+
+  try {
+    const { courseId, userId } = await req.json();
+
+    await Course.findByIdAndUpdate(courseId, {
+      $addToSet: { students: userId },
+    })
+      .lean()
+      .exec();
+
+    await User.findByIdAndUpdate(userId, {
+      $addToSet: { myCourses: courseId },
+    })
+      .lean()
+      .exec();
+
+    return NextResponse.json({ status: 200 });
+  } catch (error) {
+    // console.log("Failed to update user:", error);
+    return NextResponse.json({ message: "Update failed" }, { status: 500 });
+  }
+}
+
 export async function DELETE(req: Request) {
   try {
     const { searchParams } = new URL(req.url);

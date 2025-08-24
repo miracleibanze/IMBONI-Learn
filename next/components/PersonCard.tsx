@@ -2,6 +2,17 @@ import { FC } from "react";
 import { UserType } from "@type/User";
 import Image from "next/image";
 import { User } from "lucide-react";
+import { LineSkeleton } from "@components/designs/Skeletons";
+
+export const PersonCardSkeleton = () => (
+  <div className="w-52 h-72 rounded-lg border shadow flex flex-col">
+    <div className="w-full bg-zinc-200 dark:bg-white/20 h-20 skeleton-shimmer" />
+    <div className="w-20 bg-white dark:bg-zinc-900 h-20 aspect-square -translate-y-1/2 rounded-full ml-2" />
+    <div className="w-full h-full flex-1 -translate-y-8">
+      <LineSkeleton noBorder index={4} />
+    </div>
+  </div>
+);
 
 const PersonCard: FC<{ person: Partial<UserType> }> = ({ person }) => {
   return (

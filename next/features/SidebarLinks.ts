@@ -17,6 +17,7 @@ import {
   UserIcon,
   Shield,
   ArrowLeft,
+  PenTool,
 } from "lucide-react";
 import { usePathname } from "next/navigation";
 
@@ -122,12 +123,12 @@ const getLinks = ({ role, username }: { role?: string; username?: string }) => {
     { name: "Chatbot", icon: MessageSquare, path: "/iLearn/chatbot" },
   ];
 
+  const backLink: ILink = {
+    name: "Back",
+    icon: ArrowLeft,
+    path: `/iLearn`,
+  };
   const menuLinks: ILink[] = [
-    {
-      name: "Back",
-      icon: ArrowLeft,
-      path: `/iLearn`,
-    },
     {
       name: "View Profile",
       icon: UserIcon,
@@ -137,6 +138,11 @@ const getLinks = ({ role, username }: { role?: string; username?: string }) => {
       name: "Security & Privacy",
       icon: Shield,
       path: "/iLearn/security",
+    },
+    {
+      name: "Terms & Conditions",
+      icon: PenTool,
+      path: "/iLearn/terms&conditions",
     },
     {
       name: "General Setting",
@@ -170,7 +176,7 @@ const getLinks = ({ role, username }: { role?: string; username?: string }) => {
         pathname.startsWith("/iLearn/profile/")
     )
   )
-    return menuLinks;
+    return [backLink, ...menuLinks];
   if (role === "admin") return [...commonLinks, ...adminLinks];
   if (role === "instructor") return [...commonLinks, ...instructorLinks];
   if (role === "student") return [...commonLinks, ...studentLinks];

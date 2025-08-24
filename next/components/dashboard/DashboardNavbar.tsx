@@ -59,6 +59,7 @@ const DashboardNavbar: FC = () => {
   const searchingRef = useRef<HTMLDivElement | null>(null);
   const settingsRef = useRef<HTMLDivElement | null>(null);
   const notificationRef = useRef<HTMLDivElement | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number>(-1); // highlight index
 
   const [title, setTitle] = useState(() =>
     session?.user.role && status === "authenticated"
@@ -228,6 +229,60 @@ const DashboardNavbar: FC = () => {
       setCurrentTheme(user.preferredColorScheme);
   }, [document.documentElement.classList]);
 
+  const suggestions = [
+    {
+      label: (text: string) => (
+        <>
+          <strong>{text}</strong> All results
+        </>
+      ),
+      href: (text: string) => `/iLearn/search?q=${encodeURIComponent(text)}`,
+    },
+    {
+      label: (text: string) => `People: ${text}`,
+      href: (text: string) =>
+        `/iLearn/search?q=${encodeURIComponent(text)}&category=people`,
+    },
+    {
+      label: (text: string) => `Courses: ${text}`,
+      href: (text: string) =>
+        `/iLearn/search?q=${encodeURIComponent(text)}&category=courses`,
+    },
+    {
+      label: () => "🔎 Search with Google",
+      href: (text: string) =>
+        `https://www.google.com/search?q=${encodeURIComponent(text)}`,
+      external: true,
+    },
+  ];
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (!isSearching || searchingText === "") return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev <= suggestions.length - 1 ? prev + 1 : 0));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setActiveIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
+    } else if (e.key === "Enter" && activeIndex >= 0) {
+      e.preventDefault();
+      const chosen = suggestions[activeIndex];
+      const link = chosen.href(searchingText);
+      if (chosen.external) {
+        window.open(link, "_blank");
+      } else {
+        window.location.href = link;
+      }
+      setIsSearching(false);
+    }
+  };
+
+  // Reset highlight when closing suggestions
+  useEffect(() => {
+    if (!isSearching) setActiveIndex(-1);
+  }, [isSearching]);
+
   return (
     <nav className="w-full border-b border-zinc-300 dark:border-white/50 sticky top-0 z-50 shadow-md bg-white dark:bg-zinc-900">
       <div className="px-4 py-2 flex items-center justify-between">
@@ -254,7 +309,7 @@ const DashboardNavbar: FC = () => {
             value={searchingText}
             onChange={(e) => setSearchingText(e.target.value)}
             onFocus={() => setIsSearching(true)}
-            onKeyDown={(e) => e.key === "Enter" && handleSearchSubmit()}
+            onKeyDown={handleKeyDown}
             placeholder="Search users, courses, etc."
             className={`w-full px-4 py-2 rounded-md border border-zinc-300 dark:border-white/30 bg-inherit text-sm ${
               !isSearching ? "max-sm:hidden" : ""
@@ -264,58 +319,47 @@ const DashboardNavbar: FC = () => {
             className={`absolute sm:right-3 right-0 top-1/2 transform -translate-y-1/2 sm:text-zinc-500 ${
               isSearching ? "right-2" : ""
             }`}
-            onClick={() => {
-              handleSearchSubmit();
-              handleSearchSubmit();
-              setIsSearching((prev) => !prev);
-            }}
+            onClick={() => setIsSearching((prev) => !prev)}
           >
             <Search />
           </button>
 
           {isSearching && searchingText !== "" && (
-            <div
-              className="absolute top-full left-0 right-0 bg-white dark:bg-zinc-900 shadow-lg border border-t-0 border-zinc-300 dark:border-zinc-600 rounded-b-md overflow-hidden z-10"
-              onClick={() => setIsSearching(false)}
-            >
-              <Link
-                href={`/iLearn/search?q=${encodeURIComponent(searchingText)}`}
-                className="block px-4 py-2 bg-zinc-100 dark:bg-white/10 text-sm"
-              >
-                <strong>{searchingText}</strong> All results
-              </Link>
+            <div className="absolute top-full left-0 right-0 bg-white dark:bg-zinc-900 shadow-lg border border-t-0 border-zinc-300 dark:border-zinc-600 rounded-b-md overflow-hidden z-10">
               <p className="italic text-zinc-500 dark:text-white/50 text-xs border-b border-zinc-500 dark:border-white/50 w-full px-2 bg-zinc-100 dark:bg-white/10">
-                IMBONILean Suggests
+                IMBONILearn Suggests
               </p>
-              <Link
-                href={`/iLearn/search?q=${encodeURIComponent(
-                  searchingText
-                )}&category=people`}
-                className="block px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm"
-              >
-                People: {searchingText}
-              </Link>
-              <Link
-                href={`/iLearn/search?q=${encodeURIComponent(
-                  searchingText
-                )}&category=courses`}
-                className="block px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm"
-              >
-                Courses: {searchingText}
-              </Link>
-              <a
-                href={`https://www.google.com/search?q=${encodeURIComponent(
-                  searchingText
-                )}`}
-                className="block px-4 py-2 hover:bg-zinc-100 dark:hover:bg-zinc-800 text-sm"
-                target="_blank"
-              >
-                <i className="fa-brand fa-google"></i> Search with google
-              </a>
+              {suggestions.map((s, idx) =>
+                s.external ? (
+                  <a
+                    key={idx}
+                    href={s.href(searchingText)}
+                    target="_blank"
+                    className={`block px-4 py-2 text-sm ${
+                      activeIndex === idx
+                        ? "bg-zinc-200 dark:bg-zinc-700"
+                        : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    {s.label()}
+                  </a>
+                ) : (
+                  <Link
+                    key={idx}
+                    href={s.href(searchingText)}
+                    className={`block px-4 py-2 text-sm ${
+                      activeIndex === idx
+                        ? "bg-zinc-200 dark:bg-zinc-700"
+                        : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
+                    }`}
+                  >
+                    {s.label(searchingText)}
+                  </Link>
+                )
+              )}
             </div>
           )}
         </div>
-
         <div
           className={`flex items-center gap-2 ${
             isSearching ? "max-sm:hidden" : ""

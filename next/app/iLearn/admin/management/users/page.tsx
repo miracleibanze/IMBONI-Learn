@@ -6,6 +6,7 @@ import { RootState, AppDispatch } from "@redux/store";
 import { fetchStudents, fetchTeachers } from "@redux/slices/userSlice";
 import Link from "next/link";
 import ErrorBox from "@components/ErrorBox";
+import { LoadingCircle } from "@app/loading";
 
 export default function UsersAdminPage() {
   const dispatch = useDispatch<AppDispatch>();
@@ -54,11 +55,7 @@ export default function UsersAdminPage() {
 
       <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse border border-gray-300">
-          {loading && (
-            <p className="absolute top-1/2 -translate-y-1/2 right-1/2 -translate-x-1/2">
-              <p className="w-20 h-20 rounded-full aspect-square border-y-secondary border-x-primary border-4 flex-0 animate-spin transition-[1s]"></p>
-            </p>
-          )}
+          {loading && <LoadingCircle />}
           {error && (
             <>
               <p className="text-red-600 italic">{error}</p>

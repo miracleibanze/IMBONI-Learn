@@ -6,10 +6,14 @@ import { RootState, AppDispatch } from "@redux/store";
 import {
   fetchDraftCourses,
   fetchPublishedCourses,
+  toggleCourseStatus,
 } from "@redux/slices/coursesSlice";
 import Link from "next/link";
 import ErrorBox from "@components/ErrorBox";
+import axios from "@node_modules/axios";
+import { LoadingCircle } from "@app/loading";
 
+export const courseStatuses = ["Published", "Draft"];
 export default function CoursesAdminPage() {
   const dispatch = useDispatch<AppDispatch>();
   const {
@@ -24,6 +28,7 @@ export default function CoursesAdminPage() {
   } = useSelector((state: RootState) => state.courses.draftCourses);
 
   const [view, setView] = useState<"published" | "draft">("published");
+  const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
   const [pageIndex, setPageIndex] = useState(0);
 
   useEffect(() => {
@@ -37,6 +42,29 @@ export default function CoursesAdminPage() {
   const courses = view === "published" ? published : drafts;
   const loading = view === "published" ? loadingPublished : loadingDrafts;
   const error = view === "published" ? errorPublished : errorDrafts;
+
+  const toggleCoursePublish = async ({
+    id,
+    isPublished,
+  }: {
+    id: string;
+    isPublished: boolean;
+  }) => {
+    try {
+      setIsUpdatingStatus(true);
+
+      const res = await axios.patch(`/api/courses/${id}`);
+      dispatch(
+        isPublished
+          ? fetchPublishedCourses({ index: pageIndex })
+          : fetchDraftCourses({ index: pageIndex })
+      );
+    } catch (error) {
+      // console.log("Error toggling course status:", error);
+    } finally {
+      setIsUpdatingStatus(false);
+    }
+  };
 
   return (
     <div className="p-4 max-w-5xl w-full mx-auto">
@@ -73,11 +101,7 @@ export default function CoursesAdminPage() {
 
       <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse border border-gray-300">
-          {loading && (
-            <p className="absolute top-1/2 -translate-y-1/2 right-1/2 -translate-x-1/2">
-              <p className="w-20 h-20 rounded-full aspect-square border-y-secondary border-x-primary border-4 flex-0 animate-spin transition-[1s]"></p>
-            </p>
-          )}
+          {loading && <LoadingCircle />}
           {error && (
             <>
               <p className="text-red-600 italic">{error}</p>
@@ -90,7 +114,9 @@ export default function CoursesAdminPage() {
               <th className="border border-gray-300 p-2">Title</th>
               <th className="border border-gray-300 p-2">Description</th>
               <th className="border border-gray-300 p-2">Students</th>
-              <th className="border border-gray-300 p-2">Status</th>
+              <th className="border border-gray-300 p-2">
+                Status&nbsp;&nbsp;&nbsp;&nbsp;
+              </th>
               <th className="border border-gray-300 p-2"> Time</th>
             </tr>
           </thead>
@@ -137,8 +163,24 @@ export default function CoursesAdminPage() {
                   <td className="border border-gray-300 p-2">
                     {course.students.length}
                   </td>
-                  <td className="border border-gray-300 p-2">
-                    {course.status}
+
+                  <td className="border !p-0">
+                    <select
+                      className="border p-2 rounded w-full dark:bg-opacityPrimary h-full"
+                      value={course.status}
+                      onChange={(e) =>
+                        toggleCoursePublish({
+                          id: course._id,
+                          isPublished: course.status === "Published",
+                        })
+                      }
+                    >
+                      {courseStatuses.map((plan) => (
+                        <option key={plan} value={plan}>
+                          {plan}
+                        </option>
+                      ))}
+                    </select>
                   </td>
                   <td className="border border-gray-300 p-2">
                     {new Date(course.createdAt).toLocaleDateString()}

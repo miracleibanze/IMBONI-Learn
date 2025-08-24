@@ -15,6 +15,7 @@ import {
 } from "@redux/slices/NotificationsSlice";
 import { ChevronsDown } from "lucide-react";
 import ErrorBox from "@components/ErrorBox";
+import { LoadingBar } from "@app/loading";
 
 export default function ConversationPage() {
   const { data: session } = useSession();
@@ -31,6 +32,8 @@ export default function ConversationPage() {
   const [newMessage, setNewMessage] = useState("");
   const [error, setError] = useState(false);
   const [isAtBottom, setIsAtBottom] = useState(true);
+  const [isFecthingMessages, setIsFecthingMessages] = useState(false);
+
   const [showScrollButton, setShowScrollButton] = useState(false);
 
   // Fetch courses
@@ -127,6 +130,7 @@ export default function ConversationPage() {
   };
 
   const handleChangeSelectedCourse = async (id: string) => {
+    setIsFecthingMessages(true);
     setSelectedCourse(id);
     setMessages([]);
     dispatch(removeUnreadMessage(id));
@@ -135,6 +139,8 @@ export default function ConversationPage() {
       setMessages(res.data || []);
     } catch (err) {
       // console.log("Failed to fetch messages", err);
+    } finally {
+      setIsFecthingMessages(false);
     }
   };
 
@@ -246,15 +252,16 @@ export default function ConversationPage() {
               );
             })
           ) : selectedCourse ? (
-            <div className="w-full h-40 flex-center flex-col font-semibold gap-3">
-              <span>Loading...</span>
-              <div className="w-32 h-1 bg-zinc-300 relative">
-                <div className="h-full bg-darkPrimary dark:bg-secondary animate80" />
-              </div>
-            </div>
+            isFecthingMessages ? (
+              <LoadingBar />
+            ) : (
+              <p className="bg-gray-100 dark:bg-zinc-700 p-2 rounded-md flex-center font-semibold">
+                No messages yet
+              </p>
+            )
           ) : (
             <p className="bg-gray-100 dark:bg-zinc-700 p-2 rounded-md flex-center font-semibold">
-              No messages yet
+              Select conversation to enter
             </p>
           )}
           {error && (

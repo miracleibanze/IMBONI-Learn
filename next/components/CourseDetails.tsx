@@ -20,6 +20,7 @@ import { toggleCourseStatus } from "@redux/slices/coursesSlice";
 import { AppDispatch, RootState } from "@redux/store";
 import { updateUserField } from "@redux/slices/userSlice";
 import { IJoinRequest } from "@lib/models/JoinRequest";
+import { LoadingCircle } from "@app/loading";
 
 interface Props {
   course: DetailedCourseDocument;
@@ -90,14 +91,18 @@ const CourseDetails = () => {
       setIsSubmitting(true);
       setSubmitStatus(null);
 
-      const res = await axios.post("/api/courses/join-request", {
-        courseId: data._id,
-        courseName: data.title,
-        instructorId: data.instructor._id,
-        instructorName: data.instructor.name,
-        coursePrice: data.price,
-      });
-
+      const res = hasPrice
+        ? await axios.post("/api/courses/join-request", {
+            courseId: data._id,
+            courseName: data.title,
+            instructorId: data.instructor._id,
+            instructorName: data.instructor.name,
+            coursePrice: data.price,
+          })
+        : await axios.put("/api/courses/join-request", {
+            courseId: data._id,
+            userId: session?.user._id,
+          });
       // const result = await res.json();
 
       if (!res.data) {
@@ -105,10 +110,15 @@ const CourseDetails = () => {
         return;
       }
       const currentJoinRequestArray: string[] = user.joinRequests;
+      const currentMyCoursesArray: string[] = user.myCourses;
       dispatch(
-        updateUserField({
-          joinRequests: [...currentJoinRequestArray, data._id],
-        })
+        hasPrice
+          ? updateUserField({
+              joinRequests: [...currentJoinRequestArray, data._id],
+            })
+          : updateUserField({
+              myCourses: [...currentMyCoursesArray, data._id],
+            })
       );
 
       setSubmitStatus(true);
@@ -293,7 +303,10 @@ const CourseDetails = () => {
             </div>
           </>
         ) : (
-          <CourseDetailsSkeleton />
+          <>
+            <CourseDetailsSkeleton />
+            <LoadingCircle />
+          </>
         )}
       </div>
 
@@ -306,60 +319,90 @@ const CourseDetails = () => {
           <h2 className="text-xl font-bold text-darkPrimary mb-2">
             Join Course: {data.title}
           </h2>
-          <p className="text-sm mb-4 text-gray-700 dark:text-gray-300">
-            To join this course, you must agree to the terms and possibly pay
-            the course fee.
-          </p>
+          {hasPrice ? (
+            <>
+              <p className="text-sm mb-4 text-gray-700 dark:text-gray-300">
+                To join this course, you must agree to the terms and possibly
+                pay the course fee.
+              </p>
 
-          <div className="space-y-3 text-sm text-gray-800 dark:text-gray-300">
-            <label className="flex items-start gap-2 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={agreedToTerms}
-                onChange={() => setAgreedToTerms(!agreedToTerms)}
-                className="mt-1"
-              />
-              <span>
-                I agree that my enrollment is subject to instructor approval and
-                verification of payment.
-              </span>
-            </label>
+              <div className="space-y-3 text-sm text-gray-800 dark:text-gray-300">
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={agreedToTerms}
+                    onChange={() => setAgreedToTerms(!agreedToTerms)}
+                    className="mt-1"
+                  />
+                  <span>
+                    I agree that my enrollment is subject to instructor approval
+                    and verification of payment.
+                  </span>
+                </label>
 
-            {hasPrice && (
-              <label className="flex items-start gap-2 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={agreedToPay}
-                  onChange={() => setAgreedToPay(!agreedToPay)}
-                  className="mt-1"
-                />
-                <span>
-                  I accept to pay the course fee of{" "}
-                  <strong className="text-secondary">{data.price} RWF</strong>.
-                </span>
-              </label>
-            )}
-          </div>
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={agreedToPay}
+                    onChange={() => setAgreedToPay(!agreedToPay)}
+                    className="mt-1"
+                  />
+                  <span>
+                    I accept to pay the course fee of{" "}
+                    <strong className="text-secondary">{data.price} RWF</strong>
+                    .
+                  </span>
+                </label>
+              </div>
 
-          {hasPrice && agreedToPay && (
-            <div className="mt-4 p-3 rounded-md bg-opacityPrimary dark:bg-darkPrimary/20 border border-lightPrimary dark:border-primary text-sm dark:text-gray-300">
-              <p className="mb-1 font-semibold">Payment Instructions:</p>
-              <ul className="list-disc list-inside space-y-1">
-                <li>
-                  <strong>Bank:</strong> Bank of Kigali, Account Number:{" "}
-                  <code>
-                    <u>123456789</u>
-                  </code>
-                </li>
-                <li>
-                  <strong>Mobile Money:</strong> MTN MoMo:{" "}
-                  <code>
-                    <u>0788 123 456</u>
-                  </code>
-                </li>
-                <li>Use your full name as the payment reference.</li>
-              </ul>
-            </div>
+              {agreedToPay && (
+                <div className="mt-4 p-3 rounded-md bg-opacityPrimary dark:bg-darkPrimary/20 border border-lightPrimary dark:border-primary text-sm dark:text-gray-300">
+                  <p className="mb-1 font-semibold">Payment Instructions:</p>
+                  <ul className="list-disc list-inside space-y-1">
+                    <li>
+                      <strong>Bank:</strong> Bank of Kigali, Account Number:{" "}
+                      <code>
+                        <u>123456789</u>
+                      </code>
+                    </li>
+                    <li>
+                      <strong>Mobile Money:</strong> MTN MoMo:{" "}
+                      <code>
+                        <u>0788 123 456</u>
+                      </code>
+                    </li>
+                    <li>Use your full name as the payment reference.</li>
+                  </ul>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <p className="text-sm mb-4 text-gray-700 dark:text-gray-300">
+                You are enrolling to this course which is free that means You
+                can now go directly to course
+              </p>
+              <div className="space-y-3 text-sm text-gray-800 dark:text-gray-300">
+                <label className="flex items-start gap-2 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={agreedToTerms}
+                    onChange={() => setAgreedToTerms(!agreedToTerms)}
+                    className="mt-1"
+                  />
+                  <span>
+                    I agree that by continuing to course i accept the{" "}
+                    <Link
+                      href="/iLearn/terms&conditions"
+                      className="text-primary dark:text-lightPrimary underline font-bold"
+                    >
+                      Teams & conditions
+                    </Link>{" "}
+                    regarding the course.
+                  </span>
+                </label>
+              </div>
+            </>
           )}
 
           {!isSubmitting && submitStatus === false && (
@@ -374,15 +417,21 @@ const CourseDetails = () => {
           )}
 
           <button
-            onClick={handleSendRequest}
+            onClick={() => {
+              handleSendRequest();
+              if (!hasPrice)
+                router.push(`/iLearn/my-courses/study/${data._id}`);
+            }}
             disabled={submitStatus ? submitStatus : isSubmitting}
             className="w-full mt-6 bg-primary text-white py-2 px-4 rounded-md hover:bg-primary disabled:bg-gray-400 disabled:cursor-not-allowed"
           >
-            {isSubmitting
-              ? "Sending..."
-              : submitStatus === false
-              ? "try again"
-              : "Send Join Request"}
+            {hasPrice
+              ? isSubmitting
+                ? "Sending..."
+                : submitStatus === false
+                ? "try again"
+                : "Send Join Request"
+              : "Continue"}
           </button>
         </PopupModal>
       )}

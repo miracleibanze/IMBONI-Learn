@@ -12,6 +12,7 @@ import AdminDashboardChart from "@components/dashboard/AdminDashboardChart";
 import Announcements from "@components/dashboard/Announcements";
 import PopularCourses from "@components/dashboard/PopularCourses";
 import Assignments from "@components/dashboard/Assignments";
+import Link from "@node_modules/next/link";
 
 export default function DashboardPage() {
   const { data: session } = useSession();
@@ -44,14 +45,17 @@ export default function DashboardPage() {
       {session.user.role !== "admin" ? (
         <Assignments session={session.user} />
       ) : (
-        <div className="col-span-1 w-full border-2 rounded border-zinc-300 dark:border-white/50 overflow-hidden flex flex-col shadow-md">
+        <Link
+          href="/iLearn/admin/analytics"
+          className="col-span-1 w-full border-2 rounded border-zinc-300 dark:border-white/50 overflow-hidden flex flex-col shadow-md cursor-pointer"
+        >
           <div className="p-6 bg-white dark:bg-white/10 rounded shadow-md max-w-3xl mx-auto h-full flex flex-col overflow-x-auto">
             <h1 className="text-2xl font-bold mb-6">
               Admin Dashboard Overview
             </h1>
             <AdminDashboardChart data={analytics?.monthlyCourseCounts || []} />
           </div>
-        </div>
+        </Link>
       )}
 
       <PopularCourses session={session.user} />

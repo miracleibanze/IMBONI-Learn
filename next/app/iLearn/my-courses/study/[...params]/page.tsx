@@ -15,6 +15,7 @@ import { ChapterDocument } from "@lib/models/Course";
 import GoBack from "@components/GoBack";
 import { CheckCheck, LucideX, Menu } from "lucide-react";
 import PopupModal from "@components/designs/PopupModal";
+import { LoadingBar, LoadingCircle } from "@app/loading";
 
 const page: FC = () => {
   const { params }: { params: string[] } = useParams();
@@ -79,7 +80,10 @@ const page: FC = () => {
   return (
     <main className="min-h-full flex-1 py-6 px-4 flex flex-col">
       {detailedCourse.detailedCourseLoading ? (
-        <LineSkeleton index={2} noBorder={true} />
+        <>
+          <LineSkeleton index={2} noBorder={true} />
+          <LoadingCircle />
+        </>
       ) : (
         <>
           <GoBack />
@@ -125,14 +129,7 @@ const page: FC = () => {
                   </div>
                 )
               ) : (
-                <div className="w-full text-bold h-40 flex-center flex-col font-semibold gap-3">
-                  <span>Loading...</span>
-                  <div className="w-32 h-1 bg-zinc-300 relative">
-                    <div
-                      className={`h-full bg-darkPrimary dark:bg-secondary animate80`}
-                    />
-                  </div>
-                </div>
+                <LoadingBar />
               )}
             </ol>
           </div>
