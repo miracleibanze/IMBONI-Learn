@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import { connectDB } from "@lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@app/api/auth/[...nextauth]/route";
-import { Answer, AnswerQuestion } from "@lib/models/Answers";
+import { Answer } from "@lib/models/Answers";
 
 export async function GET(
   req: Request,
@@ -10,7 +10,7 @@ export async function GET(
 ) {
   await connectDB();
 
-  const { assignmentId } = await params;
+  const { assignmentId } = params; // ❌ removed "await"
 
   const session = await getServerSession(authOptions);
   const user = session?.user;
@@ -24,16 +24,9 @@ export async function GET(
   }
 
   try {
-    // Debug log (you can remove this in production)
-    // console.log("📘 Fetching answers for assignment:", assignmentId);
-
     const answers = await Answer.find({ assignmentId }).lean().exec();
-
-    // console.log("✅ Answers retrieved:", answers.length);
-
     return NextResponse.json(answers, { status: 200 });
   } catch (error: any) {
-    // console.log("🚨 Error fetching answers:", error);
     return NextResponse.json(
       { error: "Internal Server Error", details: error.message },
       { status: 500 }
