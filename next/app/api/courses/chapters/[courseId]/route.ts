@@ -4,11 +4,12 @@ import { Course } from "@/lib/models/Course";
 
 export async function GET(
   req: Request,
-  { params }: { params: { courseId: string } }
+  context: { params: { courseId: string } }
 ) {
-  try {
-    const { courseId } = params;
+  await connectDB();
 
+  const { courseId } = context.params;
+  try {
     await connectDB();
 
     // Find the course and select only chapters (no content population)

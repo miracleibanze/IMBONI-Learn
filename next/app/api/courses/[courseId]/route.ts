@@ -7,12 +7,14 @@ import { connectDB } from "@lib/db";
 
 export async function GET(
   request: Request,
-  { params }: { params: { courseId: string } }
+  context: { params: { courseId: string } }
 ) {
+  await connectDB();
+
+  const { courseId } = context.params;
   try {
     // Await the params object to ensure it's resolved
     await connectDB();
-    const { courseId } = params;
 
     // Validate courseId
     if (!mongoose.Types.ObjectId.isValid(courseId)) {
@@ -85,16 +87,17 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { courseId: string } }
+  context: { params: { courseId: string } }
 ) {
+  await connectDB();
+
+  const { courseId } = context.params;
   await connectDB();
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
-
-  const { courseId } = params;
 
   try {
     const course = await Course.findById(courseId).exec();

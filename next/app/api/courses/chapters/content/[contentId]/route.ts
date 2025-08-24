@@ -4,11 +4,12 @@ import { Content } from "@lib/models/Content";
 
 export async function GET(
   req: Request,
-  { params }: { params: { contentId: string } }
+  context: { params: { contentId: string } }
 ) {
-  try {
-    const { contentId } = params;
+  await connectDB();
 
+  const { contentId } = context.params;
+  try {
     await connectDB();
 
     // console.log("Content Id: ", contentId);

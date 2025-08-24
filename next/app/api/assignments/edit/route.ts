@@ -5,12 +5,15 @@ import { NextResponse } from "next/server";
 
 export async function PATCH(
   req: Request,
-  { params }: { params: { id: string } }
+  context: { params: { assignmentId: string } }
 ) {
+  await connectDB();
+
+  const { id } = context.params;
   await connectDB();
   const body = await req.json();
 
-  const update = await Assignment.findByIdAndUpdate(params.id, body, {
+  const update = await Assignment.findByIdAndUpdate(id, body, {
     new: true,
   });
 

@@ -6,11 +6,11 @@ import { Answer } from "@lib/models/Answers";
 
 export async function GET(
   req: Request,
-  { params }: { params: { assignmentId: string } }
+  context: { params: { assignmentId: string } }
 ) {
   await connectDB();
 
-  const { assignmentId } = params; // ❌ removed "await"
+  const { assignmentId } = context.params;
 
   const session = await getServerSession(authOptions);
   const user = session?.user;

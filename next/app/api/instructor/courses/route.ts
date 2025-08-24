@@ -44,14 +44,15 @@ export async function GET(req: Request) {
 
 export async function POST(
   request: Request,
-  { params }: { params: { userId: string } }
+  context: { params: { userId: string } }
 ) {
+  await connectDB();
+
+  const { userId } = context.params;
   try {
     // Connect to MongoDB
     await connectDB();
 
-    // Extract userId from params
-    const { userId } = params;
     // console.log("User ID received is:", userId);
 
     // Validate userId
