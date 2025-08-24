@@ -5,11 +5,11 @@ import { NextResponse } from "next/server";
 
 export async function PATCH(
   req: Request,
-  context: { params: { assignmentId: string } }
+  { params }: { params: Record<string, string> }
 ) {
   await connectDB();
 
-  const { id } = context.params;
+  const { id } = params;
   await connectDB();
   const body = await req.json();
 

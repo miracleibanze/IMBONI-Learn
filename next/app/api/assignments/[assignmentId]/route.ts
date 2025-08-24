@@ -1,16 +1,17 @@
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+
 import { connectDB } from "@lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@app/api/auth/[...nextauth]/route";
 import { Answer } from "@lib/models/Answers";
 
 export async function GET(
-  req: Request,
-  context: { params: { assignmentId: string } }
+  req: NextRequest,
+  { params }: { params: Record<string, string> }
 ) {
   await connectDB();
 
-  const { assignmentId } = context.params;
+  const { assignmentId } = params;
 
   const session = await getServerSession(authOptions);
   const user = session?.user;

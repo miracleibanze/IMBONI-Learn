@@ -7,11 +7,11 @@ import { connectDB } from "@lib/db";
 
 export async function GET(
   request: Request,
-  context: { params: { courseId: string } }
+  { params }: { params: Record<string, string> }
 ) {
   await connectDB();
 
-  const { courseId } = context.params;
+  const { courseId } = params;
   try {
     // Await the params object to ensure it's resolved
     await connectDB();
@@ -87,11 +87,11 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  context: { params: { courseId: string } }
+  { params }: { params: Record<string, string> }
 ) {
   await connectDB();
 
-  const { courseId } = context.params;
+  const { courseId } = params;
   await connectDB();
   const session = await getServerSession(authOptions);
 

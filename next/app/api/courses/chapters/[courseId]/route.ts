@@ -4,11 +4,11 @@ import { Course } from "@/lib/models/Course";
 
 export async function GET(
   req: Request,
-  context: { params: { courseId: string } }
+  { params }: { params: Record<string, string> }
 ) {
   await connectDB();
 
-  const { courseId } = context.params;
+  const { courseId } = params;
   try {
     await connectDB();
 
