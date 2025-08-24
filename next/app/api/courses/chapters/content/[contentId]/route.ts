@@ -7,7 +7,7 @@ export async function GET(
   { params }: { params: { contentId: string } }
 ) {
   try {
-    const { contentId } = await params;
+    const { contentId } = params;
 
     await connectDB();
 

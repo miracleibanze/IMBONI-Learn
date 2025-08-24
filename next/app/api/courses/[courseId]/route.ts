@@ -12,7 +12,7 @@ export async function GET(
   try {
     // Await the params object to ensure it's resolved
     await connectDB();
-    const { courseId } = await params;
+    const { courseId } = params;
 
     // Validate courseId
     if (!mongoose.Types.ObjectId.isValid(courseId)) {
@@ -94,7 +94,7 @@ export async function PATCH(
     return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
   }
 
-  const { courseId } = await params;
+  const { courseId } = params;
 
   try {
     const course = await Course.findById(courseId).exec();
