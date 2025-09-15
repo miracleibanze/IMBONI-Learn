@@ -27,7 +27,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 const PendingAssignmentsPage: FC = () => {
   const { t } = useTranslation("assignments"); // ✅ Add translation hook
   const searchParams = useSearchParams();
-  const referenceId = searchParams.get("ref");
+  const referenceId = searchParams.get("ref") || null;
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const pathname = usePathname();
