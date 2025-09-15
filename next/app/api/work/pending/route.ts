@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@lib/db";
 import { User } from "@lib/models/User";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@app/api/auth/[...nextauth]/route";
+import { authOptions } from "@lib/authOptions";
 import { Assignment } from "@lib/models/Assignment";
 
 export async function GET(req: NextRequest) {

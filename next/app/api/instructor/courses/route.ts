@@ -4,7 +4,7 @@ import { connectDB } from "@lib/db";
 import { User } from "@lib/models/User";
 import mongoose, { Types } from "mongoose";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@app/api/auth/[...nextauth]/route";
+import { authOptions } from "@lib/authOptions";
 
 export async function GET(req: Request) {
   try {

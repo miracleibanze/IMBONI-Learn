@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@/app/api/auth/[...nextauth]/route";
 import { Course } from "@lib/models/Course";
 import mongoose from "mongoose";
 import { connectDB } from "@lib/db";
+import { authOptions } from "@lib/authOptions";
 
 export async function GET(
   req: NextRequest,

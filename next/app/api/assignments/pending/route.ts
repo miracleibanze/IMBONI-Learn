@@ -3,7 +3,7 @@ import { connectDB } from "@lib/db";
 import { User } from "@lib/models/User";
 import { Assignment } from "@lib/models/Assignment";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@app/api/auth/[...nextauth]/route";
+import { authOptions } from "@lib/authOptions";
 
 export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);

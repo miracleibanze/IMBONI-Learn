@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { connectDB } from "@lib/db";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@app/api/auth/[...nextauth]/route";
+import { authOptions } from "@lib/authOptions";
 import { Answer } from "@lib/models/Answers";
 
 // For Next.js 13+ with App Router, params is a Promise
