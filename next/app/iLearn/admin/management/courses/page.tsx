@@ -13,9 +13,8 @@ import axios from "axios";
 import { LoadingCircle } from "@app/loading";
 import { useTranslation } from "@hooks/useTranslation";
 
-export const courseStatuses = ["Published", "Draft"];
-
 export default function CoursesAdminPage() {
+  const courseStatuses = ["Published", "Draft"];
   const { t } = useTranslation("CoursesAdminPage");
   const dispatch = useDispatch<AppDispatch>();
   const {
