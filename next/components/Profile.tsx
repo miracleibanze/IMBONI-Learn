@@ -454,12 +454,12 @@ const Profile: FC<{ data: UserType }> = ({ data }) => {
                         <Bar
                           dataKey="completed"
                           fill="var(--color-secondary)"
-                          name={t("student.completedModules")}
+                          name={t("student.completedModules") as string}
                         />
                         <Bar
                           dataKey="total"
                           fill="var(--color-lightPrimary)"
-                          name={t("student.totalModules")}
+                          name={t("student.totalModules") as string}
                         />
                       </BarChart>
                     </ResponsiveContainer>

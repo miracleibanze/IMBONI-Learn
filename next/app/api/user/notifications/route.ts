@@ -112,7 +112,7 @@ export async function DELETE(req: Request) {
       .exec();
 
     const newNotifications = user?.notifications?.filter(
-      (n: INotification) => n._id.toString() !== id
+      (n: any) => n._id.toString() !== id
     );
 
     const updatedUser: any = await User.findByIdAndUpdate(

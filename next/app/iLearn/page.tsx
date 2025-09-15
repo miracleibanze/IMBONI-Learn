@@ -15,7 +15,6 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
 import { fetchAnalytics } from "@redux/slices/AnalyticsSlice";
 
-import { DashboardAnalytics } from "@app/iLearn/admin/analytics/page";
 import Announcements from "@components/dashboard/Announcements";
 import PopularCourses from "@components/dashboard/PopularCourses";
 import Assignments from "@components/dashboard/Assignments";
@@ -28,6 +27,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { logoEyeImage } from "@assets";
 import { useTranslation } from "@hooks/useTranslation";
+import { DashboardAnalytics } from "@components/dashboard/DashboardAnalytics";
 
 export default function DashboardPage() {
   const { data: session } = useSession();
@@ -70,12 +70,12 @@ export default function DashboardPage() {
     if (daysSinceJoining === 0)
       return t("welcomeMessageNew", {
         role,
-        action: getAction(role),
+        action: getAction(role) as string,
       });
     if (daysSinceJoining < 7) return t("welcomeMessageWeek", { role });
     if (daysSinceJoining < 30)
       return t("welcomeMessageMonth", {
-        roleMessage: getRoleMessage(role),
+        roleMessage: getRoleMessage(role) as string,
       });
     return t("welcomeMessageLong", { role });
   };
@@ -129,16 +129,16 @@ export default function DashboardPage() {
 
           {/* Stats */}
           <div className="flex flex-wrap gap-3 mb-6">
-            <StatCard label={t("role")} value={session.user.role} />
+            <StatCard label={t("role") as string} value={session.user.role} />
             {session.user.role === "student" && (
               <StatCard
-                label={t("plan")}
-                value={session.user.subscriptionPlan || t("free")}
+                label={t("plan") as string}
+                value={session.user.subscriptionPlan || (t("free") as string)}
               />
             )}
             {daysSinceJoining > 0 && (
               <StatCard
-                label={t("daysActive")}
+                label={t("daysActive") as string}
                 value={`${daysSinceJoining}+`}
               />
             )}

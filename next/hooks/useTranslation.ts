@@ -1,14 +1,15 @@
 "use client";
 
+// hooks/useTranslation.ts
 import { useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import enLanguage from "@/languages/en.json";
 import frLanguage from "@/languages/fr.json";
 import swLanguage from "@/languages/sw.json";
 import arLanguage from "@/languages/ar.json";
-import kinLanguage from "@/languages/kin.json"; // fixed alias path
+import kinLanguage from "@languages/kin.json";
 
-const languages: Record<string, any> = {
+const languages: { [key: string]: any } = {
   en: enLanguage,
   fr: frLanguage,
   sw: swLanguage,
@@ -21,24 +22,19 @@ export const useTranslation = (namespace?: string) => {
     (state: RootState) => state.language.currentLanguage
   );
 
-  const t = (
-    key: string,
-    params?: Record<string, string>
-  ): string | string[] => {
+  const t = (key: string, params?: Record<string, string>): string => {
     let message: any = languages[currentLanguage] || languages.en;
 
-    // Step 1: narrow to namespace
     if (namespace && message && namespace in message) {
       message = message[namespace];
     }
 
-    // Step 2: traverse the keys
     const keys = key.split(".");
     for (const k of keys) {
       if (message && typeof message === "object" && k in message) {
         message = message[k];
       } else {
-        // fallback to English
+        // Fallback to English only for missing key
         let fallback: any = languages.en;
         if (namespace && fallback && namespace in fallback) {
           fallback = fallback[namespace];
@@ -48,10 +44,6 @@ export const useTranslation = (namespace?: string) => {
       }
     }
 
-    // ✅ Return array directly if translation is an array
-    if (Array.isArray(message)) return message;
-
-    // Step 3: replace params in string
     if (params && typeof message === "string") {
       Object.keys(params).forEach((param) => {
         message = message.replace(`{${param}}`, params[param]);

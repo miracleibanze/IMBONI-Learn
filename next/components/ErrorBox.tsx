@@ -14,7 +14,7 @@ const ErrorBox = ({ message }: { message?: string }) => {
         {t("contactPrompt")}{" "}
         <a
           href={`mailto:miracleibanze@gmail.com?subject=${encodeURIComponent(
-            t("emailSubject")
+            t("emailSubject") as string
           )}&body=${encodeURIComponent(
             t("emailBody") +
               ` ${pathname}${
