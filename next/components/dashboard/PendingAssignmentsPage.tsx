@@ -25,14 +25,12 @@ import Container from "@components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
 interface PendingAssignmentsPageProps {
-  searchParams?: URLSearchParams;
+  referenceId?: string;
 }
 
 const PendingAssignmentsPage: FC<PendingAssignmentsPageProps> = ({
-  searchParams,
+  referenceId,
 }) => {
-  const referenceId = searchParams ? searchParams.get("ref") : null;
-
   const { t } = useTranslation("assignments");
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();

@@ -1,14 +1,20 @@
 // app/iLearn/assignments/page.tsx
+import { Suspense } from "react";
+import PendingAssignmentsPage from "@components/dashboard/PendingAssignmentsPage";
+import { LoadingCircle } from "@app/loading";
 
-import dynamic from "next/dynamic";
+interface PageProps {
+  searchParams: { [key: string]: string | string[] | undefined };
+}
 
-const AssignmentsClient = dynamic(
-  () => import("@components/dashboard/AssignmentClient"),
-  {
-    ssr: false,
-  }
-);
+export default function Page({ searchParams }: PageProps) {
+  const referenceId = Array.isArray(searchParams.ref)
+    ? searchParams.ref[0]
+    : searchParams.ref;
 
-export default function AssignmentsPage() {
-  return <AssignmentsClient />;
+  return (
+    <Suspense fallback={<LoadingCircle />}>
+      <PendingAssignmentsPage referenceId={referenceId} />
+    </Suspense>
+  );
 }
