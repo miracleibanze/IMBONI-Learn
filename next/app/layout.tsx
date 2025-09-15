@@ -1,7 +1,6 @@
 "use client";
 
 import { usePathname } from "next/navigation";
-import { useEffect } from "react";
 import "./globals.css";
 import dynamic from "next/dynamic";
 
@@ -26,16 +25,14 @@ const Sidebar = dynamic(() => import("@components/Sidebar"), {
 import { Provider } from "react-redux";
 import { AppDispatch, store } from "@redux/store";
 import { SessionProvider, useSession } from "next-auth/react";
-import Loading from "@app/loading";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@redux/store";
 import {
-  navbarBackType,
-  setNavigationBackState,
   setNavigationState,
   toggleNavigation,
 } from "@redux/slices/navigationSlice";
-import getLinks from "@features/SidebarLinks";
+import { useEffect } from "react";
+import { initializeLanguage } from "@redux/slices/languageSlice";
 
 export default function RootLayout({
   children,
@@ -52,10 +49,10 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`w-full mx-auto lg:max-w-screen-2xl  ${
-          pathname === "/"
+        className={`w-full ${
+          !pathname.startsWith("/iLearn")
             ? "!bg-gray-900 !text-white"
-            : "dark:bg-zinc-900/90 bg-zinc-100 text-black dark:text-zinc-200"
+            : "dark:bg-white/5/90 bg-zinc-100 text-black dark:text-zinc-200 mx-auto lg:max-w-screen-2xl"
         }`}
       >
         <Provider store={store}>
@@ -80,61 +77,6 @@ function MainLayout({ children }: { children: React.ReactNode }) {
 
   const { data: session, status } = useSession();
 
-  // useEffect(() => {
-  //   const supportedLinksForBack = [
-  //     /^\/dashboard\/my-courses\/[0-9a-fA-F]{24}$/,
-  //     /^\/dashboard\/enroll\/[0-9a-fA-F]{24}$/,
-  //     /^\/dashboard\/course\/[0-9a-fA-F]{24}$/,
-  //   ];
-  //   const startingLinksForBack = ["/iLearn/my-courses/study"];
-
-  //   const isSupported =
-  //     supportedLinksForBack.some((pattern) => pattern.test(pathname)) ||
-  //     startingLinksForBack.some((link) => pathname.startsWith(link));
-
-  //   const object: navbarBackType = {
-  //     state: isSupported,
-  //     title: "",
-  //     url: "",
-  //     list: [],
-  //   };
-  //   if (isSupported) {
-  //     const matchedLinks = getLinks({ role: session?.user.role }).filter(
-  //       (link) => {
-  //         if (pathname.startsWith(link.path) && link.path !== "/iLearn")
-  //           return link;
-  //       }
-  //     );
-
-  //     if (matchedLinks.length > 0) {
-  //       const matchedLink = matchedLinks[0];
-  //       if (matchedLink.path === "/iLearn/enroll") {
-  //         object.title = matchedLink.name;
-  //         object.url = matchedLink.path;
-  //         object.list = coursesToEnroll.data.map((item) => ({
-  //           url: item._id as string,
-  //           name: item.title as string,
-  //         }));
-  //       } else if (matchedLink.path === "/iLearn/my-courses") {
-  //         object.title = matchedLink.name;
-  //         object.url = matchedLink.path;
-  //         object.list = myCourses.data.map((item) => ({
-  //           url: encodeURIComponent(item.title) + "/" + item._id,
-  //           name: item.title as string,
-  //         }));
-  //       } else if (matchedLink.path === "/iLearn/my-courses/study") {
-  //         object.title = matchedLink.name;
-  //         object.url = matchedLink.path;
-  //         object.list = myCourses.data.map((item) => ({
-  //           url: encodeURIComponent(item.title) + "/" + item._id,
-  //           name: item.title as string,
-  //         }));
-  //       }
-  //     }
-  //   }
-  //   dispatch(setNavigationBackState(object));
-  // }, [session, pathname, coursesToEnroll.data, myCourses.data, dispatch]);
-
   const navbarPaths = [
     "/",
     "/challenges&Hackathons",
@@ -144,11 +86,45 @@ function MainLayout({ children }: { children: React.ReactNode }) {
   ];
   const showNavbar = navbarPaths.includes(pathname);
   const showSidebar = pathname.startsWith("/iLearn");
-  const isStart = pathname === "/";
+  const isStart = !pathname.startsWith("/iLearn");
 
   const handleToggleSidebar = () => {
     dispatch(toggleNavigation());
   };
+
+  useEffect(() => {
+    const initializeAppLanguage = () => {
+      let langToSet = "en"; // Default fallback
+
+      // Check if we're on a dashboard path and user is authenticated
+      if (pathname.startsWith("/iLearn") && session?.user?.language) {
+        // Use the language from user session
+        langToSet = session.user.language;
+      } else {
+        // Try to get language from localStorage
+        if (typeof window !== "undefined") {
+          const savedLanguage = localStorage.getItem("preferredLanguage");
+          if (savedLanguage) {
+            langToSet = savedLanguage;
+          } else {
+            // Fallback to browser language
+            const browserLanguage = navigator.language.split("-")[0];
+            if (
+              browserLanguage &&
+              ["en", "fr", "sw", "ar"].includes(browserLanguage)
+            ) {
+              langToSet = browserLanguage;
+            }
+          }
+        }
+      }
+
+      // Dispatch the action with the determined language
+      dispatch(initializeLanguage(langToSet));
+    };
+
+    initializeAppLanguage();
+  }, [dispatch, pathname, session?.user?.language]);
 
   const handleLinkClick = () => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {
@@ -159,13 +135,13 @@ function MainLayout({ children }: { children: React.ReactNode }) {
   return (
     <div
       className={`w-full ${
-        pathname === "/"
+        isStart
           ? "!bg-gray-900 !text-white"
-          : "dark:bg-zinc-900/90 bg-zinc-100"
-      } ${!isStart ? "flex" : ""}`}
+          : "flex dark:bg-gray-900 bg-zinc-100 "
+      }`}
     >
       {showNavbar && <Navbar user={session?.user?.name} />}
-      {showSidebar && isOpenNavigation && (
+      {showSidebar && (
         <Sidebar
           {...{
             status,
@@ -177,13 +153,14 @@ function MainLayout({ children }: { children: React.ReactNode }) {
         />
       )}
       <div
-        className={`flex-1 relative h-full flex flex-col w-full overflow-x-hidden ${
+        className={`flex-1 relative h-full flex flex-col ${
+          showNavbar ? "pt-16" : ""
+        } w-full overflow-x-hidden ${
           !showSidebar ? "min-h-full" : "min-h-screen"
         }`}
       >
         {children}
       </div>
-      {/* {notification.state && <Notification />} */}
     </div>
   );
 }

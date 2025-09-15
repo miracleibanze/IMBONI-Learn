@@ -16,6 +16,11 @@ import instructor from "./images/instructor.png";
 import instructor2 from "./images/instructor2.png";
 import instructor3 from "./images/instructor3.png";
 import student2 from "./images/student2.png";
+import student6 from "./images/student6.png";
+import student3 from "./images/student3.png";
+import student4 from "./images/student4.png";
+import student5 from "./images/student5.png";
+import headerImage from "./images/headerImage.png";
 import guider from "./images/guider.png";
 import person from "./images/person.png";
 import person2 from "./images/person2.png";
@@ -26,6 +31,7 @@ import backgroundFuturistic from "./images/background-futuristic.jpg";
 import backgroundBulb from "./images/background-bulb.jpg";
 
 import OopsImage from "./images/Oops-Image.png";
+import logoEyeImage from "./images/logoEye.png";
 import featuresCard from "./svgs/card-1.svg";
 
 export {
@@ -40,11 +46,16 @@ export {
   pcBook2,
   pcBook1,
   student,
+  student2,
+  student6,
+  student3,
+  student4,
+  student5,
   anywhere,
   instructor,
   instructor2,
   instructor3,
-  student2,
+  headerImage,
   guider,
   person,
   person2,
@@ -54,4 +65,5 @@ export {
   backgroundFuturistic,
   backgroundBulb,
   OopsImage,
+  logoEyeImage,
 };

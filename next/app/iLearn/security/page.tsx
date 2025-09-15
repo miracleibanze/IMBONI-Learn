@@ -1,7 +1,8 @@
+import PageUnavailable from "@components/PageUnavailable";
 import React from "react";
 
 const page = () => {
-  return <div>Security</div>;
+  return <PageUnavailable />;
 };
 
 export default page;

@@ -11,14 +11,15 @@ import { AppDispatch, RootState } from "@redux/store";
 import { fetchUser } from "@redux/slices/userSlice";
 import Loading from "@app/loading";
 import themePresets, { ThemeName } from "@lib/ThemePresets";
-import SocketJoiner from "@components/dashboard/SocketJoiner";
 import {
   addGeneralNotification,
+  addSystemNotification,
   addUnreadMessage,
 } from "@redux/slices/NotificationsSlice";
 import { connectSocket, getSocket } from "@lib/socket";
 import { MessageType } from "@type/MessageType";
 import PathWatcher from "@features/PathWatcher";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function DashLayout({
   children,
@@ -33,6 +34,7 @@ export default function DashLayout({
   const { unreadMessages } = useSelector(
     (state: RootState) => state.notifications
   );
+  const { t } = useTranslation("Dashboard");
 
   const title =
     !session?.user.role || status !== "authenticated"
@@ -42,7 +44,7 @@ export default function DashLayout({
   // Update document title
   useEffect(() => {
     document.title = `LearnTech | ${title}`;
-  }, [pathname, router]);
+  }, [pathname, router, title]);
 
   // Handle authentication + fetch user
   useEffect(() => {
@@ -61,26 +63,51 @@ export default function DashLayout({
         dispatch(fetchUser());
       }
     }
-  }, [session, user, dispatch]);
+  }, [session, user, dispatch, pathname]);
 
-  // ✅ Apply theme colors
+  // Apply theme colors
   useEffect(() => {
     const preferred =
-      user && user.preferredColorScheme
-        ? user.preferredColorScheme
-        : session?.user && session.user.preferredColorScheme
+      session?.user && session.user.preferredColorScheme
         ? session.user.preferredColorScheme
         : "sky";
-    // console.log("preferred theme: ", preferred);
-    const theme = themePresets[preferred as ThemeName];
-    if (theme) {
+    const scheme = themePresets[preferred as ThemeName];
+    if (scheme) {
       const root = document.documentElement;
-      Object.entries(theme).forEach(([key, value]) => {
+      Object.entries(scheme).forEach(([key, value]) => {
         root.style.setProperty(key, value);
       });
     }
-  }, [session, session?.user, session?.user?.preferredColorScheme, pathname]);
+  }, [session, pathname]);
 
+  useEffect(() => {
+    const theme = user?.preferredTheme;
+    if (theme && theme !== "") {
+      const root = document.documentElement;
+      if (theme === "dark") root.classList.add("dark");
+      else root.classList.remove("dark");
+    }
+  }, [user]);
+
+  // useEffect(() => {
+  //   const needToSave =
+  //     user?.preferredTheme !== session?.user?.preferredTheme ||
+  //     user?.preferredColorScheme !== session?.user?.preferredColorScheme ||
+  //     user?.preferredSidebarBg !== session?.user.preferredSidebarBg;
+
+  //   if (needToSave) {
+  //     dispatch(
+  //       addSystemNotification({
+  //         title: t("quickSettingsChangedTitle"),
+  //         message: t("quickSettingsChangedMessage"),
+  //         needComfirm: true,
+  //         tag: "theme",
+  //       })
+  //     );
+  //   }
+  // }, [user, session, dispatch, t]);
+
+  // Socket for messages
   useEffect(() => {
     if (session?.user.role === "admin") return;
     connectSocket();
@@ -93,41 +120,35 @@ export default function DashLayout({
     };
 
     socket.on("messageReceived", handleMessage);
-
     return () => {
       socket.off("messageReceived", handleMessage);
     };
-  }, [session?.user._id]);
+  }, [session?.user?._id, pathname, dispatch]);
 
-  useEffect(() => {
-    if (session?.user.role === "admin") return;
-    if (unreadMessages.length > 0) {
-      setTimeout(() => {
-        if (unreadMessages.length > 0)
-          dispatch(
-            addGeneralNotification({
-              message:
-                "You have unread messages in the discussion section of courses.",
-              href: "/iLearn/discussions",
-              tag: "unreadMessages",
-            })
-          );
-      }, 500);
-    }
-  }, [unreadMessages]);
+  // useEffect(() => {
+  //   if (session?.user.role === "admin") return;
+  //   if (unreadMessages.length > 0) {
+  //     setTimeout(() => {
+  //       if (unreadMessages.length > 0 && )
+  //         dispatch(
+  //           addGeneralNotification({
+  //             message: t("unreadMessagesNotification"),
+  //             href: "/iLearn/discussions",
+  //             tag: "unreadMessages",
+  //           })
+  //         );
+  //     }, 500);
+  //   }
+  // }, [unreadMessages, dispatch, t]);
 
   if (status === "loading") return <Loading />;
 
   return (
     <>
-      {session?.user.role === "admin" && (
-        <>
-          <SocketJoiner />
-          <PathWatcher />
-        </>
-      )}
-      <DashboardNavbar />
-      <div className="px-4 flex flex-col w-full flex-1">{children}</div>
+      {session?.user.role === "admin" && <PathWatcher />}
+      <div className="sm:px-4 px-2 flex flex-col w-full flex-1 pt-16 pb-20 max-sm:pl-[42px]">
+        {children}
+      </div>
     </>
   );
 }

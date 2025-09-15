@@ -6,15 +6,16 @@ export async function GET(req: Request) {
   await connectDB();
 
   const { searchParams } = new URL(req.url);
-  const query = searchParams.get("q")?.trim() || "";
+  const query = searchParams.get("q")?.trim();
   const indexParam = searchParams.get("index") || "0";
 
   const index = parseInt(indexParam, 10);
   const limit = 12;
   const skip = index * limit;
-
+  console.log("fetching courses ");
   if (query) {
     const regex = new RegExp(query.split(" ").join("|"), "i");
+    console.log("using query");
 
     try {
       const courses = await Course.find({
@@ -34,6 +35,7 @@ export async function GET(req: Request) {
       );
     }
   } else {
+    console.log("with no query");
     const status = searchParams.get("status");
 
     try {
@@ -43,13 +45,14 @@ export async function GET(req: Request) {
       }
 
       const courses = await Course.find(query)
-        .select("title description students status createdAt plan")
+        .select("title description students status createdAt plan price tags")
         .skip(skip)
         .limit(limit)
         .sort({ createdAt: -1 });
 
       // console.log("courses found : ", courses);
 
+      console.log("and response : ", courses);
       return NextResponse.json(courses, { status: 200 });
     } catch (error) {
       // console.log("🚨 Error fetching courses:", error);
@@ -127,7 +130,7 @@ export async function POST() {
           tags: 1,
           thumbnail: 1,
           chapters: 1,
-          "instructor._id": "$instructorDetails._id",
+          "instructor.id": "$instructorDetails._id",
           "instructor.name": "$instructorDetails.name",
           "instructor.email": "$instructorDetails.email",
           "instructor.picture": "$instructorDetails.picture",

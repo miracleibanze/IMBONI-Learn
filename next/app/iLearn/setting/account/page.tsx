@@ -1,7 +1,8 @@
+import PageUnavailable from "@components/PageUnavailable";
 import React from "react";
 
 const page = () => {
-  return <div>Account</div>;
+  return <PageUnavailable name="Account setting" />;
 };
 
 export default page;

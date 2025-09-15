@@ -1,28 +1,21 @@
-import type { NextApiRequest, NextApiResponse } from "next";
+// app/api/assignments/route.ts
 import { connectDB } from "@lib/db";
 import { Assignment } from "@lib/models/Assignment";
-import { getServerSession } from "next-auth/next";
+import { getServerSession } from "next-auth";
 import { authOptions } from "@app/api/auth/[...nextauth]/route";
+import { NextResponse } from "next/server";
 
-// Handler function for assignment creation
-export default async function handler(
-  req: NextApiRequest,
-  res: NextApiResponse
-) {
-  if (req.method !== "POST") {
-    return res.status(405).json({ message: "Method Not Allowed" });
-  }
-
+export async function POST(req: Request) {
   try {
     await connectDB();
 
-    const session = await getServerSession(req, res, authOptions);
+    const session = await getServerSession(authOptions);
 
     if (!session || !session.user || session.user.role === "student") {
-      console.warn("❌ Unauthorized access attempt");
-      return res.status(401).json({ error: "Unauthorized" });
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
+    const body = await req.json();
     const {
       title,
       description,
@@ -31,15 +24,18 @@ export default async function handler(
       codeInstructions,
       deadline,
       questions,
-    } = req.body;
+    } = body;
 
-    // Validate required fields
     if (!title || !type || !courseId || !deadline) {
-      return res.status(400).json({ message: "Missing required fields" });
+      return NextResponse.json(
+        { message: "Missing required fields" },
+        { status: 400 }
+      );
     }
 
     const teacher = {
       id: session.user._id.toString(),
+      username: session.user.username,
       name: session.user.name,
       about: session.user.about,
       picture: session.user.picture,
@@ -59,11 +55,12 @@ export default async function handler(
 
     await assignment.save();
 
-    return res.status(201).json(assignment);
+    return NextResponse.json(assignment, { status: 201 });
   } catch (error: any) {
-    // console.log("🚨 Error creating assignment:", error);
-    return res
-      .status(500)
-      .json({ message: "Error creating assignment", error: error.message });
+    console.error("🚨 Error creating assignment:", error);
+    return NextResponse.json(
+      { message: "Error creating assignment", error: error.message },
+      { status: 500 }
+    );
   }
 }

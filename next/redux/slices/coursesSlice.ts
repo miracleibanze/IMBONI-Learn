@@ -11,14 +11,10 @@ export const fetchCourses = createAsyncThunk(
   "courses/fetchCourses",
   async (_, { rejectWithValue }) => {
     try {
-      const response = await axios.get("/api/courses"); // Use GET method
+      const response = await axios.get("/api/courses?status=Published"); // Use GET method
       const data = response.data;
 
-      if (data.success) {
-        return data.data; // Return courses data
-      } else {
-        return rejectWithValue(data.message); // Return error message
-      }
+      return data;
     } catch (error: any) {
       return rejectWithValue(
         error.response?.data?.message || "Failed to fetch courses"
@@ -296,7 +292,7 @@ const courseSlice = createSlice({
       )
       .addCase(fetchCourses.rejected, (state, action: PayloadAction<any>) => {
         state.courses.coursesLoading = false;
-        state.courses.coursesError = JSON.parse(JSON.stringify(action.payload));
+        state.courses.coursesError = action.payload;
       })
       .addCase(fetchTop4Courses.pending, (state) => {
         state.top4Courses.top4CoursesLoading = true;

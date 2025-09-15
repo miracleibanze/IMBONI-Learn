@@ -63,6 +63,7 @@ export async function POST(req: Request) {
 
     const teacher = {
       id: session.user._id.toString(),
+      username: session.user.username,
       name: session.user.name,
       about: session.user.about,
       picture: session.user.picture,

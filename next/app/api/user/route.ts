@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "../auth/[...nextauth]/route";
 import { User } from "@lib/models/User";
+import { Types } from "mongoose";
 
 export async function GET(req: Request) {
   try {
@@ -17,18 +18,52 @@ export async function GET(req: Request) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
     const userId = session?.user._id;
-    const user = !username
-      ? await User.findById(userId).select("-password")
-      : await User.find({ username: username }).select("-password").exec();
 
-    if (!user) {
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    if (!username) {
+      const user = await User.findById(userId).select(
+        "-password -notifications"
+      );
+
+      const sessions = user.sessions ? user.sessions + 1 : 1;
+
+      // console.log("sessions;", sessions);
+      await User.findByIdAndUpdate(
+        userId,
+        { $set: { sessions } },
+        { new: true }
+      )
+        .lean()
+        .exec();
+
+      if (!user) {
+        return NextResponse.json({ error: "User not found" }, { status: 404 });
+      }
+
+      // console.log("user is : ", user.image);
+
+      return NextResponse.json(user);
+    } else {
+      const user = await User.findOne({ username })
+        .select("-password -notifications")
+        .exec();
+
+      if (!user) {
+        return NextResponse.json({ error: "User not found" }, { status: 404 });
+      }
+
+      await User.findByIdAndUpdate(
+        userId,
+        { $set: { lastActive: Date.now() } },
+        { new: true }
+      )
+        .lean()
+        .exec();
+      // console.log("user is : ", user.image);
+
+      return NextResponse.json(user);
     }
-
-    // console.log("user is : ", user.image);
-
-    return NextResponse.json(user);
   } catch (error) {
+    console.log(error);
     return NextResponse.json(
       { error: "Internal Server Error" },
       { status: 500 }

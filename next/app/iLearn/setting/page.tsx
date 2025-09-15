@@ -1,7 +1,8 @@
+import PageUnavailable from "@components/PageUnavailable";
 import React from "react";
 
 const page = () => {
-  return <div>Setting</div>;
+  return <PageUnavailable name="Settings Home" />;
 };
 
 export default page;

@@ -2,13 +2,49 @@ import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from "axios";
 
 export interface IAnalyticsData {
-  totalCourses: number;
-  publishedCount: number;
-  draftCount: number;
-  totalStudents: number;
-  averageRating: number;
-  monthlyCourseCounts: { month: string; count: number }[];
+  summary: {
+    totals: {
+      users: number;
+      courses: number;
+      assignments: number;
+      students: number;
+    };
+    users: {
+      newThisMonth: number;
+      basic: number;
+      pro: number;
+      emailUpdatesEnabled: number;
+      totalSessions: number;
+      totalFees: number;
+      avgSessionsPerUser: number;
+      avgFeePerUser: number;
+    };
+  };
+  courses: {
+    status: {
+      published: number;
+      draft: number;
+      publishedPercentage: number;
+    };
+    engagement: {
+      averageRating: number;
+      avgStudentsPerCourse: number;
+    };
+    monthlyCreation: { month: string; count: number }[];
+  };
+  assignments: {
+    total: number;
+    avgAssignmentsPerCourse: number;
+    monthlyCreation: { month: string; count: number }[];
+  };
+  insights: {
+    revenuePerCourse: number;
+    studentToCourseRatio: number;
+    assignmentToCourseRatio: number;
+    userToCourseRatio: number;
+  };
 }
+
 // Define the AnalyticsState using the mutable types
 interface AnalyticsState {
   data: IAnalyticsData | null;

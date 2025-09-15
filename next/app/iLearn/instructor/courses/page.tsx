@@ -1,4 +1,4 @@
-import MyCoursesPage from "@app/iLearn/my-courses/page";
+import MyCoursesPage from "@app/iLearn/courses/page";
 import React from "react";
 
 const page = () => {

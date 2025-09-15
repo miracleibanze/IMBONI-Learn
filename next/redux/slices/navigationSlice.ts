@@ -1,5 +1,5 @@
 import { CourseDocument } from "@lib/models/Course";
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 const getInitialNavigationState = () => {
   if (typeof window !== "undefined") {
@@ -37,7 +37,7 @@ const navigationSlice = createSlice({
     toggleNavigation: (state) => {
       state.isOpenNavigation = !state.isOpenNavigation;
     },
-    setNavigationState: (state, action) => {
+    setNavigationState: (state, action: PayloadAction<boolean>) => {
       state.isOpenNavigation = action.payload;
     },
     setNavigationBackState: (state, action) => {

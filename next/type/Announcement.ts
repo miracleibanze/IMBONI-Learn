@@ -8,6 +8,7 @@ export interface IAnnouncement extends Document {
   createdAt: Date;
   createdBy: {
     id: string;
+    username: string;
     name: string;
     picture?: string;
     about?: string;

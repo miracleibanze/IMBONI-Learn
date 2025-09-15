@@ -1,17 +1,18 @@
+"use client";
+
 import CourseCard from "@components/CourseCard";
 import { CourseCardSkeleton } from "@components/designs/Skeletons";
-import Link from "@node_modules/next/link";
-import { usePathname } from "@node_modules/next/navigation";
-import {
-  useDispatch,
-  useSelector,
-} from "@node_modules/react-redux/dist/react-redux";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { useDispatch, useSelector } from "react-redux";
 import { fetchTop4Courses } from "@redux/slices/coursesSlice";
 import { AppDispatch, RootState } from "@redux/store";
 import { User } from "next-auth";
 import React, { FC, useEffect } from "react";
+import { useTranslation } from "@hooks/useTranslation";
 
 const PopularCourses: FC<{ session: User }> = ({ session }) => {
+  const { t } = useTranslation("PopularCourses");
   const pathname = usePathname();
   const dispatch = useDispatch<AppDispatch>();
   const { top4Courses } = useSelector((state: RootState) => state.courses);
@@ -35,13 +36,13 @@ const PopularCourses: FC<{ session: User }> = ({ session }) => {
             className="h4 text-primary font-semibold px-3 pt-2"
             data-testid="popular-course-header"
           >
-            Popular Course
+            {t("title")}
           </h4>
           <p
             className="body-2 text-primary leading-none px-3 pb-2"
             data-testid="popular-course-description"
           >
-            Explore our most-enrolled courses and start learning today.
+            {t("description")}
           </p>
         </div>
         <Link
@@ -56,10 +57,11 @@ const PopularCourses: FC<{ session: User }> = ({ session }) => {
             className="button bg-primary hover:bg-primary text-white"
             data-testid="view-courses-button"
           >
-            {session.role === "student" ? "All Courses" : "My Courses"}
+            {session.role === "student" ? t("allCourses") : t("myCoursesTitle")}
           </button>
         </Link>
       </div>
+
       <div
         className="lg:col-span-3 col-span-1 flex flex-row overflow-x-auto gap-5 pb-5 h-max overflow-y-hidden flex-nowrap"
         data-testid="course-list"
@@ -77,7 +79,7 @@ const PopularCourses: FC<{ session: User }> = ({ session }) => {
                   : "enroll"
               }/${course._id}`}
               key={course._id + " " + index}
-              className="shrink-0 w-64 bg-white dark:bg-zinc-900 shadow-md rounded-lg overflow-hidden border border-gray-200  dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col"
+              className="shrink-0 w-64 bg-white dark:bg-white/5 shadow-md rounded-lg overflow-hidden border border-gray-200  dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col"
             >
               <CourseCard
                 course={course}
@@ -85,7 +87,9 @@ const PopularCourses: FC<{ session: User }> = ({ session }) => {
                 purchased={(currentUser.user?.myCourses ?? []).includes(
                   course._id
                 )}
-                created={course.instructor._id === session._id}
+                created={
+                  course.instructor && course.instructor.id === session._id
+                }
               />
             </Link>
           ))
@@ -94,7 +98,7 @@ const PopularCourses: FC<{ session: User }> = ({ session }) => {
             className="text-gray-500 dark:text-gray-400"
             data-testid="no-top-courses"
           >
-            No top courses available
+            {t("noTopCourses")}
           </p>
         )}
       </div>

@@ -2,7 +2,6 @@
 
 import { FC, useState } from "react";
 import { X, CheckCircle2, Code2, XCircle, CheckCheck } from "lucide-react";
-import { Question } from "@type/Assignment";
 import {
   MutableAssignment,
   setSubmittedAssignments,
@@ -11,7 +10,7 @@ import axios from "axios";
 import { useSession } from "next-auth/react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
-import PopupModal from "@components/designs/PopupModal";
+import { useTranslation } from "@hooks/useTranslation";
 
 interface AssignmentDetailProps {
   assignment: MutableAssignment;
@@ -24,30 +23,32 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
   completed,
   close,
 }) => {
+  const { t } = useTranslation("Assignments");
   const [answers, setAnswers] = useState<(number | string)[]>(
-    assignment.questions ? assignment.questions.map((q) => q.correctIndex) : []
+    assignment.questions ? assignment.questions.map(() => "") : []
   );
-
   const [codeAnswer, setCodeAnswer] = useState<string>("");
   const [submitted, setSubmitted] = useState<boolean>(false);
   const [submitting, setSubmitting] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+
   const dispatch = useDispatch<AppDispatch>();
   const { submittedAssignments } = useSelector(
     (state: RootState) => state.assignment
   );
   const { data: session } = useSession();
 
+  const overDueDate = new Date(assignment.deadline) < new Date() && !completed;
+
   const handleQuizSubmit = async () => {
-    // Validate that all questions have a selected choice
-    const unanswered = answers.some((q) => typeof q === "number");
+    const unanswered = answers.some((answer) => answer === "");
     if (unanswered) {
-      setError("Please answer all questions before submitting.");
+      setError(t("errorIncomplete"));
       return;
     }
 
     setSubmitting(true);
-    setError(null); // Clear previous errors
+    setError(null);
 
     try {
       const submittedAssignment = {
@@ -55,10 +56,9 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
         type: "quiz",
         name: session?.user.name || "",
         assignmentId: assignment._id,
-        answers,
+        assignmentName: assignment.title,
+        answers: answers.map((answer) => Number(answer)),
       };
-
-      // console.log("Submitted assignment with answers:", submittedAssignment);
 
       const response = await axios.post(
         "/api/assignments/submit",
@@ -66,11 +66,10 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
       );
 
       if (response.status !== 201) {
-        setError("Failed to Submit Answers, Try again later.");
+        setError(t("errorSubmitFail"));
         return;
       }
 
-      // alert("Quiz submitted successfully!");
       setSubmitting(false);
       setSubmitted(true);
       dispatch(
@@ -78,19 +77,19 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
       );
       close();
     } catch (err: any) {
-      // console.log("Quiz submission error:", err);
-      setError("An error occurred during submission. Please try again.");
+      console.error("Quiz submission error:", err);
+      setError(t("errorServer"));
     }
   };
 
   const handleCodeSubmit = async () => {
     if (!codeAnswer.trim()) {
-      setError("Please enter your code before submitting.");
+      setError(t("errorCodeEmpty"));
       return;
     }
 
     setSubmitting(true);
-    setError(null); // Clear previous errors
+    setError(null);
 
     try {
       const submittedAssignment = {
@@ -98,10 +97,9 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
         type: "coding",
         name: session?.user.name || "",
         assignmentId: assignment._id,
+        assignmentName: assignment.title,
         codeAnswer,
       };
-
-      // // console.log("Submitted code assignment:", submittedAssignment);
 
       const response = await axios.post(
         "/api/assignments/submit",
@@ -109,11 +107,10 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
       );
 
       if (response.status !== 201) {
-        setError("Failed to Submit Code, Try again later.");
+        setError(t("errorSubmitFail"));
         return;
       }
 
-      // alert("Code submitted successfully!");
       setSubmitting(false);
       setSubmitted(true);
       dispatch(
@@ -121,64 +118,81 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
       );
       close();
     } catch (err: any) {
-      // console.log("Code submission error:", err);
-      setError("An error occurred during submission. Please try again.");
+      console.error("Code submission error:", err);
+      setError(t("errorServer"));
     }
   };
 
   return (
-    <PopupModal onClose={close}>
+    <>
       <h2 className="text-2xl font-bold text-darkPrimary dark:text-primary mb-2">
         {assignment.title}
         {completed && (
-          <span className="text-darkPrimary flex mx-2">
-            <CheckCheck className="mt-0.5" />
-            Done
-          </span>
+          <div className="w-full flex justify-end">
+            <div className="text-green-600 flex mx-2 ml-auto body-1">
+              <CheckCheck className="mt-0.5" />
+              {t("done")}
+            </div>
+          </div>
+        )}
+        {assignment.isClosed === false ? (
+          overDueDate && (
+            <div className="w-full flex justify-end">
+              <span className="text-secondary flex mx-2 border border-red-500 body-1">
+                <X className="mt-0.5" />
+                {t("deadlineReached")}
+              </span>
+            </div>
+          )
+        ) : (
+          <div className="w-full flex justify-end">
+            <span className="text-red-500 flex mx-2 border border-red-500 body-1">
+              <X className="mt-0.5" />
+              {t("closed")}
+            </span>
+          </div>
         )}
       </h2>
+
       <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
         {assignment.description}
       </p>
       <p className="text-xs text-gray-400 mb-2">
-        Deadline: {new Date(assignment.deadline).toLocaleString()}
+        {t("deadline")}: {new Date(assignment.deadline).toLocaleString()}
       </p>
 
       {assignment.type === "quiz" && assignment.questions && (
         <div
           className={`space-y-6 ${
-            submitted || completed ? "text-gray-500 dark:text-gray-400" : ""
+            submitted || completed || overDueDate
+              ? "text-gray-500 dark:text-gray-400"
+              : ""
           }`}
         >
-          {assignment.questions ? (
-            assignment.questions.map((q, qIndex) => (
-              <div key={qIndex} className="border-b pb-4">
-                <p className="font-semibold mb-2">{q.question}</p>
-                <div className="space-y-1">
-                  {q.options.map((option, i) => (
-                    <label key={i} className="flex items-center space-x-2">
-                      <input
-                        type="radio"
-                        name={`question-${qIndex}`}
-                        checked={answers[qIndex] === i.toString()}
-                        onChange={() => {
-                          const updated = [...answers];
-                          updated[qIndex] = i.toString();
-                          setAnswers(updated);
-                        }}
-                        disabled={submitted || completed}
-                      />
-                      <span className="text-sm">{option}</span>
-                    </label>
-                  ))}
-                </div>
+          {assignment.questions.map((q, qIndex) => (
+            <div key={qIndex} className="border-b pb-4">
+              <p className="font-semibold mb-2">{q.question}</p>
+              <div className="space-y-1">
+                {q.options.map((option: any, i: number) => (
+                  <label key={i} className="flex items-center space-x-2">
+                    <input
+                      type="radio"
+                      name={`question-${qIndex}`}
+                      value={i}
+                      checked={answers[qIndex] === i.toString()}
+                      onChange={(e) => {
+                        const updated = [...answers];
+                        updated[qIndex] = e.target.value;
+                        setAnswers(updated);
+                      }}
+                      disabled={submitted || completed || overDueDate}
+                    />
+                    <span className="text-sm">{option}</span>
+                  </label>
+                ))}
               </div>
-            ))
-          ) : (
-            <p className="py-5 px-4 font-semibold text-gray-400 dark:text-white/90">
-              No Questions in this assignment.
-            </p>
-          )}
+            </div>
+          ))}
           {error && (
             <div className="mt-6 text-red-600 dark:text-red-400 flex items-center gap-2">
               <XCircle />
@@ -187,10 +201,10 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
           )}
           <button
             onClick={handleQuizSubmit}
-            disabled={submitted || completed}
-            className="mt-4 bg-primary text-white px-4 py-2 rounded disabled:opacity-50 disabled:bg-gray-500 "
+            disabled={submitted || completed || overDueDate || submitting}
+            className="mt-4 bg-primary text-white px-4 py-2 rounded disabled:opacity-50 disabled:bg-gray-500"
           >
-            {!submitting ? "Submit Quiz" : "Submitting..."}
+            {!submitting ? t("submitQuiz") : t("submitting")}
           </button>
         </div>
       )}
@@ -199,19 +213,18 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
         <div className="mt-4">
           <div className="mb-4">
             <p className="font-semibold text-secondary dark:text-secondary">
-              <Code2 className="inline mr-1" /> Coding Instructions
+              <Code2 className="inline mr-1" /> {t("codingInstructions")}
             </p>
             <p className="text-sm text-gray-700 dark:text-gray-300">
-              {assignment.codeInstructions ||
-                "Paste your code below based on the requirements."}
+              {assignment.codeInstructions || t("codePlaceholder")}
             </p>
           </div>
           <textarea
             value={codeAnswer}
             onChange={(e) => setCodeAnswer(e.target.value)}
-            className="w-full min-h-[200px] p-3 border rounded bg-zinc-100 dark:bg-zinc-800 text-sm"
-            placeholder="Paste your code here..."
-            disabled={submitted}
+            className="w-full min-h-[200px] p-3 border rounded bg-zinc-100 dark:bg-white/5 text-sm"
+            placeholder={t("codeInput")}
+            disabled={submitted || completed || overDueDate}
           />
           {error && (
             <div className="mt-6 text-red-600 dark:text-red-400 flex items-center gap-2">
@@ -221,21 +234,20 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
           )}
           <button
             onClick={handleCodeSubmit}
-            disabled={submitted || completed}
-            className="mt-4 bg-primary text-white px-4 py-2 rounded disabled:opacity-50 disabled:bg-gray-500 "
+            disabled={submitted || completed || overDueDate || submitting}
+            className="mt-4 bg-primary text-white px-4 py-2 rounded disabled:opacity-50 disabled:bg-gray-500"
           >
-            {!submitting ? "Submit Code" : "Submitting ..."}
+            {!submitting ? t("submitCode") : t("submitting")}
           </button>
         </div>
       )}
 
       {submitted && (
         <div className="mt-6 text-darkPrimary dark:text-primary flex items-center gap-2">
-          <CheckCircle2 />
-          Submitted successfully!
+          <CheckCircle2 /> {t("submitted")}
         </div>
       )}
-    </PopupModal>
+    </>
   );
 };
 

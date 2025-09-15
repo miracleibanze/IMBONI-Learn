@@ -4,30 +4,25 @@ import { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "@redux/store";
 import {
-  fetchDraftCourses,
-  fetchPublishedCourses,
-} from "@redux/slices/coursesSlice";
-import Link from "next/link";
-import {
   fetchJoinRequests,
   removeConfirmedRequest,
 } from "@redux/slices/requestsSlice";
 import { usePathname } from "next/navigation";
-import { Check, User, X } from "lucide-react";
-import Image from "@node_modules/next/image";
+import { User } from "lucide-react";
+import Image from "next/image";
 import { LineSkeleton } from "@components/designs/Skeletons";
-import { IJoinRequest } from "@lib/models/JoinRequest";
-import axios from "@node_modules/axios";
+import axios from "axios";
 import ErrorBox from "@components/ErrorBox";
+import { useTranslation } from "@/hooks/useTranslation";
 
-export default function page() {
+export default function JoinRequestsPage() {
   const dispatch = useDispatch<AppDispatch>();
   const pathname = usePathname();
   const { data, loading, error } = useSelector(
     (state: RootState) => state.joinRequests
   );
-
   const [pageIndex, setPageIndex] = useState(0);
+  const { t } = useTranslation("joinRequests");
 
   useEffect(() => {
     if (!data || data.length === 0) {
@@ -56,12 +51,12 @@ export default function page() {
 
   return (
     <div className="p-4 max-w-5xl w-full mx-auto">
-      <h3 className="h3 font-bold mb-6">Join Requests</h3>
+      <h3 className="h3 font-bold mb-6">{t("title")}</h3>
 
       <div className="w-full overflow-x-auto flex gap-x-2 flex-wrap gap-y-4 px-4">
         {loading && (
           <p className="absolute top-1/2 -translate-y-1/2 right-1/2 -translate-x-1/2">
-            <p className="w-20 h-20 rounded-full aspect-square border-y-secondary border-x-primary border-4 flex-0 animate-spin transition-[1s]"></p>
+            <span className="w-20 h-20 rounded-full aspect-square border-y-secondary border-x-primary border-4 flex-0 animate-spin transition-[1s]" />
           </p>
         )}
         {error && (
@@ -78,7 +73,7 @@ export default function page() {
               key={index}
             >
               <div className="w-full bg-zinc-200 dark:bg-white/20 h-20 skeleton-shimmer" />
-              <div className="w-20 bg-white dark:bg-zinc-900 h-20 aspect-square -translate-y-1/2 rounded-full ml-2" />
+              <div className="w-20 bg-white dark:bg-white/5 h-20 aspect-square -translate-y-1/2 rounded-full ml-2" />
               <div className="w-full h-full flex-1 -translate-y-8">
                 <LineSkeleton noBorder index={4} />
               </div>
@@ -86,7 +81,7 @@ export default function page() {
           ))
         ) : data.length === 0 ? (
           <div className="text-center p-4">
-            No {pageIndex !== 0 && "more"} requests found.
+            {t("noRequests", { more: pageIndex !== 0 ? t("more") : "" })}
           </div>
         ) : (
           data.map((request) => (
@@ -123,7 +118,7 @@ export default function page() {
                   {request.coursePrice}
                 </p>
                 <p className="truncate text-sm mb-4">
-                  by: {request.instructorName}
+                  {t("by")}: {request.instructorName}
                 </p>
                 <div className="flex flex-row-reverse justify-between">
                   <button
@@ -136,7 +131,7 @@ export default function page() {
                       })
                     }
                   >
-                    Confirm
+                    {t("confirm")}
                   </button>
                 </div>
               </div>
@@ -155,15 +150,17 @@ export default function page() {
           className="px-3 py-1 rounded disabled:opacity-50 disabled:dark:text-black bg-primary"
           onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
         >
-          Previous
+          {t("previous")}
         </button>
-        <span>Page {pageIndex + 1}</span>
+        <span>
+          {t("page")} {pageIndex + 1}
+        </span>
         <button
           disabled={data.length < 12}
           className="px-3 py-1 bg-primary rounded disabled:opacity-50 disabled:dark:text-black"
           onClick={() => setPageIndex((p) => p + 1)}
         >
-          Next
+          {t("next")}
         </button>
       </div>
     </div>

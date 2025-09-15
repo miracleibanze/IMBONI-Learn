@@ -1,45 +1,58 @@
 "use client";
 
-import { FC, useEffect, useState } from "react";
-import {
-  notFound,
-  useParams,
-  usePathname,
-  useSearchParams,
-} from "next/navigation";
-import { UserType } from "@type/User";
-import Image from "next/image";
 import Profile from "@components/Profile";
-import axios from "axios";
-import Error from "@app/error";
-import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import PublicUserProfile from "@components/PublicUserProfile";
+import { notFound, useParams, usePathname } from "next/navigation";
 import { fetchDetailedUser } from "@redux/slices/userSlice";
+import { AppDispatch, RootState } from "@redux/store";
+import { FC, useEffect } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { LoadingCircle } from "@app/loading";
+import { useTranslation } from "@/hooks/useTranslation";
 
-const page: FC = () => {
+const UserProfile: FC = () => {
+  const { t } = useTranslation("userProfile");
   const { username }: { username: string } = useParams();
   const pathname = usePathname();
   const dispatch = useDispatch<AppDispatch>();
-  const { data, loading, error } = useSelector(
+
+  const { data, loading } = useSelector(
     (state: RootState) => state.user.detailedUser
   );
+  const { user } = useSelector((state: RootState) => state.user);
 
   useEffect(() => {
     if (!username) {
       notFound();
     }
+    if (username === user?.username) return;
     if (!data || data.username !== username) {
       dispatch(fetchDetailedUser(username));
     }
-  }, [dispatch, pathname, username]);
+  }, [dispatch, pathname, username, user]);
 
-  if (loading) return <div>Loading profile...</div>;
+  if (loading) {
+    return <LoadingCircle />;
+  }
 
-  return (
-    <>
-      <Profile user={data} />;{JSON.stringify(data)}
-    </>
+  if (username !== user?.username && !data) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-gray-50">
+        <div className="text-center">
+          <h2 className="text-2xl font-bold text-gray-800">
+            {t("userNotFound")}
+          </h2>
+          <p className="text-gray-600 mt-2">{t("unableToLoad")}</p>
+        </div>
+      </div>
+    );
+  }
+
+  return username === user?.username ? (
+    <Profile data={user} />
+  ) : (
+    <PublicUserProfile data={data} />
   );
 };
 
-export default page;
+export default UserProfile;

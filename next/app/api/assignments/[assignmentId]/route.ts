@@ -9,23 +9,32 @@ export async function GET(
   req: NextRequest,
   { params }: { params: Record<string, string> }
 ) {
+  const { searchParams } = new URL(req.url);
+  const one = searchParams.get("one");
   await connectDB();
 
-  const { assignmentId } = params;
+  const { assignmentId } = await params;
 
   const session = await getServerSession(authOptions);
   const user = session?.user;
 
-  if (!user || user.role !== "instructor") {
-    console.warn(
-      "❌ Unauthorized access attempt by user:",
-      user?.email || "unknown"
-    );
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  // if (!user || user.role !== "instructor") {
+  //   console.warn(
+  //     "❌ Unauthorized access attempt by user:",
+  //     user?.email || "unknown"
+  //   );
+  //   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  // }
 
   try {
-    const answers = await Answer.find({ assignmentId }).lean().exec();
+    const answers = !one
+      ? await Answer.find({ assignmentId }).lean().exec()
+      : await Answer.find({
+          $and: [{ userId: session?.user._id.toString() }, { assignmentId }],
+        })
+          .lean()
+          .exec();
+    // console.log(answers);
     return NextResponse.json(answers, { status: 200 });
   } catch (error: any) {
     return NextResponse.json(

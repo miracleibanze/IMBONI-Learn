@@ -7,12 +7,15 @@ import { fetchStudents, fetchTeachers } from "@redux/slices/userSlice";
 import Link from "next/link";
 import ErrorBox from "@components/ErrorBox";
 import { LoadingCircle } from "@app/loading";
+import { useTranslation } from "@hooks/useTranslation";
 
 export default function UsersAdminPage() {
+  const { t } = useTranslation("UsersAdminPage");
   const dispatch = useDispatch<AppDispatch>();
   const { students, teachers, loading, error } = useSelector(
     (state: RootState) => state.user.allUsers
   );
+
   const [view, setView] = useState<"students" | "teachers">("students");
   const [pageIndex, setPageIndex] = useState(0);
 
@@ -28,8 +31,9 @@ export default function UsersAdminPage() {
 
   return (
     <div className="p-4 max-w-5xl w-full mx-auto">
-      <h3 className="h3 font-bold mb-6">Manage Users</h3>
+      <h3 className="h3 font-bold mb-6">{t("title")}</h3>
 
+      {/* Tabs */}
       <div className="mb-4">
         <button
           className={`px-4 py-2 mr-2 rounded ${
@@ -39,7 +43,7 @@ export default function UsersAdminPage() {
           }`}
           onClick={() => setView("students")}
         >
-          Students
+          {t("studentsTab")}
         </button>
         <button
           className={`px-4 py-2 rounded ${
@@ -49,13 +53,14 @@ export default function UsersAdminPage() {
           }`}
           onClick={() => setView("teachers")}
         >
-          Teachers
+          {t("teachersTab")}
         </button>
       </div>
 
+      {/* Table */}
       <div className="w-full overflow-x-auto">
+        {loading && <LoadingCircle />}
         <table className="w-full border-collapse border border-gray-300">
-          {loading && <LoadingCircle />}
           {error && (
             <>
               <p className="text-red-600 italic">{error}</p>
@@ -65,23 +70,14 @@ export default function UsersAdminPage() {
 
           <thead>
             <tr>
-              <th className="border border-gray-300 p-2">Name</th>
-              <th className="border border-gray-300 p-2">Email</th>
-              <th className="border border-gray-300 p-2">Role</th>
-              <th className="border border-gray-300 p-2">About</th>
+              <th className="border border-gray-300 p-2">{t("table.name")}</th>
+              <th className="border border-gray-300 p-2">{t("table.email")}</th>
+              <th className="border border-gray-300 p-2">{t("table.role")}</th>
+              <th className="border border-gray-300 p-2">{t("table.about")}</th>
             </tr>
           </thead>
           <tbody className="relative">
-            {loading ? (
-              Array.from({ length: 8 }).map((_, index) => (
-                <tr key={index}>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                </tr>
-              ))
-            ) : error ? (
+            {loading || error ? (
               Array.from({ length: 8 }).map((_, index) => (
                 <tr key={index}>
                   <td className="border border-gray-300 p-2">...</td>
@@ -93,7 +89,10 @@ export default function UsersAdminPage() {
             ) : users.length === 0 ? (
               <tr>
                 <td colSpan={4} className="text-center p-4">
-                  No more {view} found.
+                  {t("noUsers", {
+                    more: pageIndex !== 0 ? t("more") : "",
+                    type: t(view),
+                  })}
                 </td>
               </tr>
             ) : (
@@ -116,21 +115,24 @@ export default function UsersAdminPage() {
         </table>
       </div>
 
+      {/* Pagination */}
       <div className="mt-4 flex justify-between">
         <button
           disabled={pageIndex === 0}
           className="px-3 py-1 rounded disabled:opacity-50 disabled:dark:text-black bg-primary"
           onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
         >
-          Previous
+          {t("pagination.previous")}
         </button>
-        <span>Page {pageIndex + 1}</span>
+        <span>
+          {t("pagination.page")} {pageIndex + 1}
+        </span>
         <button
           disabled={users.length < 12}
           className="px-3 py-1 rounded disabled:opacity-50 disabled:dark:text-black bg-primary"
           onClick={() => setPageIndex((p) => p + 1)}
         >
-          Next
+          {t("pagination.next")}
         </button>
       </div>
     </div>

@@ -3,12 +3,15 @@
 import { useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { notFound, usePathname } from "next/navigation";
+import Container from "@components/designs/Container";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function CreateLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const { t } = useTranslation("createContent");
   const pathname = usePathname();
   const { data: session } = useSession();
 
@@ -20,13 +23,11 @@ export default function CreateLayout({
 
   return (
     <main className="flex flex-col py-6 px-4 h-full">
-      <h4 className="h4 text-primary font-semibold">Create Content</h4>
+      <h4 className="h4 text-primary font-semibold">{t("title")}</h4>
       <p className="body-2 text-primary leading-none pb-2">
-        Create content like courses and activities for students.
+        {t("description")}
       </p>
-      <div className="w-full flex-1 min-h-full flex items-center justify-center max-w-3xl h-full mx-auto">
-        {children}
-      </div>
+      <Container>{children}</Container>
     </main>
   );
 }

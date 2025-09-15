@@ -42,7 +42,7 @@ export const LineSkeleton = ({
 
 export const CourseCardSkeleton = () => {
   return (
-    <div className="shrink-0 w-64 bg-white dark:bg-zinc-900 shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-[1.01] transition hover:shadow-lg cursor-pointer dark:hover:border-white">
+    <div className="shrink-0 w-64 bg-white dark:bg-white/5 shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-[1.01] transition hover:shadow-lg cursor-pointer dark:hover:border-white">
       <div className="relative w-full h-36 bg-lightPrimary dark:bg-white/40" />
       <div className="p-4">
         <div className="h-6 bg-zinc-300 dark:bg-white/50 rounded-md mb-2 skeleton-shimmer" />

@@ -26,12 +26,22 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
     }
 
-    const courseIds = user.myCourses.map((course: any) => course);
+    const myCourseIds = user.myCourses || [];
+    const coursesCreatedIds = user.createdCourses || [];
+
+    const courseIds = [...myCourseIds, ...coursesCreatedIds];
 
     // console.log("Courses found:", courseIds);
 
     const pendingAssignments = await Assignment.find({
-      courseId: { $in: courseIds },
+      $and: [
+        {
+          courseId: {
+            $in: courseIds,
+          },
+        },
+        { students: { $ne: [userId] } },
+      ],
     })
       .sort({ createdAt: -1 })
       .limit(10)
@@ -41,7 +51,7 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json(pendingAssignments);
   } catch (error) {
-    // console.log("Error fetching pending assignments:", error);
+    console.log("Error fetching pending assignments:", error);
     return NextResponse.json(
       { message: "Error fetching pending assignments", error },
       { status: 500 }

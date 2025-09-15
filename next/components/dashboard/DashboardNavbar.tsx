@@ -3,9 +3,7 @@
 import { signOut, useSession } from "next-auth/react";
 import {
   Bell,
-  BellDot,
   ChevronLeft,
-  Dot,
   Search,
   SidebarClose,
   SidebarOpen,
@@ -15,51 +13,35 @@ import { FC, useEffect, useRef, useState } from "react";
 import useFormattedPathSegment from "@features/useFormattedPathSegment";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import themePresets, { ThemeName } from "@lib/ThemePresets";
 import { useDispatch, useSelector } from "react-redux";
-import {
-  setNavigationBackState,
-  toggleNavigation,
-} from "@redux/slices/navigationSlice";
+import { toggleNavigation } from "@redux/slices/navigationSlice";
 import { AppDispatch, RootState } from "@redux/store";
-import { updateUserField, updateUserInfo } from "@redux/slices/userSlice";
 import SettingsPopup from "@components/dashboard/SettingPopup";
 import NotificationPopup from "@components/dashboard/NotificationPopup";
-import {
-  addSystemNotification,
-  silenceAllNotifications,
-} from "@redux/slices/NotificationsSlice";
+import { silenceAllNotifications } from "@redux/slices/NotificationsSlice";
 import Link from "next/link";
+import { useTranslation } from "@/hooks/useTranslation";
+import PreferencesPopup from "@components/dashboard/PreferencesPopup";
 
-const DashboardNavbar: FC = () => {
+const DashboardNavbar: FC<{ left?: number }> = ({ left }) => {
+  const { t } = useTranslation("Dashboard");
   const pathname = usePathname();
   const router = useRouter();
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.user);
   const notifications = useSelector((state: RootState) => state.notifications);
-  const handleToggleSidebar = () => {
-    dispatch(toggleNavigation());
-  };
   const { isOpenNavigation } = useSelector(
     (state: RootState) => state.navigation
   );
   const { data: session, status } = useSession();
 
-  const [theme, setTheme] = useState<string>(
-    user?.preferredTheme
-      ? user?.preferredTheme
-      : session?.user.preferredTheme
-      ? session?.user.preferredTheme
-      : ""
-  );
-
-  const [currentTheme, setCurrentTheme] = useState(
-    user?.preferredColorScheme || session?.user.preferredColorScheme || ""
-  );
   const searchingRef = useRef<HTMLDivElement | null>(null);
   const settingsRef = useRef<HTMLDivElement | null>(null);
+  const settingsButtonRef = useRef<HTMLDivElement | null>(null);
+  const notificationButtonRef = useRef<HTMLDivElement | null>(null);
   const notificationRef = useRef<HTMLDivElement | null>(null);
-  const [activeIndex, setActiveIndex] = useState<number>(-1); // highlight index
+  const [activeIndex, setActiveIndex] = useState<number>(1);
+  const [showPreferences, setShowPreferences] = useState(false);
 
   const [title, setTitle] = useState(() =>
     session?.user.role && status === "authenticated"
@@ -69,22 +51,12 @@ const DashboardNavbar: FC = () => {
   const [notificationToRead, setNotificationToRead] = useState<boolean>(false);
   const [searchingText, setSearchingText] = useState<string>("");
   const [isSearching, setIsSearching] = useState<boolean>(false);
-  const toggleSearching = () => {
-    setIsSearching(!isSearching);
-  };
+  const toggleSearching = () => setIsSearching(!isSearching);
 
   const [isSettingWindowBoxOpen, setIsSettingWindowBoxOpen] =
     useState<boolean>(false);
   const [isNotificationWindowBoxOpen, setIsNotificationWindowBoxOpen] =
     useState<boolean>(false);
-
-  const toggleSettingWindowBox = () =>
-    setIsSettingWindowBoxOpen((prev) => !prev);
-
-  const toggleNotificationWindowBox = () => {
-    setIsNotificationWindowBoxOpen((prev) => !prev);
-    dispatch(silenceAllNotifications());
-  };
 
   const handleSearchSubmit = () => {
     if (searchingText.trim()) {
@@ -95,36 +67,47 @@ const DashboardNavbar: FC = () => {
     }
   };
 
-  useEffect(() => {
-    setTitle(() =>
-      session?.user.role
-        ? useFormattedPathSegment(session?.user.role, pathname)
-        : ""
-    );
-  }, [pathname, status]);
+  // --- handlers
+  const toggleSettingWindowBox = (e?: React.MouseEvent) => {
+    e?.stopPropagation(); // <— prevent bubbling to document
+    setIsSettingWindowBoxOpen((prev) => !prev);
+    setShowPreferences(false);
+  };
 
-  useEffect(() => {
-    // console.log("isSearching: ", isSearching);
-  }, [isSearching]);
+  const toggleNotificationWindowBox = (e?: React.MouseEvent) => {
+    e?.stopPropagation(); // <— prevent bubbling to document
+    setIsNotificationWindowBoxOpen((prev) => !prev);
+    dispatch(silenceAllNotifications());
+  };
 
+  // --- outside click listener
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       const target = event.target as Node;
+
+      // SETTINGS POPUP
       if (
         isSettingWindowBoxOpen &&
         settingsRef.current &&
-        !settingsRef.current.contains(target)
+        !settingsRef.current.contains(target) &&
+        settingsButtonRef.current &&
+        !settingsButtonRef.current.contains(target)
       ) {
         setIsSettingWindowBoxOpen(false);
       }
 
+      // NOTIFICATION POPUP
       if (
         isNotificationWindowBoxOpen &&
         notificationRef.current &&
-        !notificationRef.current.contains(target)
+        !notificationRef.current.contains(target) &&
+        notificationButtonRef.current &&
+        !notificationButtonRef.current.contains(target)
       ) {
         setIsNotificationWindowBoxOpen(false);
       }
+
+      // SEARCH
       if (
         isSearching &&
         searchingRef.current &&
@@ -134,122 +117,48 @@ const DashboardNavbar: FC = () => {
       }
     };
 
-    document.addEventListener("mousedown", handleClickOutside);
+    const timer = setTimeout(() => {
+      document.addEventListener("mousedown", handleClickOutside);
+    }, 50);
+
     return () => {
+      clearTimeout(timer);
       document.removeEventListener("mousedown", handleClickOutside);
     };
   }, [isSettingWindowBoxOpen, isNotificationWindowBoxOpen, isSearching]);
 
   useEffect(() => {
-    if (theme === "dark") {
-      const root = document.documentElement;
-      root.classList.add("dark");
-    } else {
-      const root = document.documentElement;
-      root.classList.remove("dark");
-      // console.log("turning theme to light :", theme);
-    }
-  }, [theme, user]);
-
-  useEffect(() => {
-    if (!user?.preferredTheme) return;
-    if (theme !== user?.preferredTheme) {
-    }
-  }, [user]);
-
-  useEffect(() => {
-    if (notifications.silent || isNotificationWindowBoxOpen) {
-      setNotificationToRead(false);
-    } else {
-      setNotificationToRead(true);
-    }
-  }, [notifications.silent]);
-
-  useEffect(() => {
-    if (!user || !session?.user) return;
-    setTheme(user.preferredTheme);
-    const needToSave =
-      user?.preferredTheme !== session?.user?.preferredTheme ||
-      user?.preferredColorScheme !== session?.user?.preferredColorScheme ||
-      user.preferredSidebarBg !== session.user.preferredSidebarBg;
-    setCurrentTheme(user.preferredColorScheme);
-    if (needToSave) {
-      dispatch(
-        addSystemNotification({
-          message:
-            "You've changed some quick settings. To prevent losing those changes, please confirm.",
-          needComfirm: true,
-          tag: "theme",
-        })
-      );
-    }
-  }, [user]);
-
-  const toggleTheme = () => {
-    dispatch(
-      updateUserField({
-        preferredTheme: theme === "light" ? "dark" : "light",
-      })
+    setNotificationToRead(
+      !(notifications.silent || isNotificationWindowBoxOpen)
     );
-    setTheme((theme) => (theme === "light" ? "dark" : "light"));
-  };
+  }, [notifications.silent, isNotificationWindowBoxOpen]);
+  useEffect(() => {
+    setTitle(() =>
+      session?.user.role
+        ? useFormattedPathSegment(session?.user.role, pathname)
+        : ""
+    );
+  }, [pathname, status]);
+
   const [showPopup, setShowPopup] = useState<boolean>(false);
-
-  // const availableThemes = Object.keys(themePresets);
-
-  const handleThemeChange = (theme: string) => {
-    const root = document.documentElement;
-    const selectedTheme = themePresets[theme as ThemeName];
-    if (selectedTheme) {
-      Object.entries(selectedTheme).forEach(([key, value]) => {
-        return root.style.setProperty(key, value as string);
-      });
-      setCurrentTheme(theme);
-      dispatch(
-        updateUserField({
-          preferredColorScheme: theme,
-        })
-      );
-    }
-  };
-
-  const handleCancelChanges = () => {
-    dispatch(
-      updateUserField({
-        preferredTheme: session?.user.preferredTheme,
-        preferredColorScheme: session?.user.preferredColorScheme,
-        preferredSidebarBg: session?.user.preferredSidebarBg,
-      })
-    );
-  };
-
-  useEffect(() => {
-    if (!user) return;
-    if (currentTheme === user.preferredColorScheme)
-      setCurrentTheme(user.preferredColorScheme);
-  }, [document.documentElement.classList]);
 
   const suggestions = [
     {
-      label: (text: string) => (
-        <>
-          <strong>{text}</strong> All results
-        </>
-      ),
+      label: () => t("search.allResults"),
       href: (text: string) => `/iLearn/search?q=${encodeURIComponent(text)}`,
     },
     {
-      label: (text: string) => `People: ${text}`,
+      label: (text: string) => `${t("search.people")}: ${text}`,
       href: (text: string) =>
         `/iLearn/search?q=${encodeURIComponent(text)}&category=people`,
     },
     {
-      label: (text: string) => `Courses: ${text}`,
+      label: (text: string) => `${t("search.courses")}: ${text}`,
       href: (text: string) =>
         `/iLearn/search?q=${encodeURIComponent(text)}&category=courses`,
     },
     {
-      label: () => "🔎 Search with Google",
+      label: () => "🔎 Google",
       href: (text: string) =>
         `https://www.google.com/search?q=${encodeURIComponent(text)}`,
       external: true,
@@ -258,43 +167,50 @@ const DashboardNavbar: FC = () => {
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (!isSearching || searchingText === "") return;
-
     if (e.key === "ArrowDown") {
       e.preventDefault();
-      setActiveIndex((prev) => (prev <= suggestions.length - 1 ? prev + 1 : 0));
+      setActiveIndex((prev) => (prev + 1) % suggestions.length);
     } else if (e.key === "ArrowUp") {
       e.preventDefault();
-      setActiveIndex((prev) => (prev <= 0 ? suggestions.length - 1 : prev - 1));
-    } else if (e.key === "Enter" && activeIndex >= 0) {
+      setActiveIndex(
+        (prev) => (prev - 1 + suggestions.length) % suggestions.length
+      );
+    } else if (e.key === "Enter") {
       e.preventDefault();
       const chosen = suggestions[activeIndex];
       const link = chosen.href(searchingText);
-      if (chosen.external) {
-        window.open(link, "_blank");
-      } else {
-        window.location.href = link;
-      }
+      chosen.external ? window.open(link, "_blank") : router.push(link);
       setIsSearching(false);
     }
   };
 
-  // Reset highlight when closing suggestions
   useEffect(() => {
-    if (!isSearching) setActiveIndex(-1);
-  }, [isSearching]);
+    if (!isSearching) setActiveIndex(0);
+  }, [isSearching, searchingText]);
+  useEffect(() => {
+    if (!isSearching && searchingText !== "") setIsSearching(true);
+  }, [searchingText]);
 
   return (
-    <nav className="w-full border-b border-zinc-300 dark:border-white/50 sticky top-0 z-50 shadow-md bg-white dark:bg-zinc-900">
+    <nav
+      className="border-b border-zinc-300 dark:border-white/50 fixed top-0 right-0 left-0 shadow-md bg-white dark:bg-gray-900 z-50 max-w-screen-2xl mx-auto"
+      style={{
+        paddingLeft: left ? left : 0,
+      }}
+    >
       <div className="px-4 py-2 flex items-center justify-between">
+        {/* Sidebar Toggle */}
         <div
           className={`flex items-center gap-2 capitalize cursor-pointer ${
             isSearching ? "max-sm:hidden" : ""
           }`}
           onClick={() => dispatch(toggleNavigation())}
         >
-          {isOpenNavigation ? <SidebarOpen /> : <SidebarClose />}
+          {isOpenNavigation ? <SidebarClose /> : <SidebarOpen />}
           <span className="hidden md:inline-block truncate">{title}</span>
         </div>
+
+        {/* Search Input */}
         {isSearching && (
           <div className="sm:hidden">
             <ChevronLeft />
@@ -310,64 +226,81 @@ const DashboardNavbar: FC = () => {
             onChange={(e) => setSearchingText(e.target.value)}
             onFocus={() => setIsSearching(true)}
             onKeyDown={handleKeyDown}
-            placeholder="Search users, courses, etc."
-            className={`w-full px-4 py-2 rounded-md border border-zinc-300 dark:border-white/30 bg-inherit text-sm ${
+            placeholder={t("search.placeholder")}
+            className={`w-full px-4 py-2 ${
+              isSearching && searchingText !== ""
+                ? "rounded-t-md"
+                : "rounded-md"
+            } border border-zinc-300 dark:border-white/30 bg-inherit text-sm outline-none ${
               !isSearching ? "max-sm:hidden" : ""
             }`}
           />
           <button
             className={`absolute sm:right-3 right-0 top-1/2 transform -translate-y-1/2 sm:text-zinc-500 ${
-              isSearching ? "right-2" : ""
+              isSearching ? "hidden" : ""
             }`}
             onClick={() => setIsSearching((prev) => !prev)}
           >
             <Search />
           </button>
 
+          {/* Suggestions Dropdown */}
           {isSearching && searchingText !== "" && (
-            <div className="absolute top-full left-0 right-0 bg-white dark:bg-zinc-900 shadow-lg border border-t-0 border-zinc-300 dark:border-zinc-600 rounded-b-md overflow-hidden z-10">
-              <p className="italic text-zinc-500 dark:text-white/50 text-xs border-b border-zinc-500 dark:border-white/50 w-full px-2 bg-zinc-100 dark:bg-white/10">
-                IMBONILearn Suggests
+            <div className="absolute top-full -translate-y-1 left-0 right-0 bg-white dark:bg-gray-900 shadow-lg border border-t-0 border-zinc-300 dark:border-zinc-600 rounded-b-md overflow-hidden z-10">
+              <p className="italic text-zinc-500 dark:text-white/50 text-xs w-full px-2 bg-zinc-100 dark:bg-white/5">
+                {t("search.suggestions")}
               </p>
-              {suggestions.map((s, idx) =>
-                s.external ? (
+              {suggestions.map((s, idx) => {
+                if (idx === 0) return;
+                return s.external ? (
                   <a
                     key={idx}
                     href={s.href(searchingText)}
                     target="_blank"
-                    className={`block px-4 py-2 text-sm ${
-                      activeIndex === idx
-                        ? "bg-zinc-200 dark:bg-zinc-700"
-                        : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                    }`}
+                    className="block text-sm dark:bg-white/5 p-2"
                   >
-                    {s.label()}
+                    <span
+                      className={`w-full flex-1 flex p-1 rounded-sm ${
+                        activeIndex === idx
+                          ? "bg-zinc-200 dark:bg-gray-900"
+                          : "hover:bg-zinc-100 dark:hover:bg-gray-900"
+                      }`}
+                    >
+                      {s.label()}
+                    </span>
                   </a>
                 ) : (
                   <Link
                     key={idx}
                     href={s.href(searchingText)}
-                    className={`block px-4 py-2 text-sm ${
-                      activeIndex === idx
-                        ? "bg-zinc-200 dark:bg-zinc-700"
-                        : "hover:bg-zinc-100 dark:hover:bg-zinc-800"
-                    }`}
+                    className="block text-sm dark:bg-white/5 p-2"
                   >
-                    {s.label(searchingText)}
+                    <span
+                      className={`w-full flex-1 flex p-1 rounded-sm ${
+                        activeIndex === idx
+                          ? "bg-zinc-200 dark:bg-gray-900"
+                          : "hover:bg-zinc-100 dark:hover:bg-gray-900"
+                      }`}
+                    >
+                      {s.label(searchingText)}
+                    </span>
                   </Link>
-                )
-              )}
+                );
+              })}
             </div>
           )}
         </div>
+
+        {/* Notification + User */}
         <div
           className={`flex items-center gap-2 ${
             isSearching ? "max-sm:hidden" : ""
           }`}
         >
           <div
-            className="relative cursor-pointer border-x px-2 h-10 flex items-center  border-zinc-400 dark:border-white/50"
+            className="relative cursor-pointer border-x px-2 h-10 flex items-center border-zinc-400 dark:border-white/50"
             onClick={toggleNotificationWindowBox}
+            ref={notificationButtonRef}
           >
             <Bell className={notificationToRead ? "animate-bell" : ""} />
             {notificationToRead && (
@@ -378,8 +311,8 @@ const DashboardNavbar: FC = () => {
           </div>
 
           <div
-            className="cursor-pointer flex items-center gap-2 min-w-max"
-            ref={settingsRef}
+            ref={settingsButtonRef}
+            className="cursor-pointer flex items-center gap-2 min-w-max relative"
             onClick={toggleSettingWindowBox}
           >
             {session?.user.picture ? (
@@ -403,6 +336,7 @@ const DashboardNavbar: FC = () => {
         </div>
       </div>
 
+      {/* Notification Popup */}
       {isNotificationWindowBoxOpen && (
         <div
           ref={notificationRef}
@@ -415,23 +349,26 @@ const DashboardNavbar: FC = () => {
         </div>
       )}
 
-      {isSettingWindowBoxOpen && (
-        <div
-          ref={settingsRef}
-          className="absolute right-0 top-full w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-s-md z-50 py-3 popupHeight overflow-y-auto overflow-x-hidden"
-        >
-          <SettingsPopup
-            {...{
-              currentTheme,
-              themeMode: theme,
-              toggleTheme,
-              handleThemeChange,
-            }}
-            closePopup={toggleSettingWindowBox}
-            toggleThemeMode={toggleTheme}
-          />
-        </div>
-      )}
+      <div ref={settingsRef}>
+        {isSettingWindowBoxOpen && (
+          <>
+            <div
+              className="fixed inset-0 bg-gray-900/90 -z-50 top-14"
+              onClick={toggleSettingWindowBox}
+            />
+            <div className="absolute right-0 top-full w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-s-md z-50 py-3 popupHeight overflow-y-auto overflow-x-visible ">
+              <SettingsPopup
+                closePopup={toggleSettingWindowBox}
+                showPreferences={() => setShowPreferences(!showPreferences)}
+              />
+            </div>
+
+            {showPreferences && (
+              <PreferencesPopup closePopup={() => setShowPreferences(false)} />
+            )}
+          </>
+        )}
+      </div>
     </nav>
   );
 };

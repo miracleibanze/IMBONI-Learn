@@ -4,25 +4,25 @@ import { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
-import { fetchRandomUsers, fetchUser } from "@redux/slices/userSlice";
 import {
   fetchCourses,
   fetchPeople,
   setSearchingContext,
 } from "@redux/slices/searchSlice";
+import { fetchTop4Courses } from "@redux/slices/coursesSlice";
+import { fetchRandomUsers } from "@redux/slices/userSlice";
 import {
   CourseCardSkeleton,
   LineSkeleton,
 } from "@components/designs/Skeletons";
-import Image from "next/image";
-import { User } from "lucide-react";
-import Link from "next/link";
 import CourseCard from "@components/CourseCard";
+import PersonCard, { PersonCardSkeleton } from "@components/PersonCard";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { fetchTop4Courses } from "@redux/slices/coursesSlice";
-import { PersonCardSkeleton } from "@components/PersonCard";
+import { useTranslation } from "@hooks/useTranslation";
 
 const Page = () => {
+  const { t } = useTranslation("SearchPage");
   const dispatch = useDispatch<AppDispatch>();
   const pathname = usePathname();
   const searchParams = useSearchParams();
@@ -44,28 +44,21 @@ const Page = () => {
 
   const filterOptions = ["all", "people", "courses"];
 
-  // Set category from query param
-  useEffect(() => {
-    setSelectedCategory(category);
-  }, [category]);
+  useEffect(() => setSelectedCategory(category), [category]);
 
-  // Initial fetch and reset pagination on search/category change
   useEffect(() => {
     setPeoplePageIndex(0);
     setCoursesPageIndex(0);
     setPeopleList([]);
     setCourseList([]);
 
-    if (searchText !== context) {
-      dispatch(setSearchingContext(searchText));
-    }
+    if (searchText !== context) dispatch(setSearchingContext(searchText));
 
     if (category !== "courses") {
       dispatch(fetchPeople({ query: searchText, index: 0 })).then(
         (res: any) => {
-          if (res.meta.requestStatus === "fulfilled") {
+          if (res.meta.requestStatus === "fulfilled")
             setPeopleList(res.payload);
-          }
         }
       );
     }
@@ -73,19 +66,16 @@ const Page = () => {
     if (category !== "people") {
       dispatch(fetchCourses({ query: searchText, index: 0 })).then(
         (res: any) => {
-          if (res.meta.requestStatus === "fulfilled") {
+          if (res.meta.requestStatus === "fulfilled")
             setCourseList(res.payload);
-          }
         }
       );
     }
 
-    if (top4Courses.data && top4Courses.data.length === 0) {
+    if (top4Courses.data && top4Courses.data.length === 0)
       dispatch(fetchTop4Courses());
-    }
-    if (randomUsers.data && randomUsers.data.length === 0) {
+    if (randomUsers.data && randomUsers.data.length === 0)
       dispatch(fetchRandomUsers());
-    }
   }, [searchText, category, pathname, dispatch]);
 
   const loadMorePeople = () => {
@@ -113,23 +103,20 @@ const Page = () => {
   };
 
   const courseLink = (courseId: string) => {
-    if (session?.user.role === "student") {
+    if (session?.user.role === "student")
       return `/iLearn/instructor/courses/${courseId}`;
-    }
     return user?.myCourses?.includes(courseId)
       ? `/iLearn/enroll/${courseId}`
-      : `/iLearn/my-courses/${courseId}`;
+      : `/iLearn/courses/${courseId}`;
   };
 
   return (
     <div className="pt-12">
-      {searchText !== "" && (
+      {/* Search Header */}
+      {searchText && (
         <>
-          <h3 className="h3 mb-6">
-            Search results for "{decodeURIComponent(searchText)}"
-          </h3>
-
-          <ul className="flex flex-wrap gap-2 my-6">
+          <h4 className="h4">"{decodeURIComponent(searchText)}"</h4>
+          <ul className="flex flex-wrap gap-2 mt-2 mb-6">
             {filterOptions.map((type) => (
               <li key={type}>
                 <Link
@@ -141,10 +128,10 @@ const Page = () => {
                     className={`px-4 py-1 rounded-lg text-sm font-medium capitalize ${
                       selectedCategory === type
                         ? "bg-secondary text-white"
-                        : "bg-gray-200 dark:bg-white/10 dark:text-white hover:bg-gray-300"
+                        : "bg-gray-200 dark:bg-white/5 dark:text-white hover:bg-gray-300"
                     }`}
                   >
-                    {type}
+                    {t(type)}
                   </button>
                 </Link>
               </li>
@@ -154,13 +141,13 @@ const Page = () => {
       )}
 
       {/* People Results */}
-      {searchText !== "" && selectedCategory !== "courses" && (
+      {searchText && selectedCategory !== "courses" && (
         <>
-          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b flex flex-wrap justify-between gap-x-7">
-            <span>People</span>
+          <h4 className="h4 text-primary font-semibold border-b pb-2 mb-4 w-full flex flex-wrap justify-between gap-x-7">
+            <span>{t("people")}</span>
             <Link href={"/iLearn/search/people"} className="ml-auto">
               <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
-                View all
+                {t("viewAll")}
               </button>
             </Link>
           </h4>
@@ -171,56 +158,11 @@ const Page = () => {
               ))
             ) : peopleList.length > 0 ? (
               peopleList.map((person) => (
-                <div
-                  key={person._id}
-                  className="w-52 h-72 rounded-lg border shadow flex flex-col overflow-hidden"
-                >
-                  <div className="w-full bg-primary dark:bg-darkPrimary h-20">
-                    <Image
-                      src="/logo.png"
-                      alt="logo"
-                      width={80}
-                      height={80}
-                      className="w-full h-full p-5 pr-2 object-contain"
-                    />
-                  </div>
-                  {person.picture ? (
-                    <Image
-                      src={person.picture}
-                      alt="profile"
-                      width={80}
-                      height={80}
-                      className="object-cover w-20 h-20 aspect-square -translate-y-1/2 rounded-full ml-2"
-                    />
-                  ) : (
-                    <div className="w-20 h-20 aspect-square -translate-y-1/2 rounded-full bg-zinc-300 dark:bg-white p-3 ml-2">
-                      <User className="w-full h-full" color="white" />
-                    </div>
-                  )}
-                  <div className="flex-1 -translate-y-10 p-3">
-                    <p className="font-semibold">{person.name}</p>
-                    <p className="truncate-two-lines text-sm mb-2">
-                      {person.about || "No description available."}
-                    </p>
-                    <p className="text-sm text-zinc-500 dark:text-white/70 italic mb-4">
-                      {person.email}
-                    </p>
-                    <div className="flex justify-between">
-                      <button className="bg-primary text-white rounded-md py-1 text-sm px-3">
-                        Contact
-                      </button>
-                      <Link href={`/iLearn/profile/${person.username}`}>
-                        <button className="bg-primary text-white rounded-md py-1 text-sm px-3">
-                          Details
-                        </button>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
+                <PersonCard person={person} key={person._id} />
               ))
             ) : (
               <p className="min-w-full px-4 py-8 font-bold text-zinc-500 dark:text-white/80 text-center">
-                No people found.
+                {t("noPeople")}
               </p>
             )}
           </div>
@@ -232,7 +174,7 @@ const Page = () => {
                   onClick={loadMorePeople}
                   className="px-4 py-2 bg-primary text-white rounded-md"
                 >
-                  Load More People
+                  {t("loadMorePeople")}
                 </button>
               </div>
             )}
@@ -240,38 +182,38 @@ const Page = () => {
       )}
 
       {/* Courses Results */}
-      {searchText !== "" && selectedCategory !== "people" && (
+      {searchText && selectedCategory !== "people" && (
         <>
-          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b flex flex-wrap justify-between gap-x-7">
-            <span>Courses</span>
+          <h4 className="h4 text-primary font-semibold border-b pb-2 mb-4 w-full flex flex-wrap justify-between gap-x-7">
+            <span>{t("courses")}</span>
             <Link href={"/iLearn/search/courses"} className="ml-auto">
               <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
-                View all
+                {t("viewAll")}
               </button>
             </Link>
           </h4>
           <div className="w-full flex gap-x-2 flex-wrap gap-y-4 px-4">
             {courses.loading && coursesPageIndex === 0 ? (
               Array.from({ length: 4 }).map((_, index) => (
-                <PersonCardSkeleton key={index} />
+                <CourseCardSkeleton key={index} />
               ))
             ) : courseList.length > 0 ? (
               courseList.map((course) => (
                 <Link
                   key={course._id}
                   href={courseLink(course._id)}
-                  className="shrink-0 w-64 bg-white dark:bg-zinc-900 shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col"
+                  className="shrink-0 w-64 bg-white dark:bg-white/5 shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col"
                 >
                   <CourseCard
                     course={course}
                     purchased={user?.myCourses?.includes(course._id)}
-                    created={course.instructor._id === session?.user?.role}
+                    created={course?.instructor?.id === session?.user._id}
                   />
                 </Link>
               ))
             ) : (
               <p className="min-w-full px-4 py-8 font-bold text-zinc-500 dark:text-white/80 text-center">
-                No courses found.
+                {t("noCourses")}
               </p>
             )}
           </div>
@@ -283,19 +225,21 @@ const Page = () => {
                   onClick={loadMoreCourses}
                   className="px-4 py-2 bg-primary text-white rounded-md"
                 >
-                  Load More Courses
+                  {t("loadMoreCourses")}
                 </button>
               </div>
             )}
         </>
       )}
+
+      {/* Default Suggestions */}
       {searchText === "" && (
         <>
-          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b flex flex-wrap justify-between gap-x-7">
-            <span>People you may know</span>
+          <h4 className="h4 text-primary font-semibold border-b pb-2 mb-4 w-full flex flex-wrap justify-between gap-x-7">
+            <span>{t("peopleYouMayKnow")}</span>
             <Link href={"/iLearn/search/people"} className="ml-auto">
               <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
-                View all
+                {t("viewAll")}
               </button>
             </Link>
           </h4>
@@ -306,65 +250,20 @@ const Page = () => {
               ))
             ) : randomUsers.data.length > 0 ? (
               randomUsers.data.map((person) => (
-                <div
-                  key={person._id}
-                  className="w-52 h-72 rounded-lg border shadow flex flex-col overflow-hidden "
-                >
-                  <div className="w-full bg-primary dark:bg-darkPrimary h-20">
-                    <Image
-                      src="/logo.png"
-                      alt="logo"
-                      width={80}
-                      height={80}
-                      className="w-full h-full p-5 pr-2 object-contain"
-                    />
-                  </div>
-                  {person.picture ? (
-                    <Image
-                      src={person.picture}
-                      alt="profile"
-                      width={80}
-                      height={80}
-                      className="object-cover w-20 h-20 aspect-square -translate-y-1/2 rounded-full ml-2"
-                    />
-                  ) : (
-                    <div className="w-20 h-20 aspect-square -translate-y-1/2 rounded-full bg-zinc-300 dark:bg-white p-3 ml-2">
-                      <User className="w-full h-full" color="white" />
-                    </div>
-                  )}
-                  <div className="flex-1 -translate-y-10 p-3">
-                    <p className="font-semibold">{person.name}</p>
-                    <p className="truncate-two-lines text-sm mb-2">
-                      {person.about || "No description available."}
-                    </p>
-                    <p className="text-sm text-zinc-500 dark:text-white/70 italic mb-4">
-                      {person.email}
-                    </p>
-                    <div className="flex justify-between">
-                      <button className="bg-primary text-white rounded-md py-1 text-sm px-3">
-                        Contact
-                      </button>
-                      <Link href={`/iLearn/profile/${person.username}`}>
-                        <button className="bg-primary text-white rounded-md py-1 text-sm px-3">
-                          Details
-                        </button>
-                      </Link>
-                    </div>
-                  </div>
-                </div>
+                <PersonCard person={person} key={person._id} />
               ))
             ) : (
               <p className="min-w-full px-4 py-8 font-bold text-zinc-500 dark:text-white/80 text-center">
-                No people found.
+                {t("noPeople")}
               </p>
             )}
           </div>
 
-          <h4 className="h4 text-primary font-semibold border-b mb-4 w-full shadow-b flex flex-wrap justify-between gap-x-7">
-            <span>Suggested Courses</span>
+          <h4 className="h4 text-primary font-semibold border-b pb-2 mb-4 w-full flex flex-wrap justify-between gap-x-7">
+            <span>{t("suggestedCourses")}</span>
             <Link href={"/iLearn/search/courses"} className="ml-auto">
               <button className="px-3 py-1 rounded-md bg-primary hover:scale-[1.02] transition-all text-white body-2">
-                View all
+                {t("viewAll")}
               </button>
             </Link>
           </h4>
@@ -378,18 +277,18 @@ const Page = () => {
                 <Link
                   key={course._id}
                   href={courseLink(course._id)}
-                  className="shrink-0 w-64 bg-white dark:bg-zinc-900 shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col"
+                  className="shrink-0 w-64 bg-white dark:bg-white/5 shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col"
                 >
                   <CourseCard
                     course={course}
                     purchased={user?.myCourses?.includes(course._id)}
-                    created={course.instructor._id === session?.user._id}
+                    created={course?.instructor?.id === session?.user._id}
                   />
                 </Link>
               ))
             ) : (
               <p className="min-w-full px-4 py-8 font-bold text-zinc-500 dark:text-white/80 text-center">
-                No courses found.
+                {t("noCourses")}
               </p>
             )}
           </div>

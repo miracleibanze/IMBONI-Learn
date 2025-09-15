@@ -2,65 +2,70 @@
 
 import { useEffect, useState } from "react";
 import axios from "axios";
-import { IAssignment } from "@type/Assignment";
 import { IAnswer } from "@lib/models/Answers";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
 import { usePathname } from "next/navigation";
 import { fetchCoursesCreated } from "@redux/slices/coursesSlice";
-import { ArrowLeft, ChevronRight, Clock12, PlusIcon } from "lucide-react";
 import {
   fetchCreatedAssignments,
   MutableAssignment,
 } from "@redux/slices/assignmentsSlice";
+import { ArrowLeft, ChevronRight, Clock12, PlusIcon } from "lucide-react";
 import PopupModal from "@components/designs/PopupModal";
 import Link from "next/link";
+import Container from "@components/designs/Container";
+import { LoadingBar, LoadingCircle } from "@app/loading";
+import { useTranslation } from "@/hooks/useTranslation";
 
-interface IUser {
-  _id: string;
-  name: string;
-  email: string;
+interface AssignmentSubmissionsProps {
+  assignmentId: string;
 }
 
 export default function AssignmentSubmissions({
   assignmentId,
-}: {
-  assignmentId: string;
-}) {
+}: AssignmentSubmissionsProps) {
+  const { t } = useTranslation("assignmentSubmissions");
+
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
     null
   );
-  const [loading, setLoading] = useState<boolean>(false);
-  const [selectedCourseId, setSelectedCourseId] = useState<string | null>(null);
+  const [loading, setLoading] = useState(false);
   const [selectedAssignment, setSelectedAssignment] =
     useState<MutableAssignment | null>(null);
   const [answers, setAnswers] = useState<IAnswer[]>([]);
   const [selectedAnswer, setSelectedAnswer] = useState<IAnswer | null>(null);
+  const [showFullCodeModal, setShowFullCodeModal] = useState(false);
+  const [announced, setAnnounced] = useState(false);
+
+  const dispatch = useDispatch<AppDispatch>();
+  const pathname = usePathname();
+
   const { coursesCreated } = useSelector((state: RootState) => state.courses);
   const { createdAssignments } = useSelector(
     (state: RootState) => state.assignment
   );
-  const dispatch = useDispatch<AppDispatch>();
-  const pathname = usePathname();
 
-  const [showFullCodeModal, setShowFullCodeModal] = useState(false);
+  useEffect(() => {
+    if (selectedAssignment?.students?.length) setAnnounced(true);
+  }, [selectedAssignment]);
 
-  // const fetchAssignment = async () => {
-  //   try {
-  //     const res = await axios.get(`/api/assignments`);
-  //     setAssignments(res.data);
+  useEffect(() => {
+    if (!coursesCreated.data?.length) dispatch(fetchCoursesCreated());
+    if (!createdAssignments.data?.length) dispatch(fetchCreatedAssignments());
+  }, [dispatch, pathname]);
 
-  //     // Fetch student info by IDs
-  //     if (res.data.students?.length > 0) {
-  //       const userRes = await axios.post("/api/users/byIds", {
-  //         ids: res.data.students,
-  //       });
-  //       setStudentsInfo(userRes.data); // [{_id, name, email}, ...]
-  //     }
-  //   } catch (err) {
-  //     // console.log("Error fetching assignment:", err);
-  //   }
-  // };
+  const fetchAnswer = async (assignmentId: string) => {
+    setLoading(true);
+    try {
+      const res = await axios.get(`/api/assignments/${assignmentId}`);
+      setAnswers(res.data || []);
+    } catch (err) {
+      console.error("Error fetching student answer:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
 
   const handleStopAssignment = async () => {
     await axios.patch(`/api/assignments/${assignmentId}`, {
@@ -69,107 +74,47 @@ export default function AssignmentSubmissions({
   };
 
   const handleAnnounceMarks = async () => {
-    await axios.patch(`/api/assignments/${assignmentId}`, {
-      showMarks: true,
-    });
+    await axios.patch(`/api/assignments/${assignmentId}`, { showMarks: true });
   };
 
-  const calculateScore = (a: number[], b: number[]) => {
-    let result: number = 0;
-    for (let index = 0; index < a.length; index++) {
-      if (a[index] === b[index]) {
-        result = result + 1.00004;
-      } else {
-      }
-    }
+  const saveQuizMarks = async () => {
+    if (!selectedAssignment) return;
 
-    const total = Math.round((result * 100) / a.length);
-    return total;
-  };
-
-  // useEffect(() => {
-  //   fetchAssignment();
-  // }, []);
-
-  useEffect(() => {
-    if (!coursesCreated.data || coursesCreated.data.length === 0) {
-      dispatch(fetchCoursesCreated());
-    }
-    if (!createdAssignments.data || createdAssignments.data.length === 0)
-      dispatch(fetchCreatedAssignments());
-  }, [dispatch, pathname]);
-
-  // useEffect(() => {
-  const fetchAnswer = async (assignmentId: string) => {
     setLoading(true);
-    // console.log("fetching answers");
-    try {
-      const res = await axios.get(`/api/assignments/${assignmentId}`);
-      setAnswers(res.data);
-      setLoading(false);
-    } catch (err) {
-      // console.log("Error fetching student answer:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const saveMarks = async ({
-    id,
-    name,
-    marks,
-  }: {
-    id: string;
-    name: string;
-    marks: number;
-  }) => {
-    setLoading(true);
+    const marks = answers.map((item) => ({
+      name: item.name,
+      id: item.userId,
+      marks: item.score,
+    }));
     const response = await axios.patch("/api/assignments/submit", {
-      assignmentId: selectedAssignment?._id,
-      id,
-      name,
+      assignmentId: selectedAssignment._id,
       marks,
+      type: selectedAssignment.type,
     });
-    if (response.data) {
-      // console.log("unable to save marks");
-    }
+    if (response.status === 200) setAnnounced(true);
     setLoading(false);
   };
 
   return (
-    <div className="max-w-3xl w-full mx-auto bg-white dark:bg-opacityPrimary md:p-6 p-3 rounded-lg shadow-lg dark:border border-white/40 flex-1 my-6 flex flex-col">
+    <Container>
       {!selectedAssignment && (
         <>
           <h2 className="text-2xl flex flex-wrap font-bold mb-4">
-            <span className="w-full flex-1">Assignments</span>
+            <span className="w-full flex-1">{t("assignments")}</span>
             <Link href="/iLearn/create?type=Assignment" className="ml-auto">
-              <button
-                className="button bg-primary text-white flex items-center"
-                data-testid="create-announcement-button"
-              >
-                <PlusIcon /> Create
+              <button className="button bg-primary text-white flex items-center">
+                <PlusIcon /> {t("create")}
               </button>
             </Link>
           </h2>
+
           <div className="w-full p-2">
             {coursesCreated.coursesCreatedLoading ? (
-              <div className="w-full text-bold h-40 flex-center flex-col font-semibold gap-3">
-                <span>Loading...</span>
-                <div className="w-32 h-1 bg-zinc-300 relative">
-                  <div
-                    className={`h-full bg-darkPrimary dark:bg-secondary ${
-                      (coursesCreated.data && coursesCreated.data.length > 0) ||
-                      createdAssignments.data.length > 0
-                        ? "animate80"
-                        : "animate60"
-                    }`}
-                  />
-                </div>
-              </div>
-            ) : coursesCreated.data.length > 0 ? (
+              <LoadingCircle />
+            ) : coursesCreated.data.length ? (
               coursesCreated.data.map((course) => {
                 const relatedAssignments = createdAssignments.data?.filter(
-                  (item) => item.courseId === course._id
+                  (a) => a.courseId === course._id
                 );
                 return (
                   <div className="w-full px-3" key={course._id}>
@@ -178,8 +123,8 @@ export default function AssignmentSubmissions({
                     </p>
                     <div className="ml-4 py-2 flex flex-col">
                       {!loading ? (
-                        relatedAssignments.length > 0 ? (
-                          relatedAssignments?.map((item) => (
+                        relatedAssignments?.length ? (
+                          relatedAssignments.map((item) => (
                             <div
                               key={item._id}
                               className="w-full font-light flex gap-2 hover:bg-zinc-300 dark:hover:bg-white/30 py-2 rounded-md px-2"
@@ -192,8 +137,8 @@ export default function AssignmentSubmissions({
                             </div>
                           ))
                         ) : (
-                          <p className="w-full text-bold text-center">
-                            You have assignment in here.
+                          <p className="w-full text-bold text-center italic text-zinc-600 dark:text-white/50 text-xs">
+                            {t("noAssignments")}
                           </p>
                         )
                       ) : (
@@ -206,9 +151,7 @@ export default function AssignmentSubmissions({
                 );
               })
             ) : (
-              <p className="w-full text-bold text-center">
-                You have create no course yet.
-              </p>
+              <p className="w-full text-bold text-center">{t("noCourses")}</p>
             )}
           </div>
         </>
@@ -221,109 +164,71 @@ export default function AssignmentSubmissions({
               className="py-1 pr-2 pl-1 text-white bg-zinc-400 dark:bg-white/20 flex text-sm rounded-md mb-4"
               onClick={() => setSelectedAssignment(null)}
             >
-              <ArrowLeft /> Back
+              <ArrowLeft /> {t("back")}
             </button>
           </div>
+
           <h2 className="text-2xl font-bold mb-4 text-primary dark:text-lightPrimary">
-            {selectedAssignment?.type + " : " + selectedAssignment?.title}
+            {`${selectedAssignment.type} : ${selectedAssignment.title}`}
           </h2>
-          <p className="body-2">{selectedAssignment?.description}</p>
+          <p className="body-2">{selectedAssignment.description}</p>
           <p className="text-sm text-zinc-700 dark:text-white/70 mt-2 my-3 flex gap-2 items-center">
-            <Clock12 size={16} /> deadline :
+            <Clock12 size={16} /> {t("deadline")}:
             <span className="text-secondary">
-              {selectedAssignment?.deadline
+              {selectedAssignment.deadline
                 ? new Date(selectedAssignment.deadline).toLocaleString()
-                : "not yet"}
+                : t("notYet")}
             </span>
           </p>
+
           <div className="flex gap-6 sm:flex-row flex-col h-full flex-1 sm:items-start">
             {loading ? (
-              <div className="w-full text-bold h-40 flex-center flex-col font-semibold gap-3">
-                <span>Loading...</span>
-                <div className="w-32 h-1 bg-zinc-300 relative">
-                  <div
-                    className={`h-full bg-darkPrimary dark:bg-secondary animate80`}
-                  />
-                </div>
-              </div>
+              <LoadingBar />
             ) : (
               <>
                 <div className="sm:w-1/3">
                   <label className="font-semibold mb-2 text-lg flex flex-col">
-                    Submitted Students {answers.length}
+                    {t("submittedStudents")} {answers.length}
                   </label>
-                  {answers.length > 0 ? (
-                    answers.map((item, index) => {
-                      let marks;
-                      // // console.log(
-                      //   selectedAnswer
-                      //     ? selectedAssignment.marks?.includes({
-                      //         id: selectedAnswer.userId,
-                      //         name: selectedAnswer.name,
-                      //         marks,
-                      //       })
-                      //     : "no answer"
-                      // );
-                      if (selectedAssignment.type === "quiz") {
-                        const a = selectedAssignment.questions?.map(
-                          (q) => q.correctIndex
-                        );
-                        const b = item?.answers?.map((answer) =>
-                          parseInt(answer)
-                        );
-                        if (a && b && selectedAnswer) {
-                          marks = calculateScore(a, b);
-                          saveMarks({
-                            id: selectedAnswer.userId,
-                            name: selectedAnswer.name,
-                            marks,
-                          });
-                        }
-                      }
-
-                      return (
-                        <button
-                          className="w-full font-light gap-2 hover:bg-zinc-300 dark:hover:bg-white/30 py-2 rounded-md px-2 leading-none text-start shadow-sm shadow-zinc-700 dark:shadow-white/50 flex justify-between"
-                          onClick={() => setSelectedAnswer(item)}
-                        >
-                          <span>{`${index + 1}.  ${item.name}`}</span>
-                          {selectedAssignment.type === "quiz" && (
-                            <span>{`${
-                              selectedAssignment.marks?.some(
-                                (mark) => mark.id === item.userId
-                              )
-                                ? selectedAssignment.marks.find(
-                                    (mark) => mark.id === item.userId
-                                  )
-                                : marks
-                            }%`}</span>
-                          )}
-                        </button>
-                      );
-                    })
+                  {answers.length ? (
+                    answers.map((item, index) => (
+                      <button
+                        key={item.userId}
+                        className="w-full font-light gap-2 hover:bg-zinc-300 dark:hover:bg-white/30 py-2 rounded-md px-2 leading-none text-start shadow-sm shadow-zinc-700 dark:shadow-white/50 flex justify-between"
+                        onClick={() => setSelectedAnswer(item)}
+                      >
+                        <span>{`${index + 1}. ${item.name}`}</span>
+                        {selectedAssignment.type === "quiz" && (
+                          <span>{`${Math.round(
+                            (item.score * 100) / item.totalQuestions
+                          )}%`}</span>
+                        )}
+                      </button>
+                    ))
                   ) : (
-                    <p className="w-full text-bold flex-center font-semibold h-40">
-                      No one has submitted yet!
+                    <p className="w-full text-center font-semibold italic h-40">
+                      {t("noSubmissions")}
                     </p>
                   )}
                 </div>
+
                 <div className="sm:w-2/3 flex-1 min-h-20">
                   {selectedAnswer ? (
                     <div className="space-y-4 flex-1">
-                      <h4 className="font-semibold text-lg">
-                        {`Submission by ${selectedAnswer.name}`}
-                      </h4>
+                      <h4 className="font-semibold text-lg">{`${t(
+                        "submissionBy"
+                      )} ${selectedAnswer.name}`}</h4>
                       <p>
                         <span className="text-[12px] text-secondary">
                           {selectedAnswer.createdAt &&
                             new Date(selectedAnswer.createdAt).toLocaleString()}
                         </span>
                       </p>
+
                       {selectedAssignment.type === "quiz" &&
-                        selectedAssignment.questions &&
-                        selectedAssignment.questions.map((q, idx) => (
+                        selectedAssignment.questions?.map((q, idx) => (
                           <div
-                            key={selectedAssignment._id + " assignment " + idx}
+                            key={idx}
                             className="border p-3 rounded bg-gray-50 dark:bg-white/5"
                           >
                             <p className="font-medium">{`Q${idx + 1}: ${
@@ -359,19 +264,21 @@ export default function AssignmentSubmissions({
                                   <li
                                     key={i}
                                     className={`p-1 rounded ${
-                                      isCorrectAndChoosen &&
-                                      "bg-green-100 dark:bg-green-800"
+                                      isCorrectAndChoosen
+                                        ? "bg-green-100 dark:bg-green-800"
+                                        : ""
                                     } ${
-                                      isIncorrectAndChoosen &&
-                                      "bg-red-100 dark:bg-red-800 stroke-current"
+                                      isIncorrectAndChoosen
+                                        ? "bg-red-100 dark:bg-red-800"
+                                        : ""
                                     } ${
-                                      isCorrectButNotChoosen &&
-                                      "bg-opacityPrimary"
+                                      isCorrectButNotChoosen
+                                        ? "bg-opacityPrimary"
+                                        : ""
                                     }`}
                                   >
-                                    {opt}
-                                    {isCorrectAndChoosen && " ✅"}
-                                    {isIncorrectAndChoosen && " ❌"}
+                                    {opt} {isCorrectAndChoosen && "✅"}{" "}
+                                    {isIncorrectAndChoosen && "❌"}
                                   </li>
                                 );
                               })}
@@ -390,63 +297,66 @@ export default function AssignmentSubmissions({
                               onClick={() => setShowFullCodeModal(true)}
                               className="button text-sm text-primary bg-secondary"
                             >
-                              View Fullscreen
+                              {t("viewFullscreen")}
                             </button>
 
                             <div className="relative flex">
                               <input
                                 type="text"
-                                placeholder="Marks  ...%"
+                                placeholder={`${t("marks")} ...%`}
                                 className="bg-inherit outline-none px-2 border border-zinc-300 dark:border-white/50 rounded-l"
                               />
                               <button className="button text-sm text-secondary bg-primary rounded-l-none">
-                                Score
+                                {t("score")}
                               </button>
                             </div>
                           </div>
 
-                          {showFullCodeModal && (
-                            <PopupModal
-                              width={35}
-                              onClose={() => setShowFullCodeModal(false)}
-                            >
-                              <h3 className="text-xl font-semibold mb-3">
-                                Full Submission by {selectedAnswer.name}
-                              </h3>
-                              <div className="bg-black text-white p-4 rounded-md font-mono text-sm overflow-auto max-h-[70vh] whitespace-pre-wrap">
-                                <pre>{selectedAnswer.codeAnswer}</pre>
-                              </div>
-                            </PopupModal>
-                          )}
+                          <PopupModal
+                            visible={showFullCodeModal}
+                            width={35}
+                            onClose={() => setShowFullCodeModal(false)}
+                          >
+                            <h3 className="text-xl font-semibold mb-3">{`${t(
+                              "fullSubmissionBy"
+                            )} ${selectedAnswer.name}`}</h3>
+                            <div className="bg-black text-white p-4 rounded-md font-mono text-sm overflow-auto max-h-[70vh] whitespace-pre-wrap">
+                              <pre>{selectedAnswer.codeAnswer}</pre>
+                            </div>
+                          </PopupModal>
                         </div>
                       )}
                     </div>
                   ) : (
-                    <p className="italic text-gray-600">
-                      Select a student to view their submission.
-                    </p>
+                    <p className="italic text-gray-600">{t("selectStudent")}</p>
                   )}
                 </div>
-                {/* Actions
-                <div className="mt-6 flex gap-4">
-                  <button
-                    onClick={handleStopAssignment}
-                    className="bg-red-600 text-white px-4 py-2 rounded"
-                  >
-                    Stop Assignment
-                  </button>
-                  <button
-                    onClick={handleAnnounceMarks}
-                    className="bg-green-600 text-white px-4 py-2 rounded"
-                  >
-                    Announce Marks
-                  </button>
-                </div> */}
               </>
             )}
           </div>
+
+          {announced && (
+            <p className="px-4 text-green-400 italic text-sm">
+              {t("marksAnnounced")}
+            </p>
+          )}
+
+          <div className="mt-6 flex gap-4">
+            <button
+              onClick={handleStopAssignment}
+              className="bg-red-600 text-white px-4 py-2 rounded"
+            >
+              {t("stopAssignment")}
+            </button>
+            <button
+              onClick={saveQuizMarks}
+              className="bg-green-600 text-white px-4 py-2 rounded"
+            >
+              {t("announceMarks")}
+            </button>
+          </div>
         </>
       )}
-    </div>
+    </Container>
   );
 }

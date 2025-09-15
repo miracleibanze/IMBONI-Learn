@@ -1,5 +1,6 @@
+import { IAnswerQuestion } from "@lib/models/Answers";
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
-import { IAssignment, Question } from "@type/Assignment"; // Your original IAssignment
+import { IAssignment } from "@type/Assignment"; // Your original IAssignment
 import axios from "axios";
 import { User } from "next-auth";
 
@@ -15,15 +16,24 @@ export interface MutableAssignment {
   students: string[];
   createdBy: {
     id: string;
+    username: string;
     name: string;
     about?: string;
     picture?: string;
     role: string;
   };
   courseId: string; // Simplified courseId type
-  questions?: Question[];
+  isClosed: boolean;
+  questions?: IAnswerQuestion[];
   codeInstructions?: string;
   marks?: [{ id: string; name: string; marks: string }];
+  // New fields
+  gradedStudents: string[];
+  maxScore: number;
+  gradingCriteria?: string;
+  autoGraded: boolean;
+  requiresManualGrading: boolean;
+  averageScore: number;
 }
 
 // Define the AssignmentState using the mutable types

@@ -64,7 +64,7 @@ export async function POST(
     }
 
     // Fetch user data
-    const user = await User.findById(userId);
+    const user = await User.findById(userId).select("myCourses").exec();
     if (!user) {
       // console.log("User not found");
       return NextResponse.json(

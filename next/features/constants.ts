@@ -49,7 +49,7 @@ export const navLinks: NavLink[] = [
   },
   {
     name: "help",
-    link: "help&FAQs",
+    link: "help",
   },
 ];
 
@@ -221,22 +221,11 @@ export const pricingPlans = [
 ];
 
 export const socials = [
-  {
-    name: "Facebook",
-    link: "#",
-  },
-  {
-    name: "Twitter",
-    link: "#",
-  },
-  {
-    name: "LinkedIn",
-    link: "#",
-  },
-  {
-    name: "Instagram",
-    link: "#",
-  },
+  { name: "Facebook", link: "#", icon: "fab fa-facebook-f" },
+  { name: "Twitter", link: "#", icon: "fab fa-twitter" },
+  { name: "LinkedIn", link: "#", icon: "fab fa-linkedin-in" },
+  { name: "Instagram", link: "#", icon: "fab fa-instagram" },
+  { name: "YouTube", link: "#", icon: "fab fa-youtube" },
 ];
 
 export const quickLinks = ["Home", "About", "Courses", "Features", "Pricing"];

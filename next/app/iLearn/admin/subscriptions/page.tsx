@@ -6,26 +6,34 @@ import { AppDispatch, RootState } from "@redux/store";
 import { usePathname } from "next/navigation";
 import { fetchStudents, updateOtherUserField } from "@redux/slices/userSlice";
 import Link from "next/link";
+import formatNumber from "@features/formatNumber";
+import { LoadingCircle } from "@app/loading";
+import Container from "@components/designs/Container";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export const pricingPlans = [
   {
-    title: "Basic",
+    title: "pricing.basic", // ✅ i18n key
+    value: "basic",
     price: 40000,
-    description: "Access all courses with limited features.",
+    description: "pricing.basicDescription",
   },
   {
-    title: "Pro",
+    title: "pricing.pro",
+    value: "pro",
     price: 120000,
-    description: "Access all courses and premium features.",
+    description: "pricing.proDescription",
   },
   {
-    title: "Single Course",
+    title: "pricing.course",
+    value: "course",
     price: 20000,
-    description: "Purchase a single course.",
+    description: "pricing.courseDescription",
   },
 ];
 
 const AdminSubscriptions = () => {
+  const { t } = useTranslation("subscriptions"); // ✅ namespace
   const { students, loading } = useSelector(
     (state: RootState) => state.user.allUsers
   );
@@ -55,26 +63,22 @@ const AdminSubscriptions = () => {
     );
   };
 
-  const formatNumber = (value: string | number) => {
-    const num = String(value).replace(/,/g, "");
-    return !isNaN(Number(num)) && num.trim() !== ""
-      ? Number(num).toLocaleString("en-US")
-      : value;
-  };
-
   return (
-    <div className="sm:p-3 px-0 py-4 max-w-5xl w-full mx-auto">
-      <h1 className="text-2xl font-bold mb-6">Manage Student Subscriptions</h1>
+    <Container>
+      <h1 className="text-2xl font-bold mb-6">
+        {t("title")} {/* ✅ Manage Student Subscriptions */}
+      </h1>
+      {loading && <LoadingCircle />}
 
       <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse border border-gray-300 text-sm">
           <thead>
             <tr className="bg-gray-100 dark:bg-opacityPrimary">
               <th className="border p-2 w-10">#</th>
-              <th className="border p-2">Name</th>
-              <th className="border p-2">Email</th>
-              <th className="border p-2">Fees</th>
-              <th className="border p-2">Plan</th>
+              <th className="border p-2">{t("name")}</th>
+              <th className="border p-2">{t("email")}</th>
+              <th className="border p-2">{t("fees")}</th>
+              <th className="border p-2">{t("plan")}</th>
             </tr>
           </thead>
           <tbody>
@@ -119,14 +123,14 @@ const AdminSubscriptions = () => {
                             e.target.value.replace(/,/g, "")
                           );
                           updateSubscription(student._id, num, "fees");
-                          e.target.value = formatNumber(num).toString();
+                          e.target.value = formatNumber(num);
                         }}
                       />
                     </td>
                     <td className="border p-0">
                       <select
                         className="border p-2 rounded w-full dark:bg-opacityPrimary"
-                        value={student.subscriptionPlan}
+                        value={student.value}
                         onChange={(e) =>
                           updateSubscription(
                             student._id,
@@ -136,8 +140,8 @@ const AdminSubscriptions = () => {
                         }
                       >
                         {pricingPlans.map((plan) => (
-                          <option key={plan.title} value={plan.title}>
-                            {plan.title} Plan
+                          <option key={plan.value} value={plan.value}>
+                            {t(plan.title)}
                           </option>
                         ))}
                       </select>
@@ -155,18 +159,20 @@ const AdminSubscriptions = () => {
           className="px-3 py-1 bg-primary rounded disabled:opacity-50 disabled:dark:text-black"
           onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
         >
-          Previous
+          {t("previous")}
         </button>
-        <span>Page {pageIndex + 1}</span>
+        <span>
+          {t("page")} {pageIndex + 1}
+        </span>
         <button
           disabled={students.length < 12}
           className="px-3 py-1 bg-primary rounded disabled:opacity-50 disabled:dark:text-black"
           onClick={() => setPageIndex((p) => p + 1)}
         >
-          Next
+          {t("next")}
         </button>
       </div>
-    </div>
+    </Container>
   );
 };
 

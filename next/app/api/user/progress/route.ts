@@ -21,7 +21,7 @@ export async function PUT(request: Request) {
     }
 
     // Fetch user
-    const user = await User.findById(userId);
+    const user = await User.findById(userId).select("updateProgress").exec();
     if (!user) {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
     }

@@ -67,7 +67,7 @@ export async function POST(req: Request) {
     const createdCourse = await newCourse.save();
 
     await User.findByIdAndUpdate(session.user._id, {
-      $addToSet: { myCourses: newCourse._id },
+      $addToSet: { createdCourses: newCourse._id },
     })
       .lean()
       .exec();

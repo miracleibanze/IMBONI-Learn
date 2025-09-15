@@ -1,17 +1,20 @@
-import { createSlice, PayloadAction } from "@reduxjs/toolkit";
+import axios from "axios";
+import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 
-interface Notification {
-  id: string;
+export interface INotification {
+  _id?: string;
+  title?: string;
   message: string;
   needComfirm?: boolean;
-  createdAt: number;
+  createdAt?: number;
   tag?: string;
   href?: string;
+  removed?: true;
 }
 
 interface NotificationsState {
-  system: Notification[];
-  general: Notification[];
+  system: INotification[];
+  general: INotification[];
   unreadMessages: string[];
   silent: boolean;
   unreadMessageStatus: boolean;
@@ -25,32 +28,77 @@ const initialState: NotificationsState = {
   unreadMessageStatus: false,
 };
 
+export const fetchNotifications = createAsyncThunk(
+  "notifications/fetchNotifications",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axios.get(`/api/user/notifications`);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response.data);
+    }
+  }
+);
+export const addGeneralNotification = createAsyncThunk(
+  "notifications/addGeneralNotification",
+  async (notification: Partial<INotification>, { rejectWithValue }) => {
+    try {
+      const response = await axios.put(`/api/user/notifications`, notification);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response.data);
+    }
+  }
+);
+export const removeGeneralNotification = createAsyncThunk(
+  "notifications/removeGeneralNotification",
+  async (notificationId: string, { rejectWithValue }) => {
+    try {
+      const response = await axios.delete(
+        `/api/user/notifications?id=${notificationId}`
+      );
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response.data);
+    }
+  }
+);
+
+export const clearAllNotifications = createAsyncThunk(
+  "notifications/clearAllNotifications",
+  async (_, { rejectWithValue }) => {
+    try {
+      const response = await axios.delete(`/api/user/notifications`);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response.data);
+    }
+  }
+);
+
 const notificationsSlice = createSlice({
   name: "notifications",
   initialState,
   reducers: {
-    addSystemNotification: (
-      state,
-      action: PayloadAction<Omit<Notification, "id" | "createdAt">>
-    ) => {
+    addSystemNotification: (state, action: PayloadAction<INotification>) => {
       const { tag } = action.payload;
       state.silent = false;
-      if (tag && state.system.some((n) => n.tag === tag)) return;
-      const id = Date.now().toString();
-      const createdAt = Date.now();
-      state.system.push({ ...action.payload, id, createdAt });
-    },
+      let structuredNotification =
+        tag && state.system.find((n) => n.tag === tag);
 
-    addGeneralNotification: (
-      state,
-      action: PayloadAction<Omit<Notification, "id" | "createdAt">>
-    ) => {
-      const { tag } = action.payload;
-      state.silent = false;
-      if (tag && state.general.some((n) => n.tag === tag)) return;
-      const id = Date.now().toString();
+      if (structuredNotification) {
+        structuredNotification = {
+          ...structuredNotification,
+          title: action.payload.title,
+        };
+        const notifications = state.system.filter((n) => n.tag !== tag);
+        state.system = [...notifications, structuredNotification];
+        return;
+      }
+      const _id = Date.now().toString();
       const createdAt = Date.now();
-      state.general.push({ ...action.payload, id, createdAt });
+      structuredNotification = { ...action.payload, _id, createdAt };
+      state.system.push(structuredNotification);
     },
 
     addUnreadMessage: (state, action: PayloadAction<string>) => {
@@ -68,16 +116,14 @@ const notificationsSlice = createSlice({
     },
 
     removeSystemNotification: (state, action: PayloadAction<string>) => {
-      state.system = state.system.filter((n) => n.id !== action.payload);
+      state.system = state.system.filter((n) => n._id !== action.payload);
     },
-
-    removeGeneralNotification: (state, action: PayloadAction<string>) => {
-      state.general = state.general.filter((n) => n.id !== action.payload);
-    },
-
-    clearAllNotifications: (state) => {
+    removeSystemNotifications: (state) => {
       state.system = [];
-      state.general = [];
+    },
+
+    removeOneNotification: (state, action: PayloadAction<string>) => {
+      state.general = state.general.filter((n) => n._id !== action.payload);
     },
 
     silenceAllNotifications: (state) => {
@@ -97,14 +143,42 @@ const notificationsSlice = createSlice({
       }
     },
   },
+  extraReducers: (builder) => {
+    builder
+      .addCase(
+        fetchNotifications.fulfilled,
+        (state, action: PayloadAction<INotification[]>) => {
+          if (action.payload.length > 0) state.silent = false;
+          state.general = action.payload;
+        }
+      )
+      .addCase(
+        addGeneralNotification.fulfilled,
+        (state, action: PayloadAction<INotification[]>) => {
+          state.general = action.payload;
+          if (action.payload.length > 0) state.silent = false;
+        }
+      )
+      .addCase(
+        removeGeneralNotification.fulfilled,
+        (state, action: PayloadAction<string>) => {
+          state.general = state.general.filter((n) => n._id !== action.payload);
+        }
+      )
+      .addCase(
+        clearAllNotifications.fulfilled,
+        (state, action: PayloadAction<string>) => {
+          state.general = [];
+        }
+      );
+  },
 });
 
 export const {
   addSystemNotification,
-  addGeneralNotification,
   removeSystemNotification,
-  removeGeneralNotification,
-  clearAllNotifications,
+  removeSystemNotifications,
+  removeOneNotification,
   addUnreadMessage,
   removeUnreadMessage,
   silenceAllNotifications,

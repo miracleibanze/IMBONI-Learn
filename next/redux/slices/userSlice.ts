@@ -108,7 +108,6 @@ export const updateUserInfo = createAsyncThunk(
     try {
       // console.log("updating user ...", updates);
       const response = await axios.put(`/api/user`, updates);
-      updateUserField(response.data);
       return response.data;
     } catch (error: any) {
       return rejectWithValue(error.response.data);
@@ -176,6 +175,9 @@ const userSlice = createSlice({
       if (state.user) {
         state.user = { ...state.user, ...action.payload };
       }
+    },
+    setDetailedUser: (state, action: PayloadAction<UserType>) => {
+      state.detailedUser.data = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -298,6 +300,7 @@ const userSlice = createSlice({
       .addCase(
         fetchDetailedUser.rejected,
         (state, action: PayloadAction<any>) => {
+          state.detailedUser.loading = false;
           state.detailedUser.error =
             action.payload?.message || "Failed to update detailed User";
         }
@@ -306,7 +309,7 @@ const userSlice = createSlice({
 });
 
 // Export actions
-export const { updateUserField } = userSlice.actions;
+export const { updateUserField, setDetailedUser } = userSlice.actions;
 
 // Export the reducer
 export default userSlice.reducer;

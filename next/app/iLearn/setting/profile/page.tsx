@@ -7,9 +7,12 @@ import { updateUserField } from "@redux/slices/userSlice";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { UserSquare2 } from "lucide-react";
+import Container from "@components/designs/Container";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function ProfilePage() {
   const dispatch = useDispatch<AppDispatch>();
+  const { t } = useTranslation("profilePage");
   const { data: session } = useSession();
   const user = useSelector((state: RootState) => state.user.user);
 
@@ -32,7 +35,6 @@ export default function ProfilePage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-
     try {
       await dispatch(updateUserField({ ...formData }));
     } finally {
@@ -41,8 +43,8 @@ export default function ProfilePage() {
   };
 
   return (
-    <div className="p-6 bg-white dark:bg-opacityPrimary rounded-xl shadow w-full max-w-2xl">
-      <h2 className="text-xl font-semibold mb-4">Edit Profile</h2>
+    <Container>
+      <h2 className="text-xl font-semibold mb-4">{t("editProfile")}</h2>
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Picture */}
         <div className="flex items-center gap-4">
@@ -51,25 +53,27 @@ export default function ProfilePage() {
               src={user.picture}
               width={200}
               height={200}
-              alt="profile"
+              alt={t("profilePicture")}
               className="w-[5rem] h-[6rem] object-cover"
             />
           ) : (
-            <UserSquare2 className="w-[5rem] h-[6rem] " />
+            <UserSquare2 className="w-[5rem] h-[6rem]" />
           )}
           <input
             type="text"
             name="picture"
             value={formData.picture}
             onChange={handleChange}
-            placeholder="Profile picture URL"
+            placeholder={t("profilePictureUrl")}
             className="flex-1 p-2 border rounded"
           />
         </div>
 
         {/* Name */}
         <div>
-          <label className="block text-sm font-medium mb-1">Full Name</label>
+          <label className="block text-sm font-medium mb-1">
+            {t("fullName")}
+          </label>
           <input
             type="text"
             name="name"
@@ -81,7 +85,9 @@ export default function ProfilePage() {
 
         {/* Username */}
         <div>
-          <label className="block text-sm font-medium mb-1">Username</label>
+          <label className="block text-sm font-medium mb-1">
+            {t("username")}
+          </label>
           <input
             type="text"
             name="username"
@@ -93,7 +99,7 @@ export default function ProfilePage() {
 
         {/* About */}
         <div>
-          <label className="block text-sm font-medium mb-1">About</label>
+          <label className="block text-sm font-medium mb-1">{t("about")}</label>
           <textarea
             name="about"
             value={formData.about}
@@ -107,9 +113,9 @@ export default function ProfilePage() {
           disabled={loading}
           className="px-4 py-2 bg-primary text-white rounded disabled:opacity-50"
         >
-          {loading ? "Saving..." : "Save Changes"}
+          {loading ? t("saving") : t("saveChanges")}
         </button>
       </form>
-    </div>
+    </Container>
   );
 }

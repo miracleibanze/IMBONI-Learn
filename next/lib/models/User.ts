@@ -10,11 +10,23 @@ const UserSchema = new Schema(
     password: { type: String, required: true },
     picture: { type: String },
     updates: { type: Boolean, default: false },
-    lastActive: { type: Number },
+    notifications: [
+      {
+        title: { type: String },
+        message: { type: String, required: true },
+        needComfirm: { type: Boolean },
+        createdAt: { type: Date, required: true },
+        tag: { type: String },
+        href: { type: String },
+      },
+    ],
+    lastActive: { type: Date },
+    sessions: { type: Number },
     preferredTheme: { type: String, default: "light" },
     fees: { type: Number, default: 0 },
     preferredColorScheme: { type: String, default: "sky" },
     preferredSidebarBg: { type: String },
+    language: { type: String },
     subscriptionPlan: { type: String },
     role: { type: String, default: "student", required: true },
     progress: [
@@ -24,6 +36,7 @@ const UserSchema = new Schema(
           ref: "Course",
           required: true,
         }, // Reference to Course
+        courseName: { type: String, required: true }, // Number of completed modules
         completedModules: { type: Number, default: 0 }, // Number of completed modules
         totalModules: { type: Number, required: true }, // Total modules in the course
         lastAccessed: { type: Date, default: Date.now() }, // Last accessed date
@@ -32,12 +45,14 @@ const UserSchema = new Schema(
     quizzes: [
       {
         quizId: { type: String },
+        quizName: { type: String },
         score: { type: Number, default: 0 },
         totalQuestions: { type: Number },
         completed: { type: Boolean, default: false },
       },
     ],
     myCourses: [{ type: Schema.Types.ObjectId, ref: "Course" }], // Array of enrolled courses
+    createdCourses: [{ type: Schema.Types.ObjectId, ref: "Course" }], // Array of enrolled courses
     joinRequests: [{ type: Schema.Types.ObjectId, ref: "JoinRequest" }], // Array of enrolled courses
   },
   { timestamps: true }

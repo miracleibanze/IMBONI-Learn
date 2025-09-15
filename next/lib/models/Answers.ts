@@ -1,12 +1,13 @@
 import mongoose, { Schema } from "mongoose";
 import { Document } from "mongoose";
 
-interface AnswerQuestion {
-  _id: string;
+export interface IAnswerQuestion {
+  _id?: string;
   question: string;
   options: string[];
-  correctIndex?: number;
+  correctIndex: number;
 }
+
 export interface IAnswer extends Document {
   userId: string;
   name: string;
@@ -14,6 +15,11 @@ export interface IAnswer extends Document {
   answers?: string[];
   codeAnswer?: string;
   createdAt: Date;
+  score: number;
+  totalQuestions: number;
+  requiresGrading: boolean;
+  instructorFeedback?: string;
+  gradedAt?: Date;
 }
 
 const AnswerQuestionSchema = new Schema(
@@ -38,6 +44,11 @@ const AnswersSchema = new Schema(
     name: { type: String, required: true },
     answers: [{ type: String }],
     codeAnswer: { type: String },
+    score: { type: Number, default: 0 },
+    totalQuestions: { type: Number },
+    requiresGrading: { type: Boolean, default: false },
+    instructorFeedback: { type: String },
+    gradedAt: { type: Date },
   },
   { timestamps: true }
 );

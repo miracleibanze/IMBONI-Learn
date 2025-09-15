@@ -18,7 +18,9 @@ export async function GET(request: Request) {
     const userId = session.user._id;
 
     // console.log("user id received is: ", userId);
-    const user: UserType | null = await User.findById(userId);
+    const user: UserType | null = await User.findById(userId)
+      .select("myCourses")
+      .exec();
 
     if (!user) {
       // console.log("user is not found");
@@ -69,7 +71,7 @@ export async function POST(request: Request) {
     }
 
     // Fetch user data
-    const user = await User.findById(userId);
+    const user = await User.findById(userId).select("myCourses").exec();
     if (!user) {
       // console.log("User not found");
       return NextResponse.json(

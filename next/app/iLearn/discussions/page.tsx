@@ -16,8 +16,10 @@ import {
 import { ChevronsDown } from "lucide-react";
 import ErrorBox from "@components/ErrorBox";
 import { LoadingBar } from "@app/loading";
+import { useTranslation } from "@/hooks/useTranslation"; // ✅ Translation hook
 
 export default function ConversationPage() {
+  const { t } = useTranslation("conversationPage"); // ✅
   const { data: session } = useSession();
   const { myCourses } = useSelector((state: RootState) => state.courses);
   const { unreadMessages } = useSelector(
@@ -56,7 +58,6 @@ export default function ConversationPage() {
     }
   };
 
-  // Attach scroll listener
   useEffect(() => {
     const container = messageContainerRef.current;
     if (!container) return;
@@ -65,14 +66,12 @@ export default function ConversationPage() {
     return () => container.removeEventListener("scroll", handleScroll);
   }, []);
 
-  // Scroll to bottom on new message
   useEffect(() => {
     if (isAtBottom) {
       scrollToBottom();
     }
   }, [messages]);
 
-  // Socket connection
   useEffect(() => {
     connectSocket();
 
@@ -101,7 +100,7 @@ export default function ConversationPage() {
     const container = messageContainerRef.current;
     if (!container) return;
 
-    const threshold = 40; // tolerance for considering as "at bottom"
+    const threshold = 40;
     const isUserAtBottom =
       container.scrollHeight - container.scrollTop - container.clientHeight <=
       threshold;
@@ -165,7 +164,6 @@ export default function ConversationPage() {
       setNewMessage("");
     } catch (err) {
       setError(true);
-      // console.log("Message send error:", err);
     }
   };
 
@@ -173,7 +171,7 @@ export default function ConversationPage() {
     <main className="flex max-h-[calc(100vh-4rem)]">
       {/* Sidebar */}
       <aside className="w-64 border-r border-gray-300 dark:border-white/20 p-4 overflow-y-auto">
-        <h2 className="text-xl font-semibold mb-4">My Courses</h2>
+        <h2 className="text-xl font-semibold mb-4">{t("myCourses")}</h2>
         {!myCourses.myCourseLoading ? (
           myCourses.data.map((course) => {
             const isUnread = unreadMessages.includes(course._id);
@@ -186,7 +184,7 @@ export default function ConversationPage() {
                 className={`relative p-2 rounded cursor-pointer mb-2 transition hover:bg-opacityPrimary ${
                   isSelected
                     ? "bg-primary text-white"
-                    : "bg-white dark:bg-zinc-800 dark:hover:bg-opacityPrimary"
+                    : "bg-white dark:bg-white/5 dark:hover:bg-opacityPrimary"
                 } ${
                   isUnread ? "border border-lightPrimary bg-opacityPrimary" : ""
                 }`}
@@ -194,7 +192,7 @@ export default function ConversationPage() {
                 {course.title}
                 {isUnread && (
                   <span className="absolute bottom-0 right-2 text-primary text-[10px]">
-                    Unread messages
+                    {t("unreadMessages")}
                   </span>
                 )}
               </div>
@@ -202,7 +200,7 @@ export default function ConversationPage() {
           })
         ) : (
           <div className="text-center text-zinc-500 dark:text-white/80 font-bold">
-            Loading...
+            {t("loading")}
           </div>
         )}
       </aside>
@@ -213,7 +211,7 @@ export default function ConversationPage() {
           <h2 className="text-lg font-semibold">
             {selectedCourse
               ? myCourses.data.find((c) => c._id === selectedCourse)?.title
-              : "Select a course to start chatting"}
+              : t("selectCourse")}
           </h2>
         </header>
 
@@ -235,7 +233,7 @@ export default function ConversationPage() {
                     className={`w-max md:min-w-[10rem] p-2 px-4 rounded-2xl ${
                       isMine
                         ? "bg-opacityPrimary rounded-tr-none"
-                        : "bg-zinc-300 dark:bg-white/10 rounded-tl-none"
+                        : "bg-zinc-300 dark:bg-white/5 rounded-tl-none"
                     }`}
                   >
                     {!isMine && (
@@ -255,19 +253,19 @@ export default function ConversationPage() {
             isFecthingMessages ? (
               <LoadingBar />
             ) : (
-              <p className="bg-gray-100 dark:bg-zinc-700 p-2 rounded-md flex-center font-semibold">
-                No messages yet
+              <p className="bg-gray-100 dark:bg-white/5 p-2 rounded-md flex-center font-semibold">
+                {t("noMessages")}
               </p>
             )
           ) : (
-            <p className="bg-gray-100 dark:bg-zinc-700 p-2 rounded-md flex-center font-semibold">
-              Select conversation to enter
+            <p className="bg-gray-100 dark:bg-white/5 p-2 rounded-md flex-center font-semibold">
+              {t("selectConversation")}
             </p>
           )}
           {error && (
             <>
               <p className="text-sm text-red-600 dark:text-red-400">
-                Failed to join conversation. Try again later!
+                {t("joinError")}
               </p>
               <ErrorBox />
             </>
@@ -288,8 +286,8 @@ export default function ConversationPage() {
           <footer className="p-4 border-t border-gray-300 dark:border-white/20 flex gap-2">
             <input
               type="text"
-              className="flex-1 rounded border px-3 py-2 dark:bg-zinc-800 dark:border-white/30"
-              placeholder="Type your message..."
+              className="flex-1 rounded border px-3 py-2 dark:bg-white/5 dark:border-white/30"
+              placeholder={t("typeMessage")}
               value={newMessage}
               onChange={(e) => setNewMessage(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleSend()}
@@ -298,7 +296,7 @@ export default function ConversationPage() {
               className="bg-darkPrimary text-white px-4 py-2 rounded"
               onClick={handleSend}
             >
-              Send
+              {t("send")}
             </button>
           </footer>
         )}

@@ -1,3 +1,4 @@
+import { courses, pricingPlans } from "@features/constants";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 // Define the state shape with string identifiers (could be section names or IDs)
@@ -20,16 +21,23 @@ const refsSlice = createSlice({
   initialState,
   reducers: {
     setAboutRef(state, action: PayloadAction<string>) {
-      state.about = action.payload;
+      if (state.about !== action.payload) {
+        state.about = action.payload;
+      }
     },
     setFeaturesRef(state, action: PayloadAction<string>) {
-      state.features = action.payload;
+      if (state.features === action.payload) {
+      } else {
+        state.features = action.payload;
+      }
     },
     setCoursesRef(state, action: PayloadAction<string>) {
-      state.courses = action.payload;
+      if (state.courses !== action.payload) {
+        state.courses = action.payload;
+      }
     },
     setPricingRef(state, action: PayloadAction<string>) {
-      state.pricing = action.payload;
+      if (state.pricing !== action.payload) state.pricing = action.payload;
     },
     scrollToSection(state, action: PayloadAction<keyof RefsState>) {
       const sectionId = state[action.payload];
@@ -37,7 +45,7 @@ const refsSlice = createSlice({
       if (sectionId) {
         const sectionElement = document.getElementById(sectionId);
         if (!sectionElement) {
-          console.warn(`Section with ID ${sectionId} not found.`);
+          // console.warn(`Section with ID ${sectionId} not found.`);
         } else {
           sectionElement.scrollIntoView({
             behavior: "smooth",

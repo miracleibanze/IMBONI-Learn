@@ -8,15 +8,15 @@ import { useSelector } from "react-redux";
 import { RootState } from "@redux/store";
 import Image from "next/image";
 import { UserSquare2 } from "lucide-react";
+import Container from "@components/designs/Container";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const subPages = [
-  { name: "Profile", path: "/iLearn/setting/profile" },
-  { name: "Account setting", path: "/iLearn/setting/account" },
-  {
-    name: "Appearance & Accessibility",
-    path: "/iLearn/setting/appearance&accessibility",
-  },
-  { name: "Preferences", path: "/iLearn/setting/preferences" },
+  { key: "home", path: "/iLearn/setting" },
+  { key: "profile", path: "/iLearn/setting/profile" },
+  { key: "account", path: "/iLearn/setting/account" },
+  { key: "appearance", path: "/iLearn/setting/appearance&accessibility" },
+  { key: "preferences", path: "/iLearn/setting/preferences" },
 ];
 
 export default function SettingLayout({
@@ -27,8 +27,9 @@ export default function SettingLayout({
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = useSelector((state: RootState) => state.user.user);
+  const { t } = useTranslation("settingsPage");
 
-  // Block students
+  // Uncomment if you want to block students
   // useEffect(() => {
   //   if (session?.user && session.user.role === "student") {
   //     notFound();
@@ -36,11 +37,11 @@ export default function SettingLayout({
   // }, [session?.user, pathname]);
 
   return (
-    <main className="flex flex-col py-6 px-4 max-w-5xl mx-auto h-full">
+    <Container>
       {/* Header */}
-      <h4 className="text-2xl font-semibold text-primary">Settings</h4>
+      <h4 className="text-2xl font-semibold text-primary">{t("settings")}</h4>
       <p className="text-sm text-muted-foreground mb-4">
-        Manage your preferences and account details below.
+        {t("managePreferences")}
       </p>
 
       {/* User Info */}
@@ -50,18 +51,24 @@ export default function SettingLayout({
             src={user.picture}
             width={200}
             height={200}
-            alt="profile"
+            alt={t("profilePicture")}
             className="w-[5rem] h-[6rem] object-cover"
           />
         ) : (
-          <UserSquare2 className="w-[5rem] h-[6rem] " />
+          <UserSquare2 className="w-[5rem] h-[6rem]" />
         )}
         <div>
           <h2 className="text-lg font-semibold">
-            {user?.name || session?.user?.name || "User"}
+            {user?.name || session?.user?.name || t("user")}
           </h2>
           <p className="text-sm text-gray-500 dark:text-gray-400">
+            {user?.about || session?.user?.about}
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
             {user?.email || session?.user?.email}
+          </p>
+          <p className="text-sm text-gray-500 dark:text-gray-400">
+            {user?.role || session?.user?.role}
           </p>
         </div>
       </div>
@@ -80,7 +87,7 @@ export default function SettingLayout({
                   : "text-muted-foreground hover:text-primary"
               }`}
             >
-              {page.name}
+              {t(page.key)}
             </Link>
           );
         })}
@@ -88,6 +95,6 @@ export default function SettingLayout({
 
       {/* Content */}
       <div className="flex-1">{children}</div>
-    </main>
+    </Container>
   );
 }

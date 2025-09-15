@@ -15,7 +15,7 @@ export interface ShapterContentDocument {
 }
 
 export interface instructorType {
-  _id: string;
+  id: string;
   name: string;
   email: string;
   picture: string;

@@ -9,6 +9,7 @@ const AnnouncementSchema = new Schema<IAnnouncement>(
     createdAt: { type: Date, default: Date.now },
     createdBy: {
       id: { type: String },
+      username: { type: String },
       name: { type: String },
       role: { type: String },
       about: { type: String },

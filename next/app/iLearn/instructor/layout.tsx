@@ -1,16 +1,11 @@
 "use client";
 
-import DashboardNavbar from "@components/dashboard/DashboardNavbar";
 import useFormattedPathSegment from "@features/useFormattedPathSegment";
 import { useSession } from "next-auth/react";
 import { useEffect } from "react";
 import { redirect, usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
-import { fetchUser } from "@redux/slices/userSlice";
-import Loading from "@app/loading";
-import themePresets, { ThemeName } from "@lib/ThemePresets";
-import SocketJoiner from "@components/dashboard/SocketJoiner";
 
 export default function DashLayout({
   children,
@@ -35,7 +30,7 @@ export default function DashLayout({
 
   // Handle authentication + fetch user
   useEffect(() => {
-    if (!session?.user && status === "unauthenticated") {
+    if (!session?.user && session?.user.role !== "instructor") {
       setTimeout(() => {
         redirect(
           pathname !== "/iLearn"
@@ -43,12 +38,6 @@ export default function DashLayout({
             : "/login"
         );
       }, 3000);
-    }
-
-    if (status === "authenticated" && session?.user._id) {
-      if (!user || user._id !== session.user._id) {
-        dispatch(fetchUser());
-      }
     }
   }, [session, user, dispatch]);
 

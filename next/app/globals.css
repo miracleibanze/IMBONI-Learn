@@ -1,14 +1,110 @@
+@import-normalize;
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-body {
-  @apply font-assignment h-full min-h-screen flex flex-col;
+@import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css");
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
+
+:root {
 }
+
+body {
+  font-family: "Inter", sans-serif;
+  @apply h-full min-h-screen flex flex-col;
+}
+
+:root {
+  --foreground-rgb: 255, 255, 255;
+  --background-start-rgb: 0, 0, 0;
+  --background-end-rgb: 0, 0, 0;
+  --color-primary: #0284c7;
+  --color-secondary: #facc15;
+  --color-lightPrimary: #0ea5e9;
+  --color-darkPrimary: #0c4a6e;
+  --color-opacityPrimary: #0284c74d;
+  --color-overlayPrimary: #0284c733;
+}
+
 main {
   @apply flex-1;
 }
+
 @layer components {
+  .button-primary {
+    @apply button bg-sky-600 hover:bg-sky-700 text-white px-6 py-2 focus:ring-sky-500;
+  }
+
+  .button-secondary {
+    @apply button bg-transparent hover:bg-white/10 text-white border border-white px-6 py-2 focus:ring-white;
+  }
+
+  .button-primary-inverted {
+    @apply button bg-white text-sky-600 hover:bg-zinc-100 px-6 py-2 focus:ring-white;
+  }
+
+  .button-secondary-inverted {
+    @apply button bg-transparent hover:bg-white/20 text-white border border-white px-6 py-2 focus:ring-white;
+  }
+
+  /* Utilities */
+  .line-clamp-2 {
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .line-clamp-3 {
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .knob {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .knob::before {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: -2px;
+    right: -2px;
+    bottom: -2px;
+    z-index: -1;
+    background: linear-gradient(45deg, #0ea5e9, #8b5cf6, #0ea5e9);
+    border-radius: inherit;
+    animation: borderAnimation 3s ease infinite;
+  }
+
+  @keyframes borderAnimation {
+    0% {
+      filter: hue-rotate(0deg);
+    }
+    100% {
+      filter: hue-rotate(360deg);
+    }
+  }
+
+  /* Animation for subtle background elements */
+  @keyframes float {
+    0% {
+      transform: translateY(0px);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+    100% {
+      transform: translateY(0px);
+    }
+  }
+
+  .floating {
+    animation: float 6s ease-in-out infinite;
+  }
   .button {
     @apply rounded-md py-2 px-4 hover:scale-105 transition duration-300 text-sm font-semibold;
   }
@@ -19,7 +115,7 @@ main {
     /* background: ;: ; */
   }
   .truncate-two-lines {
-    display: -webkit-box;
+    display: --webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
@@ -195,6 +291,17 @@ main {
   .animate80 {
     animation: animateStart 2s ease-in-out forwards;
   }
+  @keyframes animatehalf {
+    0% {
+      width: 0%;
+    }
+    100% {
+      width: 40%;
+    }
+  }
+  .animate40 {
+    animation: animatehalf 2s ease-in-out forwards;
+  }
 
   @keyframes animateBell {
     0%,
@@ -223,5 +330,76 @@ main {
   .ol li {
     list-style: disc;
     list-style-position: inside;
+  }
+
+  .perspective {
+    perspective: 300px;
+  }
+  .skewEnd {
+    transform: rotateX(-20deg) rotateZ(-10deg) rotateY(60deg) !important;
+  }
+
+  .transform-style-3d {
+    transform-style: preserve-3d;
+  }
+
+  .perspective-500 {
+    perspective: 500px;
+  }
+
+  .shadow-glow-primary {
+    box-shadow: 0 -6px 10px -2px var(--color-primary);
+  }
+
+  .shadow-glow-secondary-top {
+    box-shadow: 0 -6px 10px -2px var(--color-secondary);
+  }
+
+  .shadow-glow-gray {
+    box-shadow: 0 -6px 10px -2px theme("colors.gray.200");
+  }
+
+  .circle-animate-1 {
+    animation: circleAnimation1 3s linear infinite;
+    transform: rotateX(70deg);
+  }
+
+  .circle-animate-2 {
+    animation: circleAnimation2 3s linear infinite;
+    animation-delay: -0.5s;
+    transform: rotateY(70deg);
+  }
+
+  .circle-animate-3 {
+    animation: circleAnimation3 3s linear infinite;
+    animation-delay: -1s;
+    transform: rotateZ(70deg);
+  }
+
+  @keyframes circleAnimation1 {
+    0% {
+      transform: rotateX(60deg) rotateY(125deg) rotate(0deg);
+    }
+    100% {
+      transform: rotateX(60deg) rotateY(125deg) rotate(360deg);
+    }
+  }
+
+  @keyframes circleAnimation2 {
+    0% {
+      transform: rotateX(60deg) rotateY(55deg) rotate(0deg);
+    }
+    100% {
+      transform: rotateX(60deg) rotateY(55deg) rotate(360deg);
+    }
+  }
+
+  @keyframes circleAnimation3 {
+    0% {
+      transform: rotateX(80deg) rotateY(0deg) rotate(0deg);
+    }
+    100% {
+      transform: rotateX(80deg) rotateY(0deg) rotate(360deg);
+    }
   }
 }

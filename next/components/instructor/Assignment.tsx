@@ -6,11 +6,13 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { fetchCoursesCreated } from "@redux/slices/coursesSlice";
-import { Question } from "@type/Assignment";
 import { Trash2 } from "lucide-react";
 import { useSession } from "next-auth/react";
+import { IAnswerQuestion } from "@lib/models/Answers";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function AssignmentForm() {
+  const { t } = useTranslation("assignmentForm");
   const searchParams = useSearchParams();
   const create = searchParams.get("course");
 
@@ -21,9 +23,14 @@ export default function AssignmentForm() {
   const [courseId, setCourseId] = useState("");
   const [codeInstructions, setCodeInstructions] = useState("");
   const [error, setError] = useState("");
-  const [questions, setQuestions] = useState<Question[]>([
+  const [questions, setQuestions] = useState<IAnswerQuestion[]>([
     { question: "", options: [], correctIndex: 0 },
   ]);
+
+  const [maxScore, setMaxScore] = useState(100);
+  const [gradingCriteria, setGradingCriteria] = useState("");
+  const [autoGraded, setAutoGraded] = useState(true);
+  const [requiresManualGrading, setRequiresManualGrading] = useState(false);
 
   const { coursesCreated } = useSelector((state: RootState) => state.courses);
   const pathname = usePathname();
@@ -31,6 +38,7 @@ export default function AssignmentForm() {
   const { data: session } = useSession();
   const dispatch = useDispatch<AppDispatch>();
 
+  // Fetch courses
   useEffect(() => {
     if (coursesCreated.data.length === 0) dispatch(fetchCoursesCreated());
   }, [pathname, dispatch]);
@@ -43,6 +51,17 @@ export default function AssignmentForm() {
       );
     }
   }, [pathname, create, coursesCreated.data]);
+
+  // Auto-set grading options based on type
+  useEffect(() => {
+    if (type === "quiz") {
+      setAutoGraded(true);
+      setRequiresManualGrading(false);
+    } else if (type === "coding") {
+      setAutoGraded(false);
+      setRequiresManualGrading(true);
+    }
+  }, [type]);
 
   const handleQuestionChange = (index: number, value: string) => {
     setQuestions((prev) =>
@@ -75,11 +94,9 @@ export default function AssignmentForm() {
         if (i !== qIndex) return q;
         const newOptions = q.options.filter((_, j) => j !== optIndex);
         let newCorrectIndex = q.correctIndex;
-        if (optIndex === q.correctIndex) {
-          newCorrectIndex = 0; // reset if removed correct option
-        } else if (optIndex < q.correctIndex) {
-          newCorrectIndex = q.correctIndex - 1; // shift index if before correct
-        }
+        if (optIndex === q.correctIndex) newCorrectIndex = 0;
+        else if (optIndex < q.correctIndex)
+          newCorrectIndex = q.correctIndex - 1;
         return { ...q, options: newOptions, correctIndex: newCorrectIndex };
       })
     );
@@ -105,13 +122,11 @@ export default function AssignmentForm() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
-    // Basic required field checks
     if (!title.trim() || !description.trim() || !deadline || !courseId.trim()) {
-      setError("Please fill in all required fields before submitting.");
+      setError(t("fillAllFields"));
       return;
     }
 
-    // Quiz-specific validation
     if (type === "quiz") {
       if (
         questions.length === 0 ||
@@ -120,16 +135,13 @@ export default function AssignmentForm() {
             !q.question.trim() || q.options.length < 2 || q.correctIndex == null
         )
       ) {
-        alert(
-          "Please make sure all quiz questions have text, at least 2 options, and a correct answer."
-        );
+        alert(t("quizValidation"));
         return;
       }
     }
 
-    // Coding-specific validation
     if (type === "coding" && !codeInstructions.trim()) {
-      setError("Please provide coding instructions for coding assignments.");
+      setError(t("codingInstructionsRequired"));
       return;
     }
 
@@ -142,230 +154,370 @@ export default function AssignmentForm() {
         type,
         deadline,
         courseId,
-        questions,
-        codeInstructions,
+        questions: type === "quiz" ? questions : [],
+        codeInstructions: type === "coding" ? codeInstructions : "",
+        maxScore,
+        gradingCriteria,
+        autoGraded,
+        requiresManualGrading,
       });
 
-      alert("Assignment created successfully");
+      alert(t("successMessage"));
       router.push(`/iLearn/${session?.user.role}/assignments`);
-    } catch (error: any) {
-      // console.log(error);
-      alert(error.response?.data?.error || "Failed to create assignment");
+    } catch (err: any) {
+      alert(err.response?.data?.error || t("createFailed"));
     }
   };
 
   return (
-    <form onSubmit={handleSubmit} className="space-y-4">
+    <form onSubmit={handleSubmit} className="space-y-6 max-w-4xl mx-auto">
       {!coursesCreated.coursesCreatedLoading &&
         coursesCreated.data.length === 0 && (
-          <p className="text-red-600 italic body-2 bg-black/30 py-2 px-4 rounded-md">
-            You can't create assignment without course
-          </p>
+          <div className="bg-yellow-100 border-l-4 border-yellow-500 text-yellow-700 p-4 rounded">
+            <p className="font-medium">{t("noCourses")}</p>
+            <p>{t("createCourseFirst")}</p>
+          </div>
         )}
+
       {error && (
-        <p className="text-red-500 bg-red-100 p-2 rounded-md text-sm">
-          {error}
-        </p>
+        <div className="bg-red-100 border-l-4 border-red-500 text-red-700 p-4 rounded">
+          <p>{error}</p>
+        </div>
       )}
 
-      {/* BASIC FIELDS */}
-      <div>
-        <label className="block mb-1 font-medium">Title</label>
-        <input
-          type="text"
-          placeholder="Enter assignment title"
-          className="w-full dark:bg-white/10 border border-opacityPrimary p-2 rounded outline-none"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          required
+      {/* Basic Info */}
+      <div className="dark:bg-white/5 dark:border border-white/50 p-6 rounded-lg dark:shadow-md">
+        <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-white">
+          {t("basicInfo")}
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <InputField
+            label={t("title")}
+            placeholder={t("titlePlaceholder")}
+            value={title}
+            onChange={setTitle}
+            required
+          />
+          <TextareaField
+            label={t("description")}
+            placeholder={t("descriptionPlaceholder")}
+            value={description}
+            onChange={setDescription}
+            required
+          />
+          <InputField
+            label={t("deadline")}
+            type="datetime-local"
+            value={deadline}
+            onChange={setDeadline}
+            required
+          />
+          <InputField
+            label={t("maxScore")}
+            type="number"
+            min={0}
+            max={1000}
+            value={maxScore}
+            onChange={(val: any) => setMaxScore(Number(val))}
+          />
+          <SelectField
+            label={t("course")}
+            value={courseId}
+            onChange={setCourseId}
+            options={coursesCreated.data.map((c) => ({
+              value: c._id,
+              label: c.title,
+            }))}
+            placeholder={t("selectCourse")}
+            loading={coursesCreated.coursesCreatedLoading}
+          />
+          <SelectField
+            label={t("assignmentType")}
+            value={type}
+            onChange={(val: any) => setType(val as "quiz" | "coding")}
+            options={[
+              { value: "quiz", label: t("quiz") },
+              { value: "coding", label: t("coding") },
+            ]}
+          />
+        </div>
+      </div>
+
+      {/* Grading Options */}
+      <div className="dark:bg-white/5 dark:border border-white/50 p-6 rounded-lg dark:shadow-md">
+        <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-white">
+          {t("gradingOptions")}
+        </h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <CheckboxField
+            label={t("autoGraded")}
+            checked={autoGraded}
+            onChange={setAutoGraded}
+            disabled={type === "coding"}
+            tooltip={type === "coding" ? t("autoGradedDisabled") : ""}
+          />
+          <CheckboxField
+            label={t("requiresManualGrading")}
+            checked={requiresManualGrading}
+            onChange={setRequiresManualGrading}
+            disabled={type === "quiz"}
+            tooltip={type === "quiz" ? t("manualGradingDisabled") : ""}
+          />
+        </div>
+        <TextareaField
+          label={t("gradingCriteria")}
+          placeholder={t("gradingCriteriaPlaceholder")}
+          value={gradingCriteria}
+          onChange={setGradingCriteria}
+          rows={3}
         />
       </div>
 
-      <div>
-        <label className="block mb-1 font-medium">Description</label>
-        <textarea
-          placeholder="Enter description"
-          className="w-full dark:bg-white/10 border border-opacityPrimary p-2 rounded outline-none"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-          required
-        />
-      </div>
-
-      <div>
-        <label className="block mb-1 font-medium">Deadline</label>
-        <input
-          type="datetime-local"
-          className="w-full dark:bg-white/10 border border-opacityPrimary p-2 rounded outline-none"
-          value={deadline}
-          onChange={(e) => setDeadline(e.target.value)}
-          required
-        />
-      </div>
-
-      {/* COURSE SELECT */}
-      <div>
-        <label className="block font-medium mb-1">Course</label>
-        <select
-          value={courseId}
-          onChange={(e) => setCourseId(e.target.value)}
-          className="w-full dark:bg-primary border border-opacityPrimary p-2 rounded outline-none"
-          required
-        >
-          <option value="">Choose related course</option>
-          {coursesCreated.coursesCreatedLoading ? (
-            <option disabled>Loading...</option>
-          ) : coursesCreated.data.length > 0 ? (
-            coursesCreated.data.map((course) => (
-              <option key={course._id} value={course._id}>
-                {course.title}
-              </option>
-            ))
-          ) : (
-            <option disabled>You have created 0 courses</option>
-          )}
-        </select>
-      </div>
-
-      {/* TYPE SELECT */}
-      <div>
-        <label className="block mb-1 font-medium">Assignment Type</label>
-        <select
-          value={type}
-          onChange={(e) => setType(e.target.value as any)}
-          className="w-full dark:bg-primary border border-opacityPrimary p-2 rounded outline-none"
-        >
-          <option value="quiz">Quiz</option>
-          <option value="coding">Coding</option>
-        </select>
-      </div>
-
-      {/* QUIZ QUESTIONS */}
+      {/* Quiz Questions */}
       {type === "quiz" && (
-        <div>
-          <p className="block mb-1 font-bold">Questions</p>
+        <div className="dark:bg-white/5 dark:border border-white/50 p-6 rounded-lg dark:shadow-md">
+          <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-white">
+            {t("quizQuestions")}
+          </h2>
           {questions.map((q, qIndex) => (
-            <div key={qIndex} className="mb-4 p-3 border rounded">
-              <div className="flex justify-between items-center">
-                <label className="font-semibold">Q{qIndex + 1}</label>
+            <div
+              key={qIndex}
+              className="mb-6 p-4 border border-gray-200 dark:border-gray-700 rounded-lg"
+            >
+              <div className="flex justify-between items-center mb-3">
+                <h3 className="font-semibold text-gray-700 dark:text-gray-300">
+                  {t("question", { number: (qIndex + 1).toString() })}
+                </h3>
                 {questions.length > 1 && (
-                  <Trash2
-                    size={16}
-                    color="red"
-                    className="cursor-pointer"
+                  <button
+                    type="button"
                     onClick={() => handleRemoveQuestion(qIndex)}
-                  />
+                    className="text-red-600 hover:text-red-800 flex items-center text-sm"
+                  >
+                    <Trash2 size={16} className="mr-1" />
+                    {t("remove")}
+                  </button>
                 )}
               </div>
-              <input
-                type="text"
+              <InputField
                 value={q.question}
-                onChange={(e) => handleQuestionChange(qIndex, e.target.value)}
-                placeholder="Enter question"
-                className="w-full mt-1 dark:bg-white/10 border border-opacityPrimary p-2 rounded outline-none"
+                onChange={(val: any) => handleQuestionChange(qIndex, val)}
+                placeholder={t("questionPlaceholder")}
               />
-
-              {/* OPTIONS */}
-              <div className="mt-2">
-                {q.options.map((opt, optIndex) => (
-                  <div
-                    key={optIndex}
-                    className="flex items-center justify-between border-b py-1"
-                  >
-                    <label className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name={`correct-${qIndex}`}
-                        checked={q.correctIndex === optIndex}
-                        onChange={() => handleSetCorrect(qIndex, optIndex)}
-                      />
-                      <span>{opt}</span>
-                    </label>
-                    <Trash2
-                      size={14}
-                      color="red"
-                      className="cursor-pointer"
-                      onClick={() => handleRemoveOption(qIndex, optIndex)}
+              <h4 className="font-medium text-gray-700 dark:text-gray-300">
+                {t("options")}
+              </h4>
+              {q.options.map((opt, optIndex) => (
+                <div
+                  key={optIndex}
+                  className="flex items-center justify-between p-2 bg-gray-50 dark:bg-white/5 rounded"
+                >
+                  <label className="flex items-center gap-3 flex-1">
+                    <input
+                      type="radio"
+                      name={`correct-${qIndex}`}
+                      checked={q.correctIndex === optIndex}
+                      onChange={() => handleSetCorrect(qIndex, optIndex)}
+                      className="h-4 w-4 text-blue-600 focus:ring-blue-500"
                     />
-                  </div>
-                ))}
-                <OptionInput
-                  onAdd={(opt, markCorrect) =>
-                    handleAddOption(qIndex, opt, markCorrect)
-                  }
-                />
-              </div>
+                    <span className="text-gray-700 dark:text-gray-300">
+                      {opt}
+                    </span>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveOption(qIndex, optIndex)}
+                    className="text-red-500 hover:text-red-700"
+                  >
+                    <Trash2 size={14} />
+                  </button>
+                </div>
+              ))}
+              <OptionInput
+                onAdd={(opt: string, mark: boolean) =>
+                  handleAddOption(qIndex, opt, mark)
+                }
+                t={t}
+              />
             </div>
           ))}
           <button
             type="button"
-            className="bg-secondary text-white px-3 py-1 rounded"
             onClick={handleAddQuestion}
+            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center"
           >
-            + Add Question
+            {t("addQuestion")}
           </button>
         </div>
       )}
 
-      {/* CODING INSTRUCTIONS */}
+      {/* Coding Instructions */}
       {type === "coding" && (
-        <div>
-          <label className="block mb-1 font-medium">Code Instructions</label>
-          <textarea
-            placeholder="Enter coding instructions"
-            className="w-full dark:bg-white/10 border border-opacityPrimary p-2 rounded outline-none"
+        <div className="dark:bg-white/5 dark:border border-white/50 p-6 rounded-lg dark:shadow-md">
+          <h2 className="text-xl font-bold mb-4 text-gray-800 dark:text-white">
+            {t("codingDetails")}
+          </h2>
+          <TextareaField
+            label={t("codeInstructions")}
+            placeholder={t("codeInstructionsPlaceholder")}
             value={codeInstructions}
-            onChange={(e) => setCodeInstructions(e.target.value)}
+            onChange={setCodeInstructions}
+            rows={5}
+            required
           />
         </div>
       )}
 
-      <button
-        disabled={coursesCreated.data.length === 0}
-        type="submit"
-        className="bg-secondary text-white px-4 py-2 rounded disabled:bg-zinc-600 disabled:dark:bg-zinc-400 disabled:text-zinc-900"
-      >
-        Create Assignment
-      </button>
+      <div className="flex justify-end">
+        <button
+          type="button"
+          onClick={() => router.back()}
+          className="mr-4 px-6 py-2 border rounded-lg"
+        >
+          {t("cancel")}
+        </button>
+        <button
+          type="submit"
+          disabled={coursesCreated.data.length === 0}
+          className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg"
+        >
+          {t("createAssignment")}
+        </button>
+      </div>
     </form>
   );
 }
 
-function OptionInput({
-  onAdd,
-}: {
-  onAdd: (opt: string, markCorrect: boolean) => void;
-}) {
-  const [value, setValue] = useState("");
-  const [markCorrect, setMarkCorrect] = useState(false);
+/** --- Helper Components --- */
+function InputField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  type = "text",
+  required,
+  min,
+  max,
+}: any) {
+  return (
+    <div className="md:col-span-2">
+      {label && <label className="block mb-2 font-medium">{label}</label>}
+      <input
+        type={type}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        className="w-full p-3 border rounded-lg dark:bg-white/5 dark:text-white"
+        required={required}
+        min={min}
+        max={max}
+      />
+    </div>
+  );
+}
+
+function TextareaField({
+  label,
+  value,
+  onChange,
+  placeholder,
+  rows = 3,
+  required,
+}: any) {
+  return (
+    <div className="md:col-span-2">
+      {label && <label className="block mb-2 font-medium">{label}</label>}
+      <textarea
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        rows={rows}
+        className="w-full p-3 border rounded-lg dark:bg-white/5 dark:text-white"
+        required={required}
+      />
+    </div>
+  );
+}
+
+function SelectField({
+  label,
+  value,
+  onChange,
+  options,
+  placeholder,
+  loading,
+}: any) {
+  return (
+    <div>
+      {label && <label className="block mb-2 font-medium">{label}</label>}
+      <select
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full p-3 border rounded-lg dark:bg-white/5 dark:text-white"
+      >
+        <option value="">{placeholder}</option>
+        {loading ? (
+          <option disabled>Loading...</option>
+        ) : (
+          options.map((opt: any) => (
+            <option key={opt.value} value={opt.value}>
+              {opt.label}
+            </option>
+          ))
+        )}
+      </select>
+    </div>
+  );
+}
+
+function CheckboxField({ label, checked, onChange, disabled, tooltip }: any) {
+  return (
+    <div className="flex items-center gap-2">
+      <input
+        type="checkbox"
+        checked={checked}
+        onChange={(e) => onChange(e.target.checked)}
+        disabled={disabled}
+        className="h-4 w-4 text-blue-600"
+      />
+      <span className="text-gray-700 dark:text-gray-300" title={tooltip}>
+        {label}
+      </span>
+    </div>
+  );
+}
+
+function OptionInput({ onAdd, t }: any) {
+  const [text, setText] = useState("");
+  const [correct, setCorrect] = useState(false);
 
   return (
-    <div className="flex gap-2 mt-2 items-center">
+    <div className="flex gap-2 mt-2">
       <input
         type="text"
-        className="flex-1 dark:bg-white/10 border border-opacityPrimary p-2 rounded outline-none"
-        placeholder="Add an option"
-        value={value}
-        onChange={(e) => setValue(e.target.value)}
+        placeholder={t("optionPlaceholder")}
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+        className="flex-1 p-2 border rounded"
       />
-      <label className="flex items-center gap-1 text-sm">
+      <label className="flex items-center gap-1">
         <input
           type="checkbox"
-          checked={markCorrect}
-          onChange={(e) => setMarkCorrect(e.target.checked)}
+          checked={correct}
+          onChange={(e) => setCorrect(e.target.checked)}
         />
-        Correct
+        {t("correct")}
       </label>
       <button
         type="button"
-        className="bg-primary text-white px-3 py-1 rounded"
+        className="bg-blue-600 hover:bg-blue-700 text-white px-2 rounded"
         onClick={() => {
-          onAdd(value, markCorrect);
-          setValue("");
-          setMarkCorrect(false);
+          onAdd(text, correct);
+          setText("");
+          setCorrect(false);
         }}
       >
-        Add
+        {t("add")}
       </button>
     </div>
   );

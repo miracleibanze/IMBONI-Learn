@@ -53,6 +53,7 @@ export const authOptions: NextAuthOptions = {
           preferredTheme: user.preferredTheme,
           preferredColorScheme: user.preferredColorScheme,
           preferredSidebarBg: user.preferredSidebarBg,
+          language: user.language,
         };
       },
     }),
@@ -74,12 +75,13 @@ export const authOptions: NextAuthOptions = {
         token.preferredTheme = user.preferredTheme;
         token.preferredColorScheme = user.preferredColorScheme;
         token.preferredSidebarBg = user.preferredSidebarBg;
+        token.language = user.language;
       }
       return token;
     },
 
     async session({ session, token }) {
-      // console.log("🔄 Updating session...");
+      // console.log("🔄 Updating session...", token);
       return {
         ...session,
         user: {
@@ -97,6 +99,7 @@ export const authOptions: NextAuthOptions = {
           preferredTheme: token.preferredTheme,
           preferredColorScheme: token.preferredColorScheme,
           preferredSidebarBg: token.preferredSidebarBg,
+          language: token.language,
         },
       };
     },

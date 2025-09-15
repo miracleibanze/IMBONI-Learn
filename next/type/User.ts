@@ -15,13 +15,15 @@ export interface UserType {
   lastActive: number;
   role: string;
   progress: Array<{
-    courseId: string; // Use string for IDs
+    courseId: string;
+    courseName: string;
     completedModules: number;
     totalModules: number;
     lastAccessed: Date;
   }>;
   quizzes: Array<{
     quizId: string;
+    quizName: string;
     score: number;
     totalQuestions: number;
     completed: boolean;
@@ -30,4 +32,5 @@ export interface UserType {
   joinRequests: string[]; // Use string[] for IDs
   createdAt: Date;
   updatedAt: Date;
+  language: string;
 }

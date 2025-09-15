@@ -6,15 +6,17 @@ import { RootState, AppDispatch } from "@redux/store";
 import {
   fetchDraftCourses,
   fetchPublishedCourses,
-  toggleCourseStatus,
 } from "@redux/slices/coursesSlice";
 import Link from "next/link";
 import ErrorBox from "@components/ErrorBox";
-import axios from "@node_modules/axios";
+import axios from "axios";
 import { LoadingCircle } from "@app/loading";
+import { useTranslation } from "@hooks/useTranslation";
 
 export const courseStatuses = ["Published", "Draft"];
+
 export default function CoursesAdminPage() {
+  const { t } = useTranslation("CoursesAdminPage");
   const dispatch = useDispatch<AppDispatch>();
   const {
     data: published,
@@ -52,15 +54,14 @@ export default function CoursesAdminPage() {
   }) => {
     try {
       setIsUpdatingStatus(true);
-
-      const res = await axios.patch(`/api/courses/${id}`);
+      await axios.patch(`/api/courses/${id}`);
       dispatch(
         isPublished
           ? fetchPublishedCourses({ index: pageIndex })
           : fetchDraftCourses({ index: pageIndex })
       );
     } catch (error) {
-      // console.log("Error toggling course status:", error);
+      // logging skipped
     } finally {
       setIsUpdatingStatus(false);
     }
@@ -68,7 +69,7 @@ export default function CoursesAdminPage() {
 
   return (
     <div className="p-4 max-w-5xl w-full mx-auto">
-      <h3 className="h3 font-bold mb-6">Courses Management</h3>
+      <h3 className="h3 font-bold mb-6">{t("title")}</h3>
 
       <div className="mb-4">
         <button
@@ -82,7 +83,7 @@ export default function CoursesAdminPage() {
             setPageIndex(0);
           }}
         >
-          Published Courses
+          {t("publishedTab")}
         </button>
         <button
           className={`px-4 py-2 rounded ${
@@ -95,13 +96,13 @@ export default function CoursesAdminPage() {
             setPageIndex(0);
           }}
         >
-          Draft Courses
+          {t("draftTab")}
         </button>
       </div>
 
       <div className="w-full overflow-x-auto">
+        {loading && <LoadingCircle />}
         <table className="w-full border-collapse border border-gray-300">
-          {loading && <LoadingCircle />}
           {error && (
             <>
               <p className="text-red-600 italic">{error}</p>
@@ -111,27 +112,21 @@ export default function CoursesAdminPage() {
 
           <thead>
             <tr>
-              <th className="border border-gray-300 p-2">Title</th>
-              <th className="border border-gray-300 p-2">Description</th>
-              <th className="border border-gray-300 p-2">Students</th>
+              <th className="border border-gray-300 p-2">{t("table.title")}</th>
               <th className="border border-gray-300 p-2">
-                Status&nbsp;&nbsp;&nbsp;&nbsp;
+                {t("table.description")}
               </th>
-              <th className="border border-gray-300 p-2"> Time</th>
+              <th className="border border-gray-300 p-2">
+                {t("table.students")}
+              </th>
+              <th className="border border-gray-300 p-2">
+                {t("table.status")}
+              </th>
+              <th className="border border-gray-300 p-2">{t("table.time")}</th>
             </tr>
           </thead>
           <tbody className="relative">
-            {loading ? (
-              Array.from({ length: 8 }).map((_, index) => (
-                <tr key={index}>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                </tr>
-              ))
-            ) : error ? (
+            {loading || error ? (
               Array.from({ length: 8 }).map((_, index) => (
                 <tr key={index}>
                   <td className="border border-gray-300 p-2">...</td>
@@ -143,8 +138,11 @@ export default function CoursesAdminPage() {
               ))
             ) : courses.length === 0 ? (
               <tr>
-                <td colSpan={4} className="text-center p-4">
-                  No {pageIndex !== 0 && "more"} {view} found.
+                <td colSpan={5} className="text-center p-4">
+                  {t("noCourses", {
+                    more: pageIndex !== 0 ? t("more") : "",
+                    type: t(view),
+                  })}
                 </td>
               </tr>
             ) : (
@@ -163,12 +161,11 @@ export default function CoursesAdminPage() {
                   <td className="border border-gray-300 p-2">
                     {course.students.length}
                   </td>
-
                   <td className="border !p-0">
                     <select
                       className="border p-2 rounded w-full dark:bg-opacityPrimary h-full"
                       value={course.status}
-                      onChange={(e) =>
+                      onChange={() =>
                         toggleCoursePublish({
                           id: course._id,
                           isPublished: course.status === "Published",
@@ -177,7 +174,7 @@ export default function CoursesAdminPage() {
                     >
                       {courseStatuses.map((plan) => (
                         <option key={plan} value={plan}>
-                          {plan}
+                          {t(`status.${plan.toLowerCase()}`)}
                         </option>
                       ))}
                     </select>
@@ -198,15 +195,17 @@ export default function CoursesAdminPage() {
           className="px-3 py-1 rounded disabled:opacity-50 disabled:dark:text-black bg-primary"
           onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
         >
-          Previous
+          {t("pagination.previous")}
         </button>
-        <span>Page {pageIndex + 1}</span>
+        <span>
+          {t("pagination.page")} {pageIndex + 1}
+        </span>
         <button
           disabled={courses.length < 12}
           className="px-3 py-1 bg-primary rounded disabled:opacity-50 disabled:dark:text-black"
           onClick={() => setPageIndex((p) => p + 1)}
         >
-          Next
+          {t("pagination.next")}
         </button>
       </div>
     </div>

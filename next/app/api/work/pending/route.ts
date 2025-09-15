@@ -28,12 +28,18 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
     }
 
-    const courseIds = user.myCourses.map((course: any) => course.toString());
+    const myCourseIds = user.myCourses.map((course: any) => course.toString());
+    const coursesCreatedIds = user.createdCourses.map((course: any) =>
+      course.toString()
+    );
 
-    // Fetch pending assignment for courses the user is enrolled in, limit to 10
+    const courseIds = [...myCourseIds, ...coursesCreatedIds];
+
     const pendingAssignments = await Assignment.find({
-      courseId: { $in: courseIds },
-      finishedStudents: { $ne: userId },
+      $and: [
+        { _id: { $in: user.courseIds } },
+        { $nor: [{ instructor: userId }] },
+      ],
     })
       .sort({ createdAt: -1 }) // Sort by createdAt in descending order
       .limit(10); // Limit to 10 assignments

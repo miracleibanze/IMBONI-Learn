@@ -1,31 +1,36 @@
 "use client";
 
-import { FC, useEffect, useState } from "react";
-import {
-  SettingsIcon,
-  PowerIcon,
-  MoreHorizontal,
-  ChevronDownIcon,
-  ArrowLeft,
-} from "lucide-react";
+import { FC, useEffect, useRef, useState } from "react";
+import { Crown } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { User } from "next-auth";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
 import getLinks from "@features/SidebarLinks";
-import { navbarBackType } from "@redux/slices/navigationSlice";
-import { backgroundBulb, backgroundCats, backgroundFuturistic } from "@assets";
 import { SideBarBackgounds } from "@features/constants";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@redux/store";
+import { setNavigationState } from "@redux/slices/navigationSlice";
+import { logoEyeImage } from "@assets";
+import { useTranslation } from "@hooks/useTranslation";
+import dynamic from "next/dynamic";
+
+const DashboardNavbar = dynamic(
+  () => import("@components/dashboard/DashboardNavbar"),
+  {
+    loading: () => (
+      <div className="w-full bg-lightPrimary dark:bg-darkPrimary text-white h-screen py-4 flex flex-col justify-between dark:border-r border-white/50 transition-all duration-300 ease-in-out absolute sm:relative z-[999] max-w-56 max-md:hidden">
+        ...
+      </div>
+    ),
+  }
+);
 
 interface SidebarProps {
   status?: string;
   isOpenNavigation?: boolean;
   handleToggleSidebar: () => void;
   handleLinkClick?: () => void;
-  navbarBack: navbarBackType;
 }
 
 const Sidebar: FC<SidebarProps> = ({
@@ -33,41 +38,131 @@ const Sidebar: FC<SidebarProps> = ({
   isOpenNavigation,
   handleToggleSidebar,
   handleLinkClick,
-  navbarBack,
 }) => {
   const pathname = usePathname();
   const session = useSession().data;
+  const { t: translate } = useTranslation();
   const { user } = useSelector((state: RootState) => state.user);
+  const dispatch = useDispatch();
+
+  const isSmallScreen = window.innerWidth < 768;
 
   const Background = SideBarBackgounds.find(
     (bg) => bg.code === user?.preferredSidebarBg
   );
+
+  const sidebarRef = useRef<HTMLDivElement>(null);
+  const isResizing = useRef(false);
+  const latestWidth = useRef(200);
+
+  const initialWidth = 200; // full sidebar width
+  const iconOnlyWidth = 130; // width to display only icons
+  const maxWidth = 3000;
+
+  const [width, setWidth] = useState(initialWidth);
+  const [navbarLeft, setNavbarLeft] = useState(width);
+
+  // Auto toggle sidebar for mobile
   useEffect(() => {
-    window.innerWidth < 768 && handleToggleSidebar(); // only if it should auto-close
-  }, [pathname]);
+    if (window.innerWidth < 768 && !isOpenNavigation) setWidth(0);
+  }, [pathname, isOpenNavigation]);
+
+  // Resize handling
+  const handleMouseDown = (e: React.MouseEvent) => {
+    e.preventDefault();
+    isResizing.current = true;
+    document.body.style.userSelect = "none";
+  };
+
+  const handleMouseMove = (e: MouseEvent) => {
+    if (isResizing.current && sidebarRef.current) {
+      const sidebarLeft = sidebarRef.current.getBoundingClientRect().left;
+      const newWidth = Math.max(0, Math.min(e.clientX - sidebarLeft, maxWidth));
+      latestWidth.current = newWidth;
+      setWidth(newWidth);
+    }
+  };
+
+  const handleMouseUp = () => {
+    if (isResizing.current) {
+      isResizing.current = false;
+      document.body.style.userSelect = "";
+    }
+  };
+
+  useEffect(() => {
+    window.addEventListener("mousemove", handleMouseMove);
+    window.addEventListener("mouseup", handleMouseUp);
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+      window.removeEventListener("mouseup", handleMouseUp);
+    };
+  }, []);
+
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      if (isResizing.current === true) {
+        if (navbarLeft > width) setNavbarLeft(width);
+      } else {
+        setNavbarLeft(width);
+      }
+      if (width < iconOnlyWidth && isOpenNavigation) {
+        dispatch(setNavigationState(false));
+      } else if (width >= iconOnlyWidth && !isOpenNavigation) {
+        dispatch(setNavigationState(true));
+      }
+
+      if (width < iconOnlyWidth) setWidth(isSmallScreen ? 35 : 50);
+    }, 50); // 50ms debounce
+
+    return () => clearTimeout(timeout);
+  }, [width, isOpenNavigation, dispatch]);
+
+  useEffect(() => {
+    const handleResize = () => {
+      const screenWidth = window.innerWidth;
+      const small = screenWidth < 768; // or your breakpoint
+
+      if (isOpenNavigation) {
+        setWidth(initialWidth);
+      } else {
+        setWidth(small ? 35 : 50);
+      }
+    };
+
+    // run once on mount
+    handleResize();
+
+    window.addEventListener("resize", handleResize);
+    return () => window.removeEventListener("resize", handleResize);
+  }, [isOpenNavigation, initialWidth]);
 
   return (
     <>
+      {/* Overlay for mobile */}
       <div
         className={`fixed inset-0 bg-black/60 sm:hidden z-[100] ${
           !isOpenNavigation && "hidden"
-        } `}
+        }`}
         onClick={handleToggleSidebar}
       />
+
+      <DashboardNavbar
+        left={
+          window.innerWidth >= 768
+            ? navbarLeft
+            : !isOpenNavigation
+            ? navbarLeft
+            : 0
+        }
+      />
       <aside
-        className={`
-          ${isOpenNavigation ? "w-full" : "w-0 max-md:hidden"}
-          bg-primary dark:bg-darkPrimary text-white dark:text-white h-screen py-4 flex flex-col justify-between dark:border-r border-white/50
-          transition-all duration-300 ease-in-out 
-          ${
-            isOpenNavigation
-              ? "fixed sm:sticky top-0 left-0" // Fixed on small screens when open
-              : "absolute sm:relative " // Hide on small screens when closed, but keep relative on large screens
-          }
-         z-[999] max-w-56 overflow-x-hidden`}
+        ref={sidebarRef}
+        className={`bg-primary dark:bg-darkPrimary text-white h-screen pb-4 flex flex-col justify-between dark:border-r border-white/50 transition-all duration-300 ease-in-out fixed sm:sticky top-0 left-0 z-[999] overflow-x-hidden`}
+        style={{ width }}
       >
         {Background && (
-          <div className="absolute inset-0 -z-10 overflow-hidden">
+          <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
             <Image
               src={Background.image}
               alt={Background.name}
@@ -77,93 +172,123 @@ const Sidebar: FC<SidebarProps> = ({
           </div>
         )}
 
-        <header className="relative overflow-hidden mb-12 m">
-          <Link href="/iLearn">
-            <div className="px-3 mb-3">
-              <Image
-                src="/logo.png"
-                alt="logo"
-                width={400}
-                className="h-10 w-auto"
-                height={90}
-              />
-            </div>
+        {/* Header */}
+        <header className="relative overflow-hidden mb-12 border-b border-r border-white/50">
+          <Link href="/iLearn" className="relative flex-center">
+            <Image
+              src={isOpenNavigation ? "/logo.png" : logoEyeImage}
+              alt="logo"
+              width={400}
+              height={90}
+              className={`${isSmallScreen ? "h-10 my-2" : "h-14"} w-auto ${
+                !isOpenNavigation ? (!isSmallScreen ? "p-2" : "px-1") : ""
+              }`}
+              priority
+            />
+            {isOpenNavigation && (
+              <div className="absolute left-1/2 w-1/2 translate-x-24 bg-white h-full" />
+            )}
           </Link>
         </header>
+
+        {/* Main links */}
         <main className="overflow-hidden flex flex-col overflow-y-auto">
           {status === "authenticated"
             ? getLinks({
                 role: session?.user?.role,
                 username: session?.user.username,
-              }).map((link, index) => (
-                <div
-                  key={index}
-                  className={`
-                     ${
-                       index ===
-                       getLinks({ role: session?.user?.role }).length - 1
-                         ? "mb-10"
-                         : ""
-                     }`}
-                >
-                  <Link
-                    href={link.path || ""}
-                    onClick={handleLinkClick} // Close sidebar on link click
-                    className={`flex items-center space-x-2 py-2 px-4 text-sm ${
-                      pathname.startsWith(link.path) && link.path !== "/iLearn"
-                        ? link.subLinks &&
-                          link?.subLinks.some(
-                            (item) =>
-                              pathname.startsWith(item.path) ||
-                              pathname.startsWith("/iLearn/profile/")
-                          )
-                          ? "border-l-4 border-secondary bg-white/20 underline underline-offset-4"
-                          : "border-l-4 border-secondary bg-lightPrimary pl-3"
-                        : Background
-                        ? "hover:bg-opacityPrimary"
-                        : "hover:bg-white/20"
-                    } 
-                    ${
-                      pathname === "/iLearn" &&
-                      link.path === "/iLearn" &&
-                      "border-l-4 border-secondary bg-primary pl-3"
-                    }`}
+                pathname: pathname,
+                t: translate,
+              }).map((link, index) => {
+                const isActive =
+                  link.path === "/iLearn"
+                    ? pathname === "/iLearn"
+                    : pathname.startsWith(link.relPath || link.path);
+
+                return (
+                  <div
+                    key={index}
+                    className={
+                      index ===
+                      getLinks({ role: session?.user?.role, t: translate })
+                        .length -
+                        1
+                        ? "mb-10"
+                        : ""
+                    }
                   >
-                    <link.icon className="w-5 h-5" />
-                    <span>{link.name}</span>
-                  </Link>
-                  {pathname.startsWith(link.path) &&
-                    link.path !== "/iLearn" &&
-                    link.subLinks &&
-                    link.subLinks.length > 0 && (
-                      <div className="w-full flex flex-col pl-3 ml-3 border-l border-white/50">
-                        {link.subLinks.map((subLink) => (
-                          <Link
-                            href={subLink.path || ""}
-                            onClick={handleLinkClick} // Close sidebar on subLink click
-                            className={`flex items-center space-x-2 pl-2 py-2 pr-4 text-sm ${
-                              pathname.startsWith(subLink.path)
-                                ? "bg-lightPrimary"
-                                : Background
-                                ? "hover:bg-opacityPrimary"
-                                : "hover:bg-white/20"
+                    <Link
+                      href={link.path || ""}
+                      onClick={handleLinkClick}
+                      className={`flex items-center space-x-2 py-2 ${
+                        isSmallScreen ? "px-2" : "px-4"
+                      } text-sm ${
+                        isActive
+                          ? `border-l-4 border-secondary bg-lightPrimary dark:bg-primary ${
+                              isSmallScreen ? "pl-1" : "pl-3"
+                            } text-black`
+                          : Background
+                          ? "hover:bg-opacityPrimary dark:hover:bg-primary"
+                          : "hover:bg-white/20"
+                      } relative ${
+                        link.hasPopup === true
+                          ? pathname === link.path ||
+                            pathname.startsWith(link.relPath || link.path)
+                            ? ""
+                            : "hidden"
+                          : ""
+                      }`}
+                    >
+                      <link.icon className="w-5 h-5 flex-shrink-0" />
+                      {isOpenNavigation && <span>{link.name}</span>}
+                      {index === 0 &&
+                        session?.user.subscriptionPlan === "pro" && (
+                          <Crown
+                            className={`fill-secondary stroke-secondary rotate-45 flex-shrink-0 ${
+                              !isOpenNavigation
+                                ? "w-4 h-4 absolute top-0 left-1/2 -translate-x-1/2"
+                                : "w-6 h-6 -translate-x-1/2 -translate-y-1/3"
                             }`}
-                          >
-                            {/* <subLink.icon className="w-5 h-5" /> */}
-                            <span>{subLink.name}</span>
-                          </Link>
-                        ))}
-                      </div>
-                    )}
-                </div>
-              ))
+                          />
+                        )}
+                    </Link>
+
+                    {/* Sub-links */}
+                    {isOpenNavigation &&
+                      link.subLinks &&
+                      link.subLinks.length > 0 && (
+                        <div className="w-full flex flex-col pl-3 ml-3 border-l border-white/50">
+                          {link.subLinks.map((subLink) => (
+                            <Link
+                              key={subLink.path}
+                              href={subLink.path || ""}
+                              onClick={handleLinkClick}
+                              className={`flex items-center space-x-2 pl-2 py-2 pr-4 text-sm ${
+                                pathname.startsWith(subLink.path)
+                                  ? "bg-lightPrimary dark:bg-primary text-black"
+                                  : Background
+                                  ? "hover:bg-opacityPrimary dark:hover:bg-primary"
+                                  : "hover:bg-white/20"
+                              }`}
+                            >
+                              {isOpenNavigation && <span>{subLink.name}</span>}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                  </div>
+                );
+              })
             : Array.from({ length: 5 }).map((_, index) => (
-                <div
-                  key={index}
-                  className={`h-8 px-4 bg-white/40 w-full mb-1`}
-                />
+                <div key={index} className="h-8 px-4 bg-white/40 w-full mb-1" />
               ))}
         </main>
+
+        {/* Resizer */}
+        <div
+          onMouseDown={handleMouseDown}
+          className="absolute top-0 right-0 w-1 h-full cursor-ew-resize hover:bg-secondary"
+        />
       </aside>
     </>
   );

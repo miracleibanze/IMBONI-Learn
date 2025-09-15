@@ -17,6 +17,7 @@ declare module "next-auth" {
       preferredTheme: string;
       preferredColorScheme: string;
       preferredSidebarBg: string;
+      language: string;
     };
   }
 
@@ -35,6 +36,7 @@ declare module "next-auth" {
     preferredTheme: string;
     preferredColorScheme: string;
     preferredSidebarBg: string;
+    language: string;
   }
 
   interface JWT {
@@ -51,5 +53,6 @@ declare module "next-auth" {
     preferredTheme: string;
     preferredColorScheme: string;
     preferredSidebarBg: string;
+    language: string;
   }
 }

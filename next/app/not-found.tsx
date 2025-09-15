@@ -8,20 +8,22 @@ import { usePathname, useRouter } from "next/navigation";
 import themePresets, { ThemeName } from "@lib/ThemePresets";
 import { useSelector } from "react-redux";
 import { RootState } from "@redux/store";
+import { PingColors } from "@components/PageUnavailable";
+import { useTranslation } from "@/hooks/useTranslation";
 
-const notFound = () => {
+const NotFound = () => {
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useSelector((state: RootState) => state.user);
   const { data: session } = useSession();
+  const { t } = useTranslation("notFound");
+
   useEffect(() => {
     const preferred =
-      user && user.preferredColorScheme
-        ? user.preferredColorScheme
-        : session?.user && session.user.preferredColorScheme
-        ? session.user.preferredColorScheme
-        : "sky";
-    // console.log("preferred theme: ", preferred);
+      user?.preferredColorScheme ||
+      session?.user?.preferredColorScheme ||
+      "sky";
+
     const theme = themePresets[preferred as ThemeName];
     if (theme) {
       const root = document.documentElement;
@@ -29,29 +31,31 @@ const notFound = () => {
         root.style.setProperty(key, value);
       });
     }
-  }, [session, pathname]);
+  }, [session, pathname, user]);
+
   return (
-    <div className="flex flex-col items-center justify-center h-screen text-center">
-      <Image
-        src={OopsImage}
-        alt="Not found image"
-        width={300}
-        height={400}
-        className="w-40 h-40"
-      />
-      <h2 className="h2 font-semibold">404 - Page Not Found</h2>
-      <div className="body-1 text-zinc-600 mb-2">
-        The page you are looking for doesn't exist.
+    <div className="flex flex-col items-center justify-center h-screen text-center px-4">
+      <div className="relative mb-4">
+        <PingColors />
+        <Image
+          src={OopsImage}
+          alt={t("imageAlt")}
+          width={300}
+          height={400}
+          className="w-40 h-40"
+        />
       </div>
+      <h2 className="text-2xl font-semibold mb-2">{t("title")}</h2>
+      <p className="text-zinc-600 mb-4">{t("message")}</p>
 
       <button
-        className="button bg-primary text-white"
+        className="button bg-primary text-white px-4 py-2 rounded"
         onClick={() => router.back()}
       >
-        Go Back
+        {t("goBack")}
       </button>
     </div>
   );
 };
 
-export default notFound;
+export default NotFound;

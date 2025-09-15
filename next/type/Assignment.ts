@@ -1,36 +1,40 @@
-import { CourseDocument } from "@lib/models/Course";
-import { Document, Types } from "mongoose";
-import { User } from "next-auth";
+import { Types } from "mongoose";
 
-export interface Question {
-  question: string;
-  options: string[];
-  correctIndex: number;
-  choice?: number;
-}
 export interface IAssignment extends Document {
-  _id: string;
   title: string;
   description: string;
-  type: "quiz" | "coding";
-  deadline: Date;
   createdAt: Date;
-  courseTitle: string;
   createdBy: {
     id: string;
+    username: string;
     name: string;
-    picture?: string;
-    about?: string;
     role: string;
+    about?: string;
+    picture?: string;
   };
-  courseId: string;
-  questions?: Question[];
+  courseTitle: string;
+  deadline: Date;
+  type: string;
+  isClosed: boolean;
+  courseId: Types.ObjectId;
+  questions: Array<{
+    question: string;
+    options: string[];
+    correctIndex: number;
+  }>;
   codeInstructions?: string;
   students: string[];
-  codeAnswer?: string;
-  marks?: {
-    id: string;
+  marks: Array<{
     name: string;
-    marks: number;
-  };
+    id: string;
+    marks: string;
+  }>;
+
+  // New fields
+  gradedStudents: string[];
+  maxScore: number;
+  gradingCriteria?: string;
+  autoGraded: boolean;
+  requiresManualGrading: boolean;
+  averageScore: number;
 }

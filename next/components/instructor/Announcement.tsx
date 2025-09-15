@@ -8,12 +8,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { fetchCoursesCreated } from "@redux/slices/coursesSlice";
 import { fetchAnnouncements } from "@redux/slices/announcementsSlice";
 import { useSession } from "next-auth/react";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function AnnouncementForm() {
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const pathname = usePathname();
   const { data: session } = useSession();
+  const { t } = useTranslation("createContent"); // i18n namespace
 
   const { coursesCreated } = useSelector((state: RootState) => state.courses);
 
@@ -21,7 +23,9 @@ export default function AnnouncementForm() {
   const [description, setDescription] = useState("");
   const [courseId, setCourseId] = useState("");
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
+  // Fetch courses if not already fetched
   useEffect(() => {
     if (!coursesCreated.data.length) {
       dispatch(fetchCoursesCreated());
@@ -34,23 +38,26 @@ export default function AnnouncementForm() {
     e.preventDefault();
 
     if (!title.trim() || !description.trim() || !courseId) {
-      setError("Please fill all required fields.");
+      setError(t("fillAllFields"));
       return;
     }
 
+    setLoading(true);
     try {
       await axios.post("/api/announcements", { title, description, courseId });
       dispatch(fetchAnnouncements());
-      alert("✅ Announcement created successfully");
+      alert(t("successMessage"));
       router.push("/iLearn");
     } catch (err: any) {
-      // console.log(err);
-      setError(err.response?.data?.error || "Failed to create announcement");
+      setError(err.response?.data?.error || t("createFailed"));
+    } finally {
+      setLoading(false);
     }
   };
 
   return (
     <form onSubmit={handleSubmit} className="space-y-5 max-w-xl">
+      {/* Error message */}
       {error && (
         <p className="text-red-500 bg-red-100 p-2 rounded-md text-sm">
           {error}
@@ -59,11 +66,11 @@ export default function AnnouncementForm() {
 
       {/* Title */}
       <div>
-        <label className="block mb-1 font-semibold">Title</label>
+        <label className="block mb-1 font-semibold">{t("labelTitle")}</label>
         <input
           type="text"
-          placeholder="Enter announcement title"
-          className="w-full border dark:bg-white/10 border-opacityPrimary p-2 rounded-md outline-none"
+          placeholder={t("titlePlaceholder")}
+          className="w-full border dark:bg-white/5 border-opacityPrimary p-2 rounded-md outline-none"
           value={title}
           onChange={(e) => {
             setTitle(e.target.value);
@@ -74,11 +81,13 @@ export default function AnnouncementForm() {
 
       {/* Description */}
       <div>
-        <label className="block mb-1 font-semibold">Description</label>
+        <label className="block mb-1 font-semibold">
+          {t("labelDescription")}
+        </label>
         <textarea
-          placeholder="Enter description"
+          placeholder={t("descriptionPlaceholder")}
           rows={4}
-          className="w-full border dark:bg-white/10 border-opacityPrimary p-2 rounded-md outline-none resize-none"
+          className="w-full border dark:bg-white/5 border-opacityPrimary p-2 rounded-md outline-none resize-none"
           value={description}
           onChange={(e) => {
             setDescription(e.target.value);
@@ -89,7 +98,7 @@ export default function AnnouncementForm() {
 
       {/* Course Selector */}
       <div>
-        <label className="block mb-1 font-semibold">Course</label>
+        <label className="block mb-1 font-semibold">{t("labelCourse")}</label>
         <select
           value={courseId}
           onChange={(e) => {
@@ -98,15 +107,15 @@ export default function AnnouncementForm() {
           }}
           className="w-full border dark:bg-primary border-opacityPrimary p-2 rounded-md outline-none"
         >
-          <option value="">Choose related course</option>
+          <option value="">{t("chooseCourse")}</option>
           {session?.user.role === "admin" && (
             <>
-              <option value="all">All courses</option>
+              <option value="all">{t("allCourses")}</option>
               <option disabled>────────────</option>
             </>
           )}
           {coursesCreated.coursesCreatedLoading ? (
-            <option disabled>Loading courses...</option>
+            <option disabled>{t("loadingCourses")}</option>
           ) : coursesCreated.data.length > 0 ? (
             coursesCreated.data.map((course) => (
               <option key={course._id} value={course._id}>
@@ -114,7 +123,7 @@ export default function AnnouncementForm() {
               </option>
             ))
           ) : (
-            <option disabled>You have created 0 courses</option>
+            <option disabled>{t("noCoursesCreated")}</option>
           )}
         </select>
       </div>
@@ -122,9 +131,10 @@ export default function AnnouncementForm() {
       {/* Submit */}
       <button
         type="submit"
-        className="bg-secondary hover:bg-secondary/90 text-white px-4 py-2 rounded-md transition-colors"
+        disabled={loading}
+        className="bg-secondary hover:bg-secondary/90 text-white px-4 py-2 rounded-md transition-colors disabled:opacity-50"
       >
-        Create Announcement
+        {loading ? t("creating") : t("createAnnouncement")}
       </button>
     </form>
   );
