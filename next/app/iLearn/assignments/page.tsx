@@ -1,20 +1,22 @@
 // app/iLearn/assignments/page.tsx
-import { Suspense } from "react";
+"use client";
+
+import { useEffect, useState } from "react";
 import PendingAssignmentsPage from "@components/dashboard/PendingAssignmentsPage";
 import { LoadingCircle } from "@app/loading";
 
-interface PageProps {
-  searchParams: { [key: string]: string | string[] | undefined };
-}
+export default function Page() {
+  const [referenceId, setReferenceId] = useState<string | null>(null);
 
-export default function Page({ searchParams }: PageProps) {
-  const referenceId = Array.isArray(searchParams.ref)
-    ? searchParams.ref[0]
-    : searchParams.ref;
+  useEffect(() => {
+    // Get search params on client side only
+    const params = new URLSearchParams(window.location.search);
+    setReferenceId(params.get("ref"));
+  }, []);
 
-  return (
-    <Suspense fallback={<LoadingCircle />}>
-      <PendingAssignmentsPage referenceId={referenceId} />
-    </Suspense>
-  );
+  if (referenceId === null) {
+    return <LoadingCircle />;
+  }
+
+  return <PendingAssignmentsPage referenceId={referenceId} />;
 }
