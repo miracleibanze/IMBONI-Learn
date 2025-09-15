@@ -8,7 +8,7 @@ import { connectDB } from "@lib/db";
 connectDB();
 
 // NextAuth Options
-export const authOptions: NextAuthOptions = {
+const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       name: "Credentials",
@@ -35,8 +35,6 @@ export const authOptions: NextAuthOptions = {
         if (!isValid) {
           throw new Error("Wrong password. Please check your password.");
         }
-
-        // console.log("user found : ", user);
 
         return {
           _id: user._id.toString(),
@@ -81,7 +79,6 @@ export const authOptions: NextAuthOptions = {
     },
 
     async session({ session, token }) {
-      // console.log("🔄 Updating session...", token);
       return {
         ...session,
         user: {
@@ -120,39 +117,3 @@ export const authOptions: NextAuthOptions = {
 
 const handler = NextAuth(authOptions);
 export { handler as GET, handler as POST };
-
-// "use client";
-
-// import { useSession, signIn } from "next-auth/react";
-// import axios from "axios";
-
-// export default function ProfileUpdater() {
-//   const { data: session, update } = useSession();
-
-//   const handleUpdate = async () => {
-//     const updates = {
-//       name: "New Name",
-//       preferredTheme: "dark",
-//       preferredColorScheme: "emerald",
-//     };
-
-//     try {
-//       // ✅ Update DB
-//       const res = await axios.put("/api/user/update", updates);
-
-//       // ✅ Refresh session with updated values
-//       await update(); // OR, optionally, re-sign in with credentials if needed
-
-//       alert("Profile updated and session refreshed.");
-//     } catch (err) {
-//       // console.log(err);
-//       alert("Failed to update user.");
-//     }
-//   };
-
-//   return (
-//     <button onClick={handleUpdate} className="px-4 py-2 bg-secondary text-white rounded">
-//       Update Profile
-//     </button>
-//   );
-// }
