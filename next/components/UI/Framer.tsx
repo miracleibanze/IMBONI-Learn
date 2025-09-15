@@ -1,6 +1,7 @@
 import { FC, ReactNode } from "react";
+import { Variants } from "framer-motion";
 
-export const dropIn: any = {
+export const dropIn: Variants = {
   hidden: {
     y: "-100vh",
     opacity: 0,
@@ -10,7 +11,7 @@ export const dropIn: any = {
     opacity: 1,
     transition: {
       duration: 0.1,
-      type: "string",
+      type: "spring",
       damping: 100,
       stiffness: 500,
     },
@@ -20,9 +21,6 @@ export const dropIn: any = {
     opacity: 0,
   },
 };
-
-// utils/framer-motions.ts
-import { Variants } from "framer-motion";
 
 export const staggerContainer = (
   staggerChildren?: number,
@@ -37,9 +35,12 @@ export const staggerContainer = (
   },
 });
 
+// Correct valid transition types for Framer Motion
+type TransitionType = "tween" | "spring" | false;
+
 export const fadeIn = (
   direction: "up" | "down" | "left" | "right",
-  type: string,
+  type: TransitionType,
   delay: number,
   duration: number
 ): Variants => ({
@@ -80,7 +81,7 @@ export const zoomIn = (delay: number, duration: number): Variants => ({
 
 export const slideIn = (
   direction: "up" | "down" | "left" | "right",
-  type: string,
+  type: TransitionType,
   delay: number,
   duration: number
 ): Variants => ({
