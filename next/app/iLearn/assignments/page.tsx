@@ -7,14 +7,19 @@ import { LoadingCircle } from "@app/loading";
 
 export default function Page() {
   const [referenceId, setReferenceId] = useState<string | null>(null);
+  const [isClient, setIsClient] = useState(false);
 
   useEffect(() => {
-    // Get search params on client side only
-    const params = new URLSearchParams(window.location.search);
-    setReferenceId(params.get("ref"));
+    setIsClient(true);
+    // Get search params on client side only after component mounts
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      setReferenceId(params.get("ref"));
+    }
   }, []);
 
-  if (referenceId === null) {
+  // Show loading until client-side rendering is ready
+  if (!isClient || referenceId === null) {
     return <LoadingCircle />;
   }
 
