@@ -127,7 +127,7 @@ const Sidebar: FC<SidebarProps> = ({
   useEffect(() => {
     const handleResize = () => {
       const isScreenWidthSmall =
-        typeof window !== "undefined" ? window.innerWidth  < 768 ? true : false;
+        typeof window !== "undefined" && window.innerWidth < 768 ? true : false;
 
       if (isOpenNavigation) {
         setWidth(initialWidth);
