@@ -3,7 +3,7 @@
     "header": {
       "title": "Tupate Kozi Sahihi.",
       "subtitle": "Itafanya ujifunzaji wako mtandaoni kuwa na ubora zaidi kwa uwepo wa walimu wenye uzoefu na wa kitaalamu.",
-      "features": ["Mwalimu mwenye uzoefu", "Bei rafiki", "Ujifunzaji bora"],
+      "features": "Mwalimu mwenye uzoefu, Bei rafiki, Ujifunzaji bora",
       "buttons": {
         "register": "Jisajili Sasa",
         "playVideo": "Angalia Video"

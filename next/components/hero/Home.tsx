@@ -124,12 +124,15 @@ const Home: FC = () => {
 
               {/* Features */}
               <div className="mt-8 flex flex-col space-y-3">
-                {t("header.features")?.map((feature: string, i: number) => (
-                  <div key={i} className="flex items-center space-x-2">
-                    <div className="w-2 h-2 rounded-full bg-white"></div>
-                    <span className="text-white/90">{feature}</span>
-                  </div>
-                ))}
+                {t("header.features")
+                  .split(",")
+                  .map((f) => f.trim())
+                  .map((feature: string, i: number) => (
+                    <div key={i} className="flex items-center space-x-2">
+                      <div className="w-2 h-2 rounded-full bg-white"></div>
+                      <span className="text-white/90">{feature}</span>
+                    </div>
+                  ))}
               </div>
 
               {/* Actions */}

@@ -3,7 +3,7 @@
     "header": {
       "title": "Let's Find The Right Course.",
       "subtitle": "It will make your online learning more quality with the presence of experienced and professional mentors.",
-      "features": ["Experienced mentor", "Friendly price", "Quality learning"],
+      "features": "Experienced mentor, Friendly price, Quality learning",
       "buttons": {
         "register": "Register Now",
         "playVideo": "Play Video"

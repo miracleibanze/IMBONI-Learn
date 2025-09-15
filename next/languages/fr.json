@@ -3,11 +3,7 @@
     "header": {
       "title": "Trouvons le bon cours.",
       "subtitle": "Cela rendra votre apprentissage en ligne plus qualitatif grâce à la présence de mentors expérimentés et professionnels.",
-      "features": [
-        "Mentor expérimenté",
-        "Prix abordable",
-        "Apprentissage de qualité"
-      ],
+      "features": "Mentor expérimenté, Prix abordable, Apprentissage de qualité",
       "buttons": {
         "register": "Inscrivez-vous maintenant",
         "playVideo": "Lire la vidéo"

@@ -3,7 +3,7 @@
     "header": {
       "title": "Reka Tubone Isomo Rikwiye.",
       "subtitle": "Bizatuma kwiga kuri interineti byawe biba byiza cyane hamwe n’abarimu babimenyereye kandi b’inzobere.",
-      "features": ["Mwarimu w’umwuga", "Igiciro cyoroshye", "Kwiga neza"],
+      "features": "Mwarimu w’umwuga, Igiciro cyoroshye, Kwiga neza",
       "buttons": {
         "register": "Iyandikishe Ubu",
         "playVideo": "Reba Video"
