@@ -88,11 +88,12 @@ export async function GET(
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: Record<string, string> }
+  { params }: { params: Promise<{ courseId: string }> }
 ) {
   await connectDB();
 
-  const { courseId } = params;
+  const resolvedParams = await params;
+  const { courseId } = resolvedParams;
   await connectDB();
   const session = await getServerSession(authOptions);
 
