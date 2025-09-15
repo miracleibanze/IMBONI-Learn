@@ -1,19 +1,22 @@
 import { NextResponse, type NextRequest } from "next/server";
-
 import { connectDB } from "@lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@app/api/auth/[...nextauth]/route";
 import { Answer } from "@lib/models/Answers";
 
-export async function GET(
-  req: NextRequest,
-  { params }: { params: Record<string, string> }
-) {
+// Define the expected params structure
+interface RouteParams {
+  params: {
+    assignmentId: string;
+  };
+}
+
+export async function GET(req: NextRequest, { params }: RouteParams) {
   const { searchParams } = new URL(req.url);
   const one = searchParams.get("one");
   await connectDB();
 
-  const { assignmentId } = await params;
+  const { assignmentId } = params; // No need for 'await' here
 
   const session = await getServerSession(authOptions);
   const user = session?.user;
