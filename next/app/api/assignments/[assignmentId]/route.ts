@@ -4,30 +4,20 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@app/api/auth/[...nextauth]/route";
 import { Answer } from "@lib/models/Answers";
 
-// Define the expected params structure
-interface RouteParams {
-  params: {
-    assignmentId: string;
-  };
-}
+// For Next.js 13+ with App Router, params is a Promise
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ assignmentId: string }> }
+) {
+  const resolvedParams = await params;
+  const { assignmentId } = resolvedParams;
 
-export async function GET(req: NextRequest, { params }: RouteParams) {
   const { searchParams } = new URL(req.url);
   const one = searchParams.get("one");
   await connectDB();
 
-  const { assignmentId } = params; // No need for 'await' here
-
   const session = await getServerSession(authOptions);
   const user = session?.user;
-
-  // if (!user || user.role !== "instructor") {
-  //   console.warn(
-  //     "❌ Unauthorized access attempt by user:",
-  //     user?.email || "unknown"
-  //   );
-  //   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  // }
 
   try {
     const answers = !one
@@ -37,7 +27,7 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
         })
           .lean()
           .exec();
-    // console.log(answers);
+
     return NextResponse.json(answers, { status: 200 });
   } catch (error: any) {
     return NextResponse.json(
