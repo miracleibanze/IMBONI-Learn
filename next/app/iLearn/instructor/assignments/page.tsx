@@ -5,7 +5,7 @@ import axios from "axios";
 import { IAnswer } from "@lib/models/Answers";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
-import { usePathname } from "next/navigation";
+import { usePathname, useSearchParams } from "next/navigation";
 import { fetchCoursesCreated } from "@redux/slices/coursesSlice";
 import {
   fetchCreatedAssignments,
@@ -18,13 +18,9 @@ import Container from "@components/designs/Container";
 import { LoadingBar, LoadingCircle } from "@app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 
-interface AssignmentSubmissionsProps {
-  assignmentId: string;
-}
-
-const AssignmentSubmissions: FC<AssignmentSubmissionsProps> = ({
-  assignmentId,
-}) => {
+const AssignmentSubmissions = () => {
+  const searchParams = useSearchParams();
+  const assignmentId = searchParams.get("id");
   const { t } = useTranslation("assignmentSubmissions");
 
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
