@@ -11,28 +11,27 @@ import { LoadingCircle } from "@app/loading";
 import Container from "@components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export const pricingPlans = [
-  {
-    title: "pricing.basic", // ✅ i18n key
-    value: "basic",
-    price: 40000,
-    description: "pricing.basicDescription",
-  },
-  {
-    title: "pricing.pro",
-    value: "pro",
-    price: 120000,
-    description: "pricing.proDescription",
-  },
-  {
-    title: "pricing.course",
-    value: "course",
-    price: 20000,
-    description: "pricing.courseDescription",
-  },
-];
-
 const AdminSubscriptions = () => {
+  const pricingPlans = [
+    {
+      title: "pricing.basic", // ✅ i18n key
+      value: "basic",
+      price: 40000,
+      description: "pricing.basicDescription",
+    },
+    {
+      title: "pricing.pro",
+      value: "pro",
+      price: 120000,
+      description: "pricing.proDescription",
+    },
+    {
+      title: "pricing.course",
+      value: "course",
+      price: 20000,
+      description: "pricing.courseDescription",
+    },
+  ];
   const { t } = useTranslation("subscriptions"); // ✅ namespace
   const { students, loading } = useSelector(
     (state: RootState) => state.user.allUsers
