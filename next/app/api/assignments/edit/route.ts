@@ -4,16 +4,14 @@ import { connectDB } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
 // Define the expected params structure
-interface RouteParams {
-  params: {
-    id: string;
-  };
-}
-
-export async function PATCH(req: NextRequest, { params }: RouteParams) {
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   await connectDB();
 
-  const { id } = params;
+  const resolvedParams = await params;
+  const { id } = resolvedParams;
   await connectDB();
   const body = await req.json();
 

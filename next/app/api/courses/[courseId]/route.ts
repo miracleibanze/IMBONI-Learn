@@ -5,17 +5,14 @@ import { Course } from "@lib/models/Course";
 import mongoose from "mongoose";
 import { connectDB } from "@lib/db";
 
-// Define the expected params structure
-interface RouteParams {
-  params: {
-    courseId: string;
-  };
-}
-
-export async function GET(req: NextRequest, { params }: RouteParams) {
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ courseId: string }> }
+) {
   await connectDB();
 
-  const { courseId } = params;
+  const resolvedParams = await params;
+  const { courseId } = resolvedParams;
   try {
     // Await the params object to ensure it's resolved
     await connectDB();
@@ -89,14 +86,10 @@ export async function GET(req: NextRequest, { params }: RouteParams) {
   }
 }
 
-// Define the expected params structure
-interface RouteParams {
-  params: {
-    courseId: string;
-  };
-}
-
-export async function PATCH(req: NextRequest, { params }: RouteParams) {
+export async function PATCH(
+  req: NextRequest,
+  { params }: { params: Record<string, string> }
+) {
   await connectDB();
 
   const { courseId } = params;

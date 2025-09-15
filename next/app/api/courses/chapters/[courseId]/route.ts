@@ -2,17 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Course } from "@/lib/models/Course";
 
-// Define the expected params structure
-interface RouteParams {
-  params: {
-    courseId: string;
-  };
-}
-
-export async function GET(req: NextRequest, { params }: RouteParams) {
+export async function GET(
+  req: NextRequest,
+  { params }: { params: Promise<{ courseId: string }> }
+) {
   await connectDB();
 
-  const { courseId } = params;
+  const resolvedParams = await params;
+  const { courseId } = resolvedParams;
   try {
     await connectDB();
 
