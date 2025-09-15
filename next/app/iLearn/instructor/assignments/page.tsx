@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import axios from "axios";
 import { IAnswer } from "@lib/models/Answers";
 import { useDispatch, useSelector } from "react-redux";
@@ -22,9 +22,9 @@ interface AssignmentSubmissionsProps {
   assignmentId: string;
 }
 
-export default function AssignmentSubmissions({
+const AssignmentSubmissions: FC<AssignmentSubmissionsProps> = ({
   assignmentId,
-}: AssignmentSubmissionsProps) {
+}) => {
   const { t } = useTranslation("assignmentSubmissions");
 
   const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
@@ -359,4 +359,6 @@ export default function AssignmentSubmissions({
       )}
     </Container>
   );
-}
+};
+
+export default AssignmentSubmissions;
