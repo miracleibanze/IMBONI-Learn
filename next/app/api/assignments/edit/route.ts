@@ -1,12 +1,16 @@
 // app/api/assignments/[id]/route.ts
 import { Assignment } from "@/lib/models/Assignment";
 import { connectDB } from "@/lib/db";
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 
-export async function PATCH(
-  req: Request,
-  { params }: { params: Record<string, string> }
-) {
+// Define the expected params structure
+interface RouteParams {
+  params: {
+    id: string;
+  };
+}
+
+export async function PATCH(req: NextRequest, { params }: RouteParams) {
   await connectDB();
 
   const { id } = params;

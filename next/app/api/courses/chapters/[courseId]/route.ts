@@ -1,11 +1,15 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import { Course } from "@/lib/models/Course";
 
-export async function GET(
-  req: Request,
-  { params }: { params: Record<string, string> }
-) {
+// Define the expected params structure
+interface RouteParams {
+  params: {
+    courseId: string;
+  };
+}
+
+export async function GET(req: NextRequest, { params }: RouteParams) {
   await connectDB();
 
   const { courseId } = params;
