@@ -45,7 +45,8 @@ const Sidebar: FC<SidebarProps> = ({
   const { user } = useSelector((state: RootState) => state.user);
   const dispatch = useDispatch();
 
-  const isSmallScreen = window.innerWidth < 768;
+  const isSmallScreen =
+    typeof window !== "undefined" && window.innerWidth < 768 ? true : "false";
 
   const Background = SideBarBackgounds.find(
     (bg) => bg.code === user?.preferredSidebarBg
@@ -64,7 +65,12 @@ const Sidebar: FC<SidebarProps> = ({
 
   // Auto toggle sidebar for mobile
   useEffect(() => {
-    if (window.innerWidth < 768 && !isOpenNavigation) setWidth(0);
+    if (
+      typeof window !== "undefined" &&
+      window.innerWidth < 768 &&
+      !isOpenNavigation
+    )
+      setWidth(0);
   }, [pathname, isOpenNavigation]);
 
   // Resize handling
@@ -120,13 +126,13 @@ const Sidebar: FC<SidebarProps> = ({
 
   useEffect(() => {
     const handleResize = () => {
-      const screenWidth = window.innerWidth;
-      const small = screenWidth < 768; // or your breakpoint
+      const isScreenWidthSmall =
+        typeof window !== "undefined" ? window.innerWidth  < 768 ? true : false;
 
       if (isOpenNavigation) {
         setWidth(initialWidth);
       } else {
-        setWidth(small ? 35 : 50);
+        setWidth(isScreenWidthSmall ? 35 : 50);
       }
     };
 

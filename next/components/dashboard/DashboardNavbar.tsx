@@ -179,7 +179,9 @@ const DashboardNavbar: FC<{ left?: number }> = ({ left }) => {
       e.preventDefault();
       const chosen = suggestions[activeIndex];
       const link = chosen.href(searchingText);
-      chosen.external ? window.open(link, "_blank") : router.push(link);
+      chosen.external && typeof window !== "undefined"
+        ? window.open(link, "_blank")
+        : router.push(link);
       setIsSearching(false);
     }
   };
