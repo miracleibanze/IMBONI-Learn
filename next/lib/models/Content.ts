@@ -1,5 +1,3 @@
-"use client";
-
 import mongoose, { Schema } from "mongoose";
 
 export interface ContentType {

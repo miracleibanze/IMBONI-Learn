@@ -3,7 +3,7 @@ import { connectDB } from "@lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@lib/authOptions";
 import { JoinRequest } from "@lib/models/JoinRequest";
-import { User } from "@lib/models/User";
+import User from "@lib/models/User";
 import { Course } from "@lib/models/Course";
 
 export async function GET(req: Request) {

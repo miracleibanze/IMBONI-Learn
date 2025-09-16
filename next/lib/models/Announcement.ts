@@ -1,5 +1,3 @@
-"use client";
-
 import mongoose, { Schema, model, models } from "mongoose";
 import { IAnnouncement } from "@type/Announcement";
 

@@ -1,5 +1,3 @@
-"use client";
-
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface MessageDocument extends Document {

@@ -1,8 +1,8 @@
 import NextAuth, { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
-import { User } from "@lib/models/User";
 import { connectDB } from "@lib/db";
+import User from "@lib/models/User";
 
 // Ensure database is connected when the app starts
 connectDB();
@@ -13,48 +13,55 @@ export const authOptions: NextAuthOptions = {
     CredentialsProvider({
       name: "Credentials",
       credentials: {
-        email: { label: "Email", type: "text" },
-        password: { label: "Password", type: "password" },
+        email: { label: "email", type: "text" },
+        password: { label: "password", type: "password" },
       },
       async authorize(credentials) {
-        if (!credentials?.email || !credentials?.password) {
-          throw new Error("Please provide both email and password.");
+        connectDB();
+
+        try {
+          if (!credentials?.email || !credentials?.password) {
+            throw new Error("Email & password required");
+          }
+          const user: any = await User.findOne({ email: credentials.email })
+            .select("+password")
+            .lean()
+            .exec();
+
+          if (!user) {
+            throw new Error("User not found");
+          }
+
+          const isValid = await bcrypt.compare(
+            credentials.password,
+            user.password
+          );
+
+          if (!isValid) {
+            throw new Error("Wrong password");
+          }
+
+          return {
+            _id: user._id.toString(),
+            id: user._id.toString(),
+            name: user.name,
+            username: user.username,
+            about: user.about,
+            email: user.email,
+            role: user.role,
+            subscriptionPlan: user.subscriptionPlan,
+            fees: user.fees,
+            picture: user.picture,
+            lastActive: user.lastActive,
+            preferredTheme: user.preferredTheme,
+            preferredColorScheme: user.preferredColorScheme,
+            preferredSidebarBg: user.preferredSidebarBg,
+            language: user.language,
+          };
+        } catch (err) {
+          console.error("Authorize error:", err);
+          return null;
         }
-
-        const user = await User.findOne({ email: credentials.email }).select(
-          "+password"
-        );
-        if (!user) {
-          throw new Error("User not found. Please check your email.");
-        }
-
-        const isValid = await bcrypt.compare(
-          credentials.password,
-          user.password
-        );
-        if (!isValid) {
-          throw new Error("Wrong password. Please check your password.");
-        }
-
-        // console.log("user found : ", user);
-
-        return {
-          _id: user._id.toString(),
-          id: user._id.toString(),
-          name: user.name,
-          username: user.username,
-          about: user.about,
-          email: user.email,
-          role: user.role,
-          subscriptionPlan: user.subscriptionPlan,
-          fees: user.fees,
-          picture: user.picture,
-          lastActive: user.lastActive,
-          preferredTheme: user.preferredTheme,
-          preferredColorScheme: user.preferredColorScheme,
-          preferredSidebarBg: user.preferredSidebarBg,
-          language: user.language,
-        };
       },
     }),
   ],

@@ -1,5 +1,3 @@
-"use client";
-
 import mongoose, { Schema } from "mongoose";
 import { Course } from "@lib/models/Course"; // Ensure Course is imported
 
@@ -107,4 +105,4 @@ UserSchema.methods.getCompletionPercentage = function (
   return (progress.completedModules / progress.totalModules) * 100;
 };
 
-export const User = mongoose.models.User || mongoose.model("User", UserSchema);
+export default mongoose.models.User || mongoose.model("User", UserSchema);

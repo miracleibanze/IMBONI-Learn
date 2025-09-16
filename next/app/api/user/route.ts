@@ -1,7 +1,7 @@
 import { connectDB } from "@lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { User } from "@lib/models/User";
+import User from "@lib/models/User";
 import { Types } from "mongoose";
 import { authOptions } from "@lib/authOptions";
 

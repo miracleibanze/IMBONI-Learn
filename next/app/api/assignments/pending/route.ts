@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@lib/db";
-import { User } from "@lib/models/User";
+import User from "@lib/models/User";
 import { Assignment } from "@lib/models/Assignment";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@lib/authOptions";

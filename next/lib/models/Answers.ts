@@ -1,5 +1,3 @@
-"use client";
-
 import mongoose, { Schema } from "mongoose";
 import { Document } from "mongoose";
 
