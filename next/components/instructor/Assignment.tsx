@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { FC, useEffect, useState } from "react";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
@@ -11,7 +11,7 @@ import { useSession } from "next-auth/react";
 import { IAnswerQuestion } from "@lib/models/Answers";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export default function AssignmentForm() {
+const AssignmentForm: FC = () => {
   const { t } = useTranslation("assignmentForm");
   const searchParams = useSearchParams();
   const create = searchParams.get("course");
@@ -386,7 +386,7 @@ export default function AssignmentForm() {
       </div>
     </form>
   );
-}
+};
 
 /** --- Helper Components --- */
 function InputField({
@@ -522,3 +522,5 @@ function OptionInput({ onAdd, t }: any) {
     </div>
   );
 }
+
+export default AssignmentForm;

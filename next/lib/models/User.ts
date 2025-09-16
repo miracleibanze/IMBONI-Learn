@@ -1,3 +1,5 @@
+"use client";
+
 import mongoose, { Schema } from "mongoose";
 import { Course } from "@lib/models/Course"; // Ensure Course is imported
 

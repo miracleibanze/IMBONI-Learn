@@ -1,8 +1,8 @@
+"use client";
+
 import CourseDetails from "@components/CourseDetails";
-import React from "react";
+import { FC } from "react";
 
-const page = () => {
+export default function Page() {
   return <CourseDetails />;
-};
-
-export default page;
+}

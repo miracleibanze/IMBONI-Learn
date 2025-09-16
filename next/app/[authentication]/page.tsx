@@ -20,7 +20,7 @@ const MOCK_USERS = [
 
 const VALID_ROUTES = ["login", "register", "production"];
 
-const AuthPage: FC = () => {
+export default function Page() {
   const { authentication }: { authentication: string } = useParams();
   const { data: session } = useSession();
   const router = useRouter();
@@ -212,6 +212,4 @@ const AuthPage: FC = () => {
       {authentication === "register" && <Register />}
     </section>
   );
-};
-
-export default AuthPage;
+}

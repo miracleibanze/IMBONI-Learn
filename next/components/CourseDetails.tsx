@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { useSession } from "next-auth/react";
@@ -23,7 +23,7 @@ import { AppDispatch, RootState } from "@redux/store";
 import { pcBook2 } from "@assets";
 import { useTranslation } from "@/hooks/useTranslation";
 
-const CourseDetails = () => {
+const CourseDetails: FC = () => {
   const { t } = useTranslation("courseDetails");
   const { courseId }: { courseId: string } = useParams();
   const router = useRouter();

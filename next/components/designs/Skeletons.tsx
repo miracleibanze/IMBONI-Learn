@@ -1,12 +1,12 @@
-export const LineSkeleton = ({
-  index,
-  assignment,
-  noBorder,
-}: {
+"use client";
+
+import { FC } from "react";
+
+export const LineSkeleton: FC<{
   index?: number;
   assignment?: true;
   noBorder?: boolean;
-}) => {
+}> = ({ index, assignment, noBorder }) => {
   return (
     <div
       className={`${
@@ -40,7 +40,7 @@ export const LineSkeleton = ({
   );
 };
 
-export const CourseCardSkeleton = () => {
+export const CourseCardSkeleton: FC = () => {
   return (
     <div className="shrink-0 w-64 bg-white dark:bg-white/5 shadow-md rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700 hover:scale-[1.01] transition hover:shadow-lg cursor-pointer dark:hover:border-white">
       <div className="relative w-full h-36 bg-lightPrimary dark:bg-white/40" />
@@ -64,7 +64,7 @@ export const CourseCardSkeleton = () => {
   );
 };
 
-export const CourseDetailsSkeleton = () => {
+export const CourseDetailsSkeleton: FC = () => {
   return (
     <div className="max-w-4xl mx-auto bg-gray-100 dark:bg-darkPrimary p-6 rounded-lg shadow-lg">
       {/* Course Thumbnail */}

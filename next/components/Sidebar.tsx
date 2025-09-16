@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, useEffect, useRef, useState } from "react";
+import React, { FC, useEffect, useRef, useState } from "react";
 import { Crown } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -45,8 +45,13 @@ const Sidebar: FC<SidebarProps> = ({
   const { user } = useSelector((state: RootState) => state.user);
   const dispatch = useDispatch();
 
-  const isSmallScreen =
-    typeof window !== "undefined" && window.innerWidth < 768 ? true : "false";
+  const [isSmallScreen, setIsSmallScreen] = useState(false);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      setIsSmallScreen(window.innerWidth < 768);
+    }
+  }, []);
 
   const Background = SideBarBackgounds.find(
     (bg) => bg.code === user?.preferredSidebarBg
@@ -154,13 +159,7 @@ const Sidebar: FC<SidebarProps> = ({
       />
 
       <DashboardNavbar
-        left={
-          window.innerWidth >= 768
-            ? navbarLeft
-            : !isOpenNavigation
-            ? navbarLeft
-            : 0
-        }
+        left={!isSmallScreen ? navbarLeft : !isOpenNavigation ? navbarLeft : 0}
       />
       <aside
         ref={sidebarRef}

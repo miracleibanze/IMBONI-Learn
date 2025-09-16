@@ -8,7 +8,7 @@ import AssignmentForm from "@components/instructor/Assignment";
 import { useSearchParams } from "next/navigation";
 import { useTranslation } from "@hooks/useTranslation";
 
-const CreateContentPage: FC = () => {
+export default function Page() {
   const { t } = useTranslation("createContent"); // ✅ Use namespace
   const searchParams = useSearchParams();
   const create = searchParams.get("type");
@@ -51,6 +51,4 @@ const CreateContentPage: FC = () => {
       {selectedType === "Assignment" && <AssignmentForm />}
     </>
   );
-};
-
-export default CreateContentPage;
+}

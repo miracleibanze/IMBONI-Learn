@@ -18,7 +18,7 @@ import Container from "@components/designs/Container";
 import { LoadingBar, LoadingCircle } from "@app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 
-const AssignmentSubmissions = () => {
+export default function Page() {
   const searchParams = useSearchParams();
   const assignmentId = searchParams.get("id");
   const { t } = useTranslation("assignmentSubmissions");
@@ -355,6 +355,4 @@ const AssignmentSubmissions = () => {
       )}
     </Container>
   );
-};
-
-export default AssignmentSubmissions;
+}

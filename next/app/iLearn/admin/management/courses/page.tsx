@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "@redux/store";
 import {
@@ -13,7 +13,7 @@ import axios from "axios";
 import { LoadingCircle } from "@app/loading";
 import { useTranslation } from "@hooks/useTranslation";
 
-export default function CoursesAdminPage() {
+export default function Page() {
   const courseStatuses = ["Published", "Draft"];
   const { t } = useTranslation("CoursesAdminPage");
   const dispatch = useDispatch<AppDispatch>();

@@ -1,3 +1,5 @@
+"use client";
+
 const useFormattedPathSegment = (role: string, pathname: string) => {
   if (!pathname) {
     return "";

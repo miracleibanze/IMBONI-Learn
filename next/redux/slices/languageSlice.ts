@@ -1,3 +1,5 @@
+"use client";
+
 // redux/slices/languageSlice.ts
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 

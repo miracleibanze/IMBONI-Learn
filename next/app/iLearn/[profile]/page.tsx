@@ -1,5 +1,7 @@
-const page = () => {
-  return <div></div>;
-};
+"use client";
 
-export default page;
+import { FC } from "react";
+
+export default function Page() {
+  return <div></div>;
+}

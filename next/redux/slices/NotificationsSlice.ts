@@ -1,3 +1,5 @@
+"use client";
+
 import axios from "axios";
 import { createAsyncThunk, createSlice, PayloadAction } from "@reduxjs/toolkit";
 

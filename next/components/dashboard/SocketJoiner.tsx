@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect } from "react";
+import { FC, useEffect } from "react";
 import { useSelector } from "react-redux";
 import { RootState } from "@redux/store";
 import { joinRoom } from "@lib/socket";
 
-export default function SocketJoiner() {
+const SocketJoiner: FC = () => {
   const { user } = useSelector((state: RootState) => state.user);
 
   useEffect(() => {
@@ -17,4 +17,6 @@ export default function SocketJoiner() {
   }, [user]);
 
   return null;
-}
+};
+
+export default SocketJoiner;

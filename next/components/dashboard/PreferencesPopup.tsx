@@ -1,3 +1,5 @@
+"use client";
+
 import { SideBarBackgounds } from "@features/constants";
 import { useTranslation } from "@hooks/useTranslation";
 import themePresets, { ThemeName } from "@lib/ThemePresets";

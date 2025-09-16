@@ -1,3 +1,5 @@
+"use client";
+
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import React, { FC } from "react";

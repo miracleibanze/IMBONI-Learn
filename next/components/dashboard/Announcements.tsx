@@ -9,7 +9,7 @@ import {
   fetchAnnouncements,
   setReadAnnouncements,
 } from "@redux/slices/announcementsSlice";
-import React, { FC, useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { instructorType } from "@lib/models/Course";
 import { User } from "next-auth";

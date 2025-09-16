@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { RootState, AppDispatch } from "@redux/store";
 import {
@@ -15,7 +15,7 @@ import axios from "axios";
 import ErrorBox from "@components/ErrorBox";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export default function JoinRequestsPage() {
+export default function Page() {
   const dispatch = useDispatch<AppDispatch>();
   const pathname = usePathname();
   const { data, loading, error } = useSelector(

@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslation } from "@hooks/useTranslation";
+import { FC } from "react";
 import { usePathname } from "next/navigation";
 
-const ErrorBox = ({ message }: { message?: string }) => {
+const ErrorBox: FC<{ message?: string }> = ({ message }) => {
   const { t } = useTranslation("errorBox");
   const pathname = usePathname();
 

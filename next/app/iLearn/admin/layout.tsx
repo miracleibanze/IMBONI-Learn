@@ -2,16 +2,12 @@
 
 import useFormattedPathSegment from "@features/useFormattedPathSegment";
 import { useSession } from "next-auth/react";
-import { useEffect } from "react";
+import React, { FC, useEffect } from "react";
 import { redirect, usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
 
-export default function DashLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const AdminDashLayout = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();
   const pathname = usePathname();
   const { data: session, status } = useSession();
@@ -42,4 +38,6 @@ export default function DashLayout({
   }, [session, user, dispatch]);
 
   return <>{children}</>;
-}
+};
+
+export default AdminDashLayout;

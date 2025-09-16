@@ -1,6 +1,6 @@
 "use client";
 
-import { FC } from "react";
+import React, { FC } from "react";
 import {
   PieChart,
   Pie,
@@ -24,7 +24,10 @@ interface CourseStatusProps {
   draft: number;
 }
 
-export function CourseStatusChart({ published, draft }: CourseStatusProps) {
+export const CourseStatusChart: FC<CourseStatusProps> = ({
+  published,
+  draft,
+}) => {
   const { t } = useTranslation("Analytics");
   const total = published + draft;
   const publishedPercent = total > 0 ? (published / total) * 100 : 0;
@@ -82,7 +85,7 @@ export function CourseStatusChart({ published, draft }: CourseStatusProps) {
       </div>
     </div>
   );
-}
+};
 
 interface UsersDistributionProps {
   basic: number;
@@ -90,11 +93,11 @@ interface UsersDistributionProps {
   newThisMonth: number;
 }
 
-export function UsersDistributionChart({
+export const UsersDistributionChart: FC<UsersDistributionProps> = ({
   basic,
   pro,
   newThisMonth,
-}: UsersDistributionProps) {
+}) => {
   const { t } = useTranslation("Analytics");
   const total = basic + pro + newThisMonth;
   const basicPercent = (basic / total) * 100;
@@ -168,7 +171,7 @@ export function UsersDistributionChart({
       </div>
     </div>
   );
-}
+};
 
 // StarRating stays the same
 interface StarRatingProps {
@@ -209,13 +212,10 @@ export const StarRating: React.FC<StarRatingProps> = ({
   );
 };
 
-export function RevenueChart({
-  revenuePerCourse,
-  revenuePerUser,
-}: {
+export const RevenueChart: FC<{
   revenuePerCourse: number;
   revenuePerUser: number;
-}) {
+}> = ({ revenuePerCourse, revenuePerUser }) => {
   const { t } = useTranslation("Analytics");
   const data = [
     { name: t("perCourse"), revenue: revenuePerCourse },
@@ -238,7 +238,7 @@ export function RevenueChart({
       </ResponsiveContainer>
     </div>
   );
-}
+};
 
 // CoursesLineChart
 export const CoursesLineChart: FC<{

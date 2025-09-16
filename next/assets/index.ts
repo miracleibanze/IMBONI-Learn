@@ -1,3 +1,5 @@
+"use client";
+
 import angleRight from "./svgs/angle-right.svg";
 import Angle from "./svgs/Angle";
 import Banner from "./svgs/Banner";

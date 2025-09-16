@@ -1,10 +1,11 @@
 "use client";
 
-import CoursesPage from "@app/iLearn/enroll/page";
 import PeoplePage from "@components/PeoplePage";
+import { FC } from "react";
 import { notFound, useParams } from "next/navigation";
+import CoursesPage from "@components/dashboard/CoursesPage";
 
-const page = () => {
+export default function Page() {
   const { type }: { type: string } = useParams();
   if (type === "courses") {
     return <CoursesPage />;
@@ -13,6 +14,4 @@ const page = () => {
   } else {
     notFound();
   }
-};
-
-export default page;
+}

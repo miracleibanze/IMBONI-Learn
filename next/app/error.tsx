@@ -5,16 +5,13 @@ import ErrorBox from "@components/ErrorBox";
 import { PingColors } from "@components/PageUnavailable";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect } from "react";
+import { FC, useEffect } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export default function Error({
-  error,
-  reset,
-}: {
+const Error: FC<{
   error?: (Error & { digest?: string }) | { message: string };
   reset?: () => void;
-}) {
+}> = ({ error, reset }) => {
   const router = useRouter();
   const pathname = usePathname();
   const { t } = useTranslation("error");
@@ -46,4 +43,6 @@ export default function Error({
       </code>
     </div>
   );
-}
+};
+
+export default Error;

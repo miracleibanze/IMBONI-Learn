@@ -1,3 +1,5 @@
+"use client";
+
 import { IAssignment } from "@type/Assignment";
 import mongoose, { Schema } from "mongoose";
 

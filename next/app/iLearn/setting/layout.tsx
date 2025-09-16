@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import React, { FC, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { notFound, usePathname } from "next/navigation";
 import Link from "next/link";
@@ -19,11 +19,7 @@ const subPages = [
   { key: "preferences", path: "/iLearn/setting/preferences" },
 ];
 
-export default function SettingLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const SettingLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
   const { data: session } = useSession();
   const user = useSelector((state: RootState) => state.user.user);
@@ -97,4 +93,6 @@ export default function SettingLayout({
       <div className="flex-1">{children}</div>
     </Container>
   );
-}
+};
+
+export default SettingLayout;

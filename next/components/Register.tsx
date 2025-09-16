@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, Suspense, useState } from "react";
+import React, { FC, Suspense, useState } from "react";
 import { redirect, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { pcBook1 } from "@assets";

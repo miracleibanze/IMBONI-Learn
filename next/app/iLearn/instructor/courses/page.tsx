@@ -1,8 +1,8 @@
-import MyCoursesPage from "@app/iLearn/courses/page";
-import React from "react";
+"use client";
 
-const page = () => {
+import MyCoursesPage from "@components/dashboard/MyCoursesPage";
+import { FC } from "react";
+
+export default function Page() {
   return <MyCoursesPage />;
-};
-
-export default page;
+}

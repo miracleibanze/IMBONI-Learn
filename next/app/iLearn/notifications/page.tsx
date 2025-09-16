@@ -1,12 +1,5 @@
-import PageUnavailable from "@components/PageUnavailable";
-import React from "react";
+"use client";
 
-const page = () => {
-  return (
-    <>
-      <PageUnavailable />
-    </>
-  );
-};
-
-export default page;
+export default function Page() {
+  return <>notification page unavailable</>;
+}

@@ -1,8 +1,8 @@
+"use client";
+
 import PageUnavailable from "@components/PageUnavailable";
-import React from "react";
+import { FC } from "react";
 
-const page = () => {
+export default function Page() {
   return <PageUnavailable />;
-};
-
-export default page;
+}

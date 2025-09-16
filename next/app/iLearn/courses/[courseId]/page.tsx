@@ -3,12 +3,10 @@
 import CourseDetails from "@components/CourseDetails";
 import CourseStudy from "@components/CourseStudy";
 import { useSearchParams } from "next/navigation";
-import React from "react";
+import { FC } from "react";
 
-const page = () => {
+export default function Page() {
   const searchParams = useSearchParams();
   const study = searchParams.get("study");
   return study ? <CourseStudy /> : <CourseDetails />;
-};
-
-export default page;
+}

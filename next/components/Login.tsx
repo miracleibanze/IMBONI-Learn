@@ -1,7 +1,7 @@
 "use client";
 
 import { getSession, signIn } from "next-auth/react";
-import { FC, Suspense, useEffect, useState } from "react";
+import React, { FC, Suspense, useEffect, useState } from "react";
 import { redirect, useSearchParams } from "next/navigation";
 import Image from "next/image";
 import { pcBook1 } from "@assets";

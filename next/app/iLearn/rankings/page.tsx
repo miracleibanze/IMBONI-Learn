@@ -1,13 +1,5 @@
-import Container from "@components/designs/Container";
-import PageUnavailable from "@components/PageUnavailable";
-import { FC } from "react";
+"use client";
 
-const page: FC = () => {
-  return (
-    <Container>
-      <PageUnavailable />
-    </Container>
-  );
-};
-
-export default page;
+export default function Page() {
+  return <p>Ranking page</p>;
+}

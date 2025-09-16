@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
 import { usePathname } from "next/navigation";
@@ -11,7 +11,7 @@ import { LoadingCircle } from "@app/loading";
 import Container from "@components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
-const AdminSubscriptions = () => {
+export default function Page() {
   const pricingPlans = [
     {
       title: "pricing.basic", // ✅ i18n key
@@ -173,6 +173,4 @@ const AdminSubscriptions = () => {
       </div>
     </Container>
   );
-};
-
-export default AdminSubscriptions;
+}

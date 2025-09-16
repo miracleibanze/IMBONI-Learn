@@ -9,7 +9,7 @@ import {
   SidebarOpen,
   UserCircle,
 } from "lucide-react";
-import { FC, useEffect, useRef, useState } from "react";
+import React, { FC, useEffect, useRef, useState } from "react";
 import useFormattedPathSegment from "@features/useFormattedPathSegment";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";

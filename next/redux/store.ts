@@ -1,3 +1,5 @@
+"use client";
+
 import { configureStore } from "@reduxjs/toolkit";
 import userReducer from "@redux/slices/userSlice";
 import refsReducer from "@redux/slices/refsSlice";

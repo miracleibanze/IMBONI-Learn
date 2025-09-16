@@ -1,3 +1,5 @@
+"use client";
+
 import { Announcement } from "@lib/models/Announcement";
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { IAnnouncement } from "@type/Announcement";

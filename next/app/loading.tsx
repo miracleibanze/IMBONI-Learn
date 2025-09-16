@@ -1,15 +1,13 @@
 "use client";
 
+import { FC } from "react";
 import Image from "next/image";
 
 // Progress Bar
-export const Progress = ({
-  half,
-  full,
-}: {
+export const Progress: FC<{
   half?: boolean;
   full?: boolean;
-}) => (
+}> = ({ half, full }) => (
   <div className={`${full ? "w-full" : "w-32"} h-1 bg-zinc-300 relative`}>
     <div
       className={`h-1 bg-darkPrimary dark:bg-secondary ${
@@ -20,7 +18,7 @@ export const Progress = ({
 );
 
 // Loading Bar
-export const LoadingBar = () => (
+export const LoadingBar: FC = () => (
   <div className="w-full h-40 flex-center flex-col font-semibold gap-3">
     <span>Loading...</span>
     <Progress />
@@ -28,7 +26,7 @@ export const LoadingBar = () => (
 );
 
 // Loading Icon (small spinner)
-export const LoadingIcon = ({ className }: { className?: string }) => (
+export const LoadingIcon: FC<{ className?: string }> = ({ className }) => (
   <i
     className={`h-4 min-w-4 aspect-square rounded-full border-2 border-t-zinc-600 border-r-zinc-400 border-b-zinc-200 border-l-zinc-100 border-dotted flex-shrink-0 ${
       className ? className : ""
@@ -37,7 +35,7 @@ export const LoadingIcon = ({ className }: { className?: string }) => (
 );
 
 // Fullscreen Loading Circle
-export const LoadingCircle = () => (
+export const LoadingCircle: FC = () => (
   <div className="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-90 z-[9999]">
     <div className="relative w-40 h-40 transform-style-3d perspective-500 rotate-x-60">
       <div className="absolute w-full h-full border-t-8 border-primary rounded-full circle-animate-1 shadow-glow-primary"></div>
@@ -51,7 +49,7 @@ export const LoadingCircle = () => (
 );
 
 // Default Loading Component (Fullscreen with logo)
-export default function Loading() {
+const Loading: FC = () => {
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-white dark:bg-black z-[9999]">
       <div className="p-4 bg-primary rounded flex flex-col items-center gap-2">
@@ -67,4 +65,6 @@ export default function Loading() {
       </div>
     </div>
   );
-}
+};
+
+export default Loading;

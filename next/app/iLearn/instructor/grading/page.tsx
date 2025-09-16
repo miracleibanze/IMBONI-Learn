@@ -1,13 +1,13 @@
+"use client";
+
 import Container from "@components/designs/Container";
 import PageUnavailable from "@components/PageUnavailable";
 import { FC } from "react";
 
-const page: FC = () => {
+export default function Page() {
   return (
     <Container>
       <PageUnavailable />
     </Container>
   );
-};
-
-export default page;
+}

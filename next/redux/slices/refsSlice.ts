@@ -1,3 +1,5 @@
+"use client";
+
 import { courses, pricingPlans } from "@features/constants";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 

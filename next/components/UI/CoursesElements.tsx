@@ -1,12 +1,13 @@
+"use client";
+
+import { FC } from "react";
+
 interface ProgressProps {
   value: number;
   className?: string;
 }
 
-export const Progress: React.FC<ProgressProps> = ({
-  value,
-  className = "",
-}) => {
+export const Progress: FC<ProgressProps> = ({ value, className = "" }) => {
   return (
     <div
       className={`w-full bg-gray-200 dark:bg-white/5 rounded-full overflow-hidden ${className}`}

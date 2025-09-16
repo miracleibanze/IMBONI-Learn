@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { FC, useRef } from "react";
 import { motion } from "framer-motion";
 import { useTranslation } from "@/hooks/useTranslation";
 import { Mail, Phone, MapPin, Send } from "lucide-react";
@@ -11,7 +11,7 @@ import {
   zoomIn,
 } from "@components/UI/Framer";
 
-export default function ContactPage() {
+const ContactPage: FC = () => {
   const { t } = useTranslation("home");
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -127,4 +127,6 @@ export default function ContactPage() {
       </motion.div>
     </section>
   );
-}
+};
+
+export default ContactPage;

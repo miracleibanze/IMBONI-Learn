@@ -4,6 +4,7 @@
 import { useDispatch, useSelector } from "react-redux";
 import { RootState } from "@/redux/store";
 import { setLanguage } from "@/redux/slices/languageSlice";
+import { FC } from "react";
 
 const languages = [
   { code: "en", name: "English", flag: "🇺🇸" },
@@ -12,7 +13,7 @@ const languages = [
   { code: "ar", name: "العربية", flag: "🇸🇦" },
 ];
 
-export default function LanguageSwitcher() {
+const LanguageSwitcher: FC = () => {
   const dispatch = useDispatch();
   const currentLanguage = useSelector(
     (state: RootState) => state.language.currentLanguage
@@ -37,4 +38,6 @@ export default function LanguageSwitcher() {
       ))}
     </div>
   );
-}
+};
+
+export default LanguageSwitcher;

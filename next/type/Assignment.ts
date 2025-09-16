@@ -1,3 +1,5 @@
+"use client";
+
 import { Types } from "mongoose";
 
 export interface IAssignment extends Document {

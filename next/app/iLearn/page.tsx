@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo } from "react";
+import { FC, useEffect, useMemo } from "react";
 import { useSession } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import {
@@ -29,7 +29,7 @@ import { logoEyeImage } from "@assets";
 import { useTranslation } from "@hooks/useTranslation";
 import { DashboardAnalytics } from "@components/dashboard/DashboardAnalytics";
 
-const DashboardPage = () => {
+export default function Page() {
   const { data: session } = useSession();
   const pathname = usePathname();
   const { user } = useSelector((state: RootState) => state.user);
@@ -100,6 +100,52 @@ const DashboardPage = () => {
       )
     );
   }, [user?.progress]);
+
+  const StatCard = ({ label, value }: { label: string; value: string }) => (
+    <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 dark:bg-black/20">
+      <p className="text-sm text-white/80">{label}</p>
+      <p className="font-semibold capitalize">{value}</p>
+    </div>
+  );
+
+  const AdminAnalytics = ({ analytics }: { analytics: any }) => {
+    const { t } = useTranslation("Dashboard");
+    return (
+      <div className="py-6 max-w-full md:grid xl:grid-cols-4 lg:grid-cols-3 grid-cols-2 gap-6 relative overflow-hidden h-min flex flex-wrap px-1">
+        <DashboardAnalytics />
+
+        {/* Users & Status */}
+        <div className="xl:col-span-2 lg:col-span-1 max-xl:lg:row-span-3 col-span-2 flex-1 min-w-full">
+          <div className="xl:grid grid-cols-2 flex lg:flex-col gap-6 mb-6 flex-wrap">
+            <UsersDistributionChart
+              basic={analytics?.summary.users.basic || 0}
+              pro={analytics?.summary.users.pro || 0}
+              newThisMonth={analytics?.summary.users.newThisMonth || 0}
+            />
+            <CourseStatusChart
+              published={analytics?.courses.status.published || 0}
+              draft={analytics?.courses.status.draft || 0}
+            />
+          </div>
+          <Link href={`/iLearn/admin/analytics`} className="max-xl:hidden">
+            <button className="button bg-primary text-white">
+              {t("moreAnalytics")}
+            </button>
+          </Link>
+        </div>
+
+        {/* Courses line chart */}
+        <div className="flex flex-col gap-6 col-span-2 max-sm:w-full flex-1 row-span-2">
+          <CoursesLineChart data={analytics?.courses.monthlyCreation || []} />
+          <Link href={`/iLearn/admin/analytics`} className="xl:hidden">
+            <button className="button bg-primary text-white">
+              {t("moreAnalytics")}
+            </button>
+          </Link>
+        </div>
+      </div>
+    );
+  };
 
   return (
     <div>
@@ -217,53 +263,4 @@ const DashboardPage = () => {
       </div>
     </div>
   );
-};
-
-/* 🔹 Helpers */
-const StatCard = ({ label, value }: { label: string; value: string }) => (
-  <div className="bg-white/10 backdrop-blur-sm rounded-lg px-4 py-2 dark:bg-black/20">
-    <p className="text-sm text-white/80">{label}</p>
-    <p className="font-semibold capitalize">{value}</p>
-  </div>
-);
-
-const AdminAnalytics = ({ analytics }: { analytics: any }) => {
-  const { t } = useTranslation("Dashboard");
-  return (
-    <div className="py-6 max-w-full md:grid xl:grid-cols-4 lg:grid-cols-3 grid-cols-2 gap-6 relative overflow-hidden h-min flex flex-wrap px-1">
-      <DashboardAnalytics />
-
-      {/* Users & Status */}
-      <div className="xl:col-span-2 lg:col-span-1 max-xl:lg:row-span-3 col-span-2 flex-1 min-w-full">
-        <div className="xl:grid grid-cols-2 flex lg:flex-col gap-6 mb-6 flex-wrap">
-          <UsersDistributionChart
-            basic={analytics?.summary.users.basic || 0}
-            pro={analytics?.summary.users.pro || 0}
-            newThisMonth={analytics?.summary.users.newThisMonth || 0}
-          />
-          <CourseStatusChart
-            published={analytics?.courses.status.published || 0}
-            draft={analytics?.courses.status.draft || 0}
-          />
-        </div>
-        <Link href={`/iLearn/admin/analytics`} className="max-xl:hidden">
-          <button className="button bg-primary text-white">
-            {t("moreAnalytics")}
-          </button>
-        </Link>
-      </div>
-
-      {/* Courses line chart */}
-      <div className="flex flex-col gap-6 col-span-2 max-sm:w-full flex-1 row-span-2">
-        <CoursesLineChart data={analytics?.courses.monthlyCreation || []} />
-        <Link href={`/iLearn/admin/analytics`} className="xl:hidden">
-          <button className="button bg-primary text-white">
-            {t("moreAnalytics")}
-          </button>
-        </Link>
-      </div>
-    </div>
-  );
-};
-
-export default DashboardPage;
+}

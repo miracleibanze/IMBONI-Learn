@@ -4,8 +4,9 @@ import { OopsImage } from "@assets";
 import ErrorBox from "@components/ErrorBox";
 import Image from "next/image";
 import { useTranslation } from "@/hooks/useTranslation";
+import { FC } from "react";
 
-export const PingColors = () => (
+export const PingColors: FC = () => (
   <div className="w-full max-w-[4rem] aspect-square absolute bottom-0 right-0 rounded-full p-4 overflow-hidden">
     <div className="w-full aspect-square border-4 border-black/30 dark:border-white/30 rounded-full animate-ping">
       <div className="w-full aspect-square border-4 border-black/60 dark:border-white/60 rounded-full">
@@ -19,13 +20,10 @@ export const PingColors = () => (
   </div>
 );
 
-const PageUnavailable = ({
-  name,
-  problem,
-}: {
+const PageUnavailable: FC<{
   name?: string;
   problem?: boolean;
-}) => {
+}> = ({ name, problem }) => {
   const { t } = useTranslation("notFound");
 
   return (

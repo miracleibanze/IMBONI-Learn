@@ -1,8 +1,8 @@
-import ConversationPage from "@app/iLearn/discussions/page";
-import React from "react";
+"use client";
 
-const page = () => {
+import ConversationPage from "@components/dashboard/ConversationPage";
+import { FC } from "react";
+
+export default function Page() {
   return <ConversationPage />;
-};
-
-export default page;
+}

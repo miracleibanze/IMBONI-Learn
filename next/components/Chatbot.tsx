@@ -1,3 +1,5 @@
+"use client";
+
 // import { useState, useEffect, useContext, useRef } from "react";
 // import axiosInstance from "../features/axiosInstance";
 // import { AppContext } from "../features/AppContext";
@@ -176,9 +178,9 @@
 
 // export default Chatbot;
 
-import React from "react";
+import { FC } from "react";
 
-const Chatbot = () => {
+const Chatbot: FC = () => {
   return <div>Chatbot</div>;
 };
 

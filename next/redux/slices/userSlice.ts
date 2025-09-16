@@ -1,3 +1,5 @@
+"use client";
+
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
 import { UserType } from "@type/User"; // Import the simplified UserType
 import axios from "axios";

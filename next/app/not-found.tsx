@@ -1,7 +1,7 @@
 "use client";
 
 import { OopsImage } from "@assets";
-import { useEffect } from "react";
+import { FC, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -11,7 +11,7 @@ import { RootState } from "@redux/store";
 import { PingColors } from "@components/PageUnavailable";
 import { useTranslation } from "@/hooks/useTranslation";
 
-const NotFound = () => {
+const NotFound: FC = () => {
   const router = useRouter();
   const pathname = usePathname();
   const { user } = useSelector((state: RootState) => state.user);

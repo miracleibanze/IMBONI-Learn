@@ -1,3 +1,5 @@
+"use client";
+
 import mongoose, { Schema, Document } from "mongoose";
 
 export interface IJoinRequest extends Document {

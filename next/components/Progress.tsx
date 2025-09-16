@@ -1,3 +1,5 @@
+"use client";
+
 import { FC } from "react";
 import { UserState } from "@redux/slices/userSlice";
 import { Loader } from "lucide-react";

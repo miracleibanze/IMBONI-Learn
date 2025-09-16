@@ -1,3 +1,5 @@
+"use client";
+
 import { CourseDocument } from "@lib/models/Course";
 import { Document, Types } from "mongoose";
 

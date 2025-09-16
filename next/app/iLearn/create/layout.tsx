@@ -1,16 +1,12 @@
 "use client";
 
-import { useEffect } from "react";
+import React, { FC, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { notFound, usePathname } from "next/navigation";
 import Container from "@components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export default function CreateLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const CreateLayout = ({ children }: { children: React.ReactNode }) => {
   const { t } = useTranslation("createContent");
   const pathname = usePathname();
   const { data: session } = useSession();
@@ -30,4 +26,6 @@ export default function CreateLayout({
       <Container>{children}</Container>
     </main>
   );
-}
+};
+
+export default CreateLayout;

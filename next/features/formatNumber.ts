@@ -1,3 +1,5 @@
+"use client";
+
 const formatNumber = (value?: string | number) => {
   if (!value) return "";
   const num = String(value).replace(/,/g, "");

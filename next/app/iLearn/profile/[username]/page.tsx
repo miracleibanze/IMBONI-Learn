@@ -10,7 +10,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { LoadingCircle } from "@app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 
-const UserProfile: FC = () => {
+export default function Page() {
   const { t } = useTranslation("userProfile");
   const { username }: { username: string } = useParams();
   const pathname = usePathname();
@@ -53,6 +53,4 @@ const UserProfile: FC = () => {
   ) : (
     <PublicUserProfile data={data} />
   );
-};
-
-export default UserProfile;
+}

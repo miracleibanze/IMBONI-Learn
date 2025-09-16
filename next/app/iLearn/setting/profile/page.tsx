@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import React, { FC, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "@redux/store";
 import { updateUserField } from "@redux/slices/userSlice";
@@ -10,7 +10,7 @@ import { UserSquare2 } from "lucide-react";
 import Container from "@components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export default function ProfilePage() {
+export default function Page() {
   const dispatch = useDispatch<AppDispatch>();
   const { t } = useTranslation("profilePage");
   const { data: session } = useSession();

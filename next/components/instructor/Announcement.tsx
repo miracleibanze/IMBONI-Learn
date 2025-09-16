@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { FC, useEffect, useState } from "react";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
@@ -10,7 +10,7 @@ import { fetchAnnouncements } from "@redux/slices/announcementsSlice";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export default function AnnouncementForm() {
+const AnnouncementForm: FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const pathname = usePathname();
@@ -138,4 +138,6 @@ export default function AnnouncementForm() {
       </button>
     </form>
   );
-}
+};
+
+export default AnnouncementForm;

@@ -11,7 +11,7 @@ import {
   MutableAssignment,
 } from "@redux/slices/assignmentsSlice";
 import { AppDispatch, RootState } from "@redux/store";
-import React, { FC, useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { User } from "next-auth";
 import { addGeneralNotification } from "@redux/slices/NotificationsSlice";
 import PopupModal from "@components/designs/PopupModal";

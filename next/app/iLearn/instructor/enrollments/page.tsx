@@ -1,8 +1,6 @@
 import Container from "@components/designs/Container";
 import { FC } from "react";
 
-const page: FC = () => {
+export default function Page() {
   return <Container>Enrollments</Container>;
-};
-
-export default page;
+}

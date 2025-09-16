@@ -8,7 +8,7 @@ import { LineSkeleton } from "@components/designs/Skeletons";
 import Link from "next/link";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export const PersonCardSkeleton = () => (
+export const PersonCardSkeleton: FC = () => (
   <div className="w-52 h-72 rounded-lg border shadow flex flex-col">
     <div className="w-full bg-zinc-200 dark:bg-white/20 h-20 skeleton-shimmer" />
     <div className="w-20 bg-white dark:bg-white/5 h-20 aspect-square -translate-y-1/2 rounded-full ml-2" />

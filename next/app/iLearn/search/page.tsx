@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { FC, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
@@ -15,13 +15,13 @@ import {
   CourseCardSkeleton,
   LineSkeleton,
 } from "@components/designs/Skeletons";
-import CourseCard from "@components/CourseCard";
 import PersonCard, { PersonCardSkeleton } from "@components/PersonCard";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "@hooks/useTranslation";
+import { CourseCard } from "@components/CourseCards";
 
-const Page = () => {
+export default function Page() {
   const { t } = useTranslation("SearchPage");
   const dispatch = useDispatch<AppDispatch>();
   const pathname = usePathname();
@@ -296,6 +296,4 @@ const Page = () => {
       )}
     </div>
   );
-};
-
-export default Page;
+}

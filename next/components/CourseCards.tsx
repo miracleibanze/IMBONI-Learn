@@ -17,7 +17,7 @@ interface CourseCardProps {
   searched?: boolean;
 }
 
-const CourseCard: FC<CourseCardProps> = ({
+export const CourseCard: FC<CourseCardProps> = ({
   course,
   purchased = false,
   created = false,
@@ -133,8 +133,6 @@ const CourseCard: FC<CourseCardProps> = ({
     </div>
   );
 };
-
-export default CourseCard;
 
 interface EnrolledCourseCardProps {
   course: DetailedCourseDocument;

@@ -6,10 +6,10 @@ import Home from "@components/hero/Home";
 import { HomeIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import React from "react";
+import { FC } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 
-const Page = () => {
+export default function Page() {
   const { t } = useTranslation();
   const searchParams = useSearchParams();
   const ref = searchParams.get("ref");
@@ -45,6 +45,4 @@ const Page = () => {
       {content}
     </>
   );
-};
-
-export default Page;
+}

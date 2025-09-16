@@ -1,3 +1,5 @@
+"use client";
+
 // import axios, {
 //   AxiosInstance,
 //   AxiosRequestConfig,
@@ -59,3 +61,9 @@
 // );
 
 // export default axiosInstance;
+
+const axiosInstance = () => {
+  return "axios instance";
+};
+
+export default axiosInstance;

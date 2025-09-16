@@ -4,7 +4,7 @@ import { pcBook2 } from "@assets";
 import { CourseCardSkeleton } from "@components/designs/Skeletons";
 import { fadeIn, staggerContainer, textVariant } from "@components/UI/Framer";
 import { useTranslation } from "@hooks/useTranslation";
-import { useEffect, useRef } from "react";
+import { FC, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
@@ -15,7 +15,7 @@ import {
   fetchPublishedCourses,
 } from "@redux/slices/coursesSlice";
 
-const HeroCourses = () => {
+const HeroCourses: FC = () => {
   const dispatch = useDispatch<AppDispatch>();
   const pathname = usePathname();
   const { t } = useTranslation("home");

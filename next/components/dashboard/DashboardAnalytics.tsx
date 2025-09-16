@@ -1,3 +1,5 @@
+"use client";
+
 import { LoadingIcon } from "@app/loading";
 import formatNumber from "@features/formatNumber";
 import { useTranslation } from "@hooks/useTranslation";

@@ -31,14 +31,10 @@ import {
   setNavigationState,
   toggleNavigation,
 } from "@redux/slices/navigationSlice";
-import { useEffect } from "react";
+import React, { FC, useEffect } from "react";
 import { initializeLanguage } from "@redux/slices/languageSlice";
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   return (
     <html lang="en">
@@ -63,9 +59,9 @@ export default function RootLayout({
       </body>
     </html>
   );
-}
+};
 
-function MainLayout({ children }: { children: React.ReactNode }) {
+const MainLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   const dispatch = useDispatch<AppDispatch>();
   const { isOpenNavigation, navbarBack, notification } = useSelector(
@@ -163,4 +159,6 @@ function MainLayout({ children }: { children: React.ReactNode }) {
       </div>
     </div>
   );
-}
+};
+
+export default RootLayout;

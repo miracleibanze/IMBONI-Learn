@@ -1,3 +1,5 @@
+"use client";
+
 export interface MessageType {
   content: string;
   sender: string;

@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import React, { FC, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
 import { useTranslation } from "@/hooks/useTranslation";
 
-export default function CourseForm() {
+const CourseForm: FC = () => {
   const { t } = useTranslation("courseForm");
   const { data: session } = useSession();
   const router = useRouter();
@@ -210,7 +210,7 @@ export default function CourseForm() {
       </form>
     </div>
   );
-}
+};
 
 /** --- Helper Components --- */
 function InputField({
@@ -277,3 +277,5 @@ function SelectField({ label, value, onChange, options }: any) {
     </div>
   );
 }
+
+export default CourseForm;

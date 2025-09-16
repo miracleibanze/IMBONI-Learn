@@ -1,7 +1,8 @@
+"use client";
+
 import { LoadingCircle } from "@app/loading";
+import { FC } from "react";
 
-const loading = () => {
+export default function Page() {
   return <LoadingCircle />;
-};
-
-export default loading;
+}
