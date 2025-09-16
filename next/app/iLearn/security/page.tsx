@@ -4,5 +4,5 @@ import PageUnavailable from "@components/PageUnavailable";
 import { FC } from "react";
 
 export default function Page() {
-  return <PageUnavailable />;
+  return <PageUnavailable name="Security" />;
 }

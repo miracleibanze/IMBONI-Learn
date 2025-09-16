@@ -7,7 +7,7 @@ import { FC } from "react";
 export default function Page() {
   return (
     <Container>
-      <PageUnavailable />
+      <PageUnavailable name="Announcements" />
     </Container>
   );
 }

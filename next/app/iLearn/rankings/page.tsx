@@ -1,5 +1,7 @@
 "use client";
 
+import PageUnavailable from "@components/PageUnavailable";
+
 export default function Page() {
-  return <p>Ranking page</p>;
+  return <PageUnavailable name="Rankings" />;
 }
