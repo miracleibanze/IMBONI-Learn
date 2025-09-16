@@ -35,7 +35,7 @@ import Error from "@app/error";
 import ErrorBox from "@components/ErrorBox";
 import { useTranslation } from "@hooks/useTranslation";
 
-export default function CourseAnalyticsPage() {
+const CourseAnalyticsPage = () => {
   const { t } = useTranslation();
   const dispatch = useDispatch<AppDispatch>();
   const pathname = usePathname();
@@ -274,4 +274,6 @@ export default function CourseAnalyticsPage() {
       )}
     </div>
   );
-}
+};
+
+export default CourseAnalyticsPage;

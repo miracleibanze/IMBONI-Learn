@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import PendingAssignmentsPage from "@components/dashboard/PendingAssignmentsPage";
 import { LoadingCircle } from "@app/loading";
 
-export default function Page() {
+const Page = () => {
   const [referenceId, setReferenceId] = useState<string | null>(null);
   const [isClient, setIsClient] = useState(false);
 
@@ -24,4 +24,6 @@ export default function Page() {
   }
 
   return <PendingAssignmentsPage referenceId={referenceId} />;
-}
+};
+
+export default Page;

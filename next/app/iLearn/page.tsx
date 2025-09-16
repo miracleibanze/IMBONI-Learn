@@ -29,7 +29,7 @@ import { logoEyeImage } from "@assets";
 import { useTranslation } from "@hooks/useTranslation";
 import { DashboardAnalytics } from "@components/dashboard/DashboardAnalytics";
 
-export default function DashboardPage() {
+const DashboardPage = () => {
   const { data: session } = useSession();
   const pathname = usePathname();
   const { user } = useSelector((state: RootState) => state.user);
@@ -217,7 +217,7 @@ export default function DashboardPage() {
       </div>
     </div>
   );
-}
+};
 
 /* 🔹 Helpers */
 const StatCard = ({ label, value }: { label: string; value: string }) => (
@@ -265,3 +265,5 @@ const AdminAnalytics = ({ analytics }: { analytics: any }) => {
     </div>
   );
 };
+
+export default DashboardPage;
