@@ -6,11 +6,12 @@ import Image from "next/image";
 import Login from "@components/Login";
 import Register from "@components/Register";
 import PopupModal from "@components/designs/PopupModal";
-import { signIn, useSession } from "next-auth/react";
+import { signIn, signOut, useSession } from "next-auth/react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
 import { LoadingCircle } from "@app/loading";
 import ErrorBox from "@components/ErrorBox";
+import { ArrowLeft } from "lucide-react";
 
 const MOCK_USERS = [
   "quinsmith12@gmail.com",
@@ -57,9 +58,9 @@ export default function Page() {
   // }, [dispatch, pathname, session?.user._id]);
 
   return (
-    <section className="w-full min-h-screen flex flex-col bg-gray-50 dark:bg-black text-black">
+    <section className="w-full min-h-screen flex flex-col bg-gray-900 text-black">
       {/* Navbar */}
-      <nav className="sticky top-0 z-50 w-full bg-white dark:bg-black/70 shadow-sm p-2 flex items-center justify-between px-6">
+      <nav className="fixed top-0 right-0 left-0 z-[9999] bg-sky-600 shadow-sm p-2 flex items-center justify-between px-6">
         <Image
           src="/logo.png"
           alt="LearnTech Logo"
@@ -71,10 +72,34 @@ export default function Page() {
       </nav>
 
       <PopupModal
+        noBackdrop={true}
         visible={authentication !== "production"}
         noClose={true}
-        className="flex-center"
+        className="flex-center shadow-md shadow-sky-600"
       >
+        <button
+          className="button bg-sky-600 text-white flex gap-1 items-center"
+          onClick={async () => {
+            if (isChoosingToContinue) {
+              console.log("on second");
+              return router.back();
+            }
+            if (isChoosingDashboard) {
+              if (!haveChosenUser) {
+                console.log("on second");
+                setIsChoosingDashboard(false);
+                setIsChoosingToContinue(true);
+                return;
+              } else {
+                console.log("on third");
+                setHaveChosenUser(false);
+                await signOut();
+              }
+            }
+          }}
+        >
+          <ArrowLeft size={16} /> Back
+        </button>
         {isChoosingToContinue && (
           <div className="max-w-lg text-center space-y-4">
             <h3 className="h3 text-sky-600 font-bold">⚠ Warning!</h3>
@@ -118,7 +143,7 @@ export default function Page() {
         )}
 
         {/* Dashboard Selection */}
-        {isChoosingDashboard && (
+        {(isChoosingDashboard || loadingUser) && (
           <div className="max-w-lg text-center space-y-4 relative">
             <h3 className="h3 text-sky-600 font-bold">Welcome to LearnTech!</h3>
             {!haveChosenUser ? (
@@ -137,7 +162,7 @@ export default function Page() {
                           ? "bg-violet-600"
                           : idx === 1
                           ? "bg-green-600"
-                          : "bg-cyan-600"
+                          : "bg-sky-600"
                       }`}
                       onClick={() => handleSignIn(idx)}
                     >
@@ -188,9 +213,11 @@ export default function Page() {
                 <div className="flex justify-end gap-2 pt-3">
                   <button
                     className="py-2 px-4 bg-red-600 hover:bg-red-700 text-white rounded shadow"
-                    onClick={() => setHaveChosenUser(false)}
+                    onClick={async () => {
+                      await signOut({ callbackUrl: "/" });
+                    }}
                   >
-                    Back
+                    Cancel
                   </button>
                   <button
                     className="py-2 px-4 bg-sky-600 hover:bg-sky-700 text-white rounded shadow"

@@ -9,6 +9,7 @@ interface PopupProps {
   children: React.ReactNode;
   width?: number;
   hFull?: boolean;
+  noBackdrop?: boolean;
   onClose?: () => void;
   noClose?: boolean;
   className?: string;
@@ -19,6 +20,7 @@ const PopupModal: FC<PopupProps> = ({
   children,
   onClose,
   width,
+  noBackdrop,
   hFull,
   noClose,
   className,
@@ -32,7 +34,9 @@ const PopupModal: FC<PopupProps> = ({
             className ? className : ""
           }`}
         >
-          <div className="fixed inset-0 bg-black/90" onClick={onClose} />
+          {!noBackdrop && (
+            <div className="fixed inset-0 bg-black/90" onClick={onClose} />
+          )}
           <motion.div
             className={`relative ${
               width ? `md:max-w-[70rem]` : "md:max-w-[30rem]"

@@ -43,6 +43,48 @@ const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
           rel="stylesheet"
         />
+        <meta
+          name="description"
+          content="ImboniLearn is a next-gen online learning platform with professional courses, quizzes, and interactive learning tools."
+        />
+
+        {/* Open Graph */}
+        <meta
+          property="og:title"
+          content="ImboniLearn - Learn Smarter, Faster"
+        />
+        <meta
+          property="og:description"
+          content="ImboniLearn is a next-gen online learning platform with professional courses, quizzes, and interactive learning tools."
+        />
+        <meta property="og:type" content="website" />
+        <meta property="og:url" content="https://imboni-learn.vercel.app/" />
+        <meta
+          property="og:image"
+          content="https://imboni-learn.vercel.app/thumbnail.png"
+        />
+        <meta property="og:site_name" content="ImboniLearn" />
+
+        {/* Twitter Card */}
+        <meta name="twitter:card" content="summary_large_image" />
+        <meta
+          name="twitter:title"
+          content="ImboniLearn - Learn Smarter, Faster"
+        />
+        <meta
+          name="twitter:description"
+          content="ImboniLearn is a next-gen online learning platform with professional courses, quizzes, and interactive learning tools."
+        />
+        <meta
+          name="twitter:image"
+          content="https://imboni-learn.vercel.app/thumbnail.png"
+        />
+        <meta
+          property="twitter:url"
+          content="https://imboni-learn.vercel.app/"
+        />
+        <meta name="twitter:site" content="@ImboniLearn" />
+        <meta name="twitter:creator" content="@ImboniLearn" />
       </head>
       <body
         className={`w-full ${
