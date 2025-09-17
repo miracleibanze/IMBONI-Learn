@@ -34,6 +34,7 @@ interface Props {
 
 const SettingsPopup: FC<Props> = ({ closePopup, showPreferences }) => {
   const { data: session } = useSession();
+  const { user } = useSelector((state: RootState) => state.user);
   const { t } = useTranslation("Settings");
 
   const handleLogout = async () => {
@@ -48,6 +49,9 @@ const SettingsPopup: FC<Props> = ({ closePopup, showPreferences }) => {
 
   return (
     <>
+      {`${user?.preferredColorScheme} = ${session?.user.preferredColorScheme}`}
+      {`${user?.preferredTheme} = ${session?.user.preferredTheme}`}
+      {`${user?.language} = ${session?.user.language}`}
       <div className="w-full relative flex gap-2 px-3">
         {session?.user && session?.user.picture ? (
           <Image

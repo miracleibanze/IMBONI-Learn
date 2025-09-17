@@ -19,7 +19,7 @@ const DashboardNavbar = dynamic(
   () => import("@components/dashboard/DashboardNavbar"),
   {
     loading: () => (
-      <div className="w-full bg-lightPrimary dark:bg-darkPrimary text-white h-screen py-4 flex flex-col justify-between dark:border-r border-white/50 transition-all duration-300 ease-in-out absolute sm:relative z-[999] max-w-56 max-md:hidden">
+      <div className="fixed top-0 right-0 left-0 h-12 backdrop-blur-md z-[900]">
         ...
       </div>
     ),

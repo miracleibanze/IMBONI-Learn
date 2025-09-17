@@ -12,7 +12,6 @@ import { fetchUser } from "@redux/slices/userSlice";
 import Loading from "@app/loading";
 import themePresets, { ThemeName } from "@lib/ThemePresets";
 import {
-  addGeneralNotification,
   addSystemNotification,
   addUnreadMessage,
 } from "@redux/slices/NotificationsSlice";
@@ -85,23 +84,24 @@ const DashLayout = ({ children }: { children: React.ReactNode }) => {
     }
   }, [user]);
 
-  // useEffect(() => {
-  //   const needToSave =
-  //     user?.preferredTheme !== session?.user?.preferredTheme ||
-  //     user?.preferredColorScheme !== session?.user?.preferredColorScheme ||
-  //     user?.preferredSidebarBg !== session?.user.preferredSidebarBg;
+  useEffect(() => {
+    const needToSave =
+      user?.preferredTheme !== session?.user?.preferredTheme ||
+      user?.preferredColorScheme !== session?.user?.preferredColorScheme ||
+      user?.preferredSidebarBg !== session?.user.preferredSidebarBg ||
+      user?.language !== session?.user.language;
 
-  //   if (needToSave) {
-  //     dispatch(
-  //       addSystemNotification({
-  //         title: t("quickSettingsChangedTitle"),
-  //         message: t("quickSettingsChangedMessage"),
-  //         needComfirm: true,
-  //         tag: "theme",
-  //       })
-  //     );
-  //   }
-  // }, [user, session, dispatch, t]);
+    if (needToSave) {
+      dispatch(
+        addSystemNotification({
+          title: t("quickSettingsChangedTitle"),
+          message: t("quickSettingsChangedMessage"),
+          needComfirm: true,
+          tag: "theme",
+        })
+      );
+    }
+  }, [user, session?.user]);
 
   // Socket for messages
   useEffect(() => {

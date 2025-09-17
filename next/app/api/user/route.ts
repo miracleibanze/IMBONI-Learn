@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import User from "@lib/models/User";
 import { Types } from "mongoose";
+import bcrypt from "bcryptjs";
 import { authOptions } from "@lib/authOptions";
 
 export async function GET(req: Request) {
@@ -82,29 +83,40 @@ export async function PUT(req: NextRequest) {
   }
 
   try {
-    const updates = await req.json();
-
-    // console.log("updates: ", updates);
-    // console.log("user :", userId);
-
     if (!userId) {
-      const updatedUser = await User.findByIdAndUpdate(session.user._id, {
-        $set: updates,
-      })
-        .lean()
-        .exec();
+      const { password, ...updates } = await req.json();
+      const dbUser: any = await User.findById(session.user._id)
+        .select("+password")
+        .lean();
 
-      if (!updatedUser) {
+      if (!dbUser) {
         return NextResponse.json(
           { message: "User not found" },
           { status: 404 }
         );
       }
 
-      // // console.log("Update user : ", updatedUser);
+      // console.log("db password: ", dbUser.password);
+      // ✅ verify password before updating
+      const ok = await bcrypt.compare(password, dbUser.password);
+      if (!ok) {
+        return NextResponse.json(
+          { message: "Invalid password" },
+          { status: 403 }
+        );
+      }
+
+      const updatedUser = await User.findByIdAndUpdate(
+        session.user._id,
+        { $set: updates },
+        { new: true }
+      )
+        .lean()
+        .exec();
 
       return NextResponse.json(updatedUser);
     }
+    const updates = await req.json();
     // console.log("userId is : ", userId);
     // console.log("updates are : ", updates);
     const updatedUser = await User.findByIdAndUpdate(
@@ -115,7 +127,7 @@ export async function PUT(req: NextRequest) {
       .lean()
       .exec();
 
-    // console.log(updatedUser);
+    console.log(updatedUser);
 
     if (!updatedUser) {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
@@ -123,7 +135,7 @@ export async function PUT(req: NextRequest) {
 
     return NextResponse.json({ status: 200 });
   } catch (error) {
-    // console.log("Failed to update user:", error);
+    console.log("Failed to update user:", error);
     return NextResponse.json({ message: "Update failed" }, { status: 500 });
   }
 }

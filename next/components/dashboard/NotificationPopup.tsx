@@ -22,6 +22,7 @@ import {
 } from "@redux/slices/NotificationsSlice";
 import Link from "next/link";
 import { useTranslation } from "@/hooks/useTranslation";
+import { useUpdateUser } from "@hooks/useUpdateUser";
 
 interface NotificationPopupProps {
   closePopup: () => void;
@@ -32,7 +33,6 @@ const NotificationPopup: FC<NotificationPopupProps> = ({
   handleCancelChanges,
   closePopup,
 }) => {
-  const { data: session } = useSession();
   const dispatch = useDispatch<AppDispatch>();
   const { system, general } = useSelector(
     (state: RootState) => state.notifications
@@ -47,23 +47,29 @@ const NotificationPopup: FC<NotificationPopupProps> = ({
   const [error, setError] = useState("");
   const [openLinks, setOpenLinks] = useState<string>("");
 
+  const { saveUserChanges } = useUpdateUser();
+
   const handleComfirm = async () => {
     setIsSaving(true);
     if (!user) return;
+
     try {
-      const result = await signIn("credentials", {
-        email: session?.user.email,
+      const { error } = await saveUserChanges({
+        preferredTheme: user.preferredTheme,
+        preferredColorScheme: user.preferredColorScheme,
+        preferredSidebarBg: user.preferredSidebarBg,
+        language: user.language,
         password,
-        redirect: false,
       });
-      if (result?.error) {
-        setError(result.error);
+
+      if (error) {
+        setError(error);
       } else {
-        dispatch(removeSystemNotification(isConfirming));
+        dispatch(removeSystemNotifications());
         setIsConfirming("");
         setSaved(true);
       }
-    } catch (err) {
+    } catch {
       setError(t("saveError"));
     } finally {
       setIsSaving(false);
@@ -251,16 +257,16 @@ const NotificationPopup: FC<NotificationPopupProps> = ({
           </ul>
         )}
 
-        <div className="w-full mt-4 flex justify-center">
+        {/* <div className="w-full mt-4 flex justify-center">
           <button
             onClick={simulateNotification}
             className="px-3 py-1.5 rounded text-sm bg-sky-500 text-white hover:bg-sky-600 transition"
           >
             {t("addNotification")}
           </button>
-        </div>
+        </div> */}
 
-        <div className="w-full flex flex-row-reverse justify-between items-center py-6 px-4">
+        <div className="w-full flex flex-row-reverse justify-between items-center pb-6 px-4 mt-8">
           {(system.length > 0 || general.length > 0) && (
             <button
               className="text-[12px] flex items-center font-normal cursor-pointer bg-zinc-300 dark:bg-white/20 py-1 px-3 rounded-full"
