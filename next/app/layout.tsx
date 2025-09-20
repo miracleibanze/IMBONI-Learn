@@ -90,7 +90,7 @@ const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
         className={`w-full ${
           !pathname.startsWith("/iLearn")
             ? "!bg-gray-900 !text-white"
-            : "dark:bg-white/5/90 bg-zinc-100 text-black dark:text-zinc-200 mx-auto lg:max-w-screen-2xl"
+            : "dark:bg-white/5/90 bg-zinc-100 dark:bg-gray-900 text-black dark:text-zinc-200 mx-auto"
         }`}
       >
         <Provider store={store}>
@@ -191,7 +191,7 @@ const MainLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
         />
       )}
       <div
-        className={`flex-1 relative h-full flex flex-col ${
+        className={`flex-1 relative max-w-screen-2xl mx-auto h-full flex flex-col ${
           showNavbar ? "pt-16" : ""
         } w-full overflow-x-hidden ${
           !showSidebar ? "min-h-full" : "min-h-screen"

@@ -195,12 +195,12 @@ const DashboardNavbar: FC<{ left?: number }> = ({ left }) => {
 
   return (
     <nav
-      className="border-b border-zinc-300 dark:border-white/50 fixed top-0 right-0 left-0 shadow-md bg-white dark:bg-gray-900 z-50 max-w-screen-2xl mx-auto"
+      className="border-b border-zinc-300 dark:border-white/50 fixed top-0 right-0 left-0 shadow-md bg-white dark:bg-gray-900 z-50"
       style={{
         paddingLeft: left ? left : 0,
       }}
     >
-      <div className="px-4 py-2 flex items-center justify-between">
+      <div className="px-4 py-2 flex items-center justify-between max-w-screen-2xl mx-auto">
         {/* Sidebar Toggle */}
         <div
           className={`flex items-center gap-2 capitalize cursor-pointer ${
@@ -310,66 +310,74 @@ const DashboardNavbar: FC<{ left?: number }> = ({ left }) => {
                 <div className="w-full h-full animate-pulse bg-lightPrimary" />
               </span>
             )}
-          </div>
 
-          <div
-            ref={settingsButtonRef}
-            className="cursor-pointer flex items-center gap-2 min-w-max relative"
-            onClick={toggleSettingWindowBox}
-          >
-            {session?.user.picture ? (
-              <Image
-                src={session.user.picture}
-                alt="profile"
-                height={40}
-                width={40}
-                className="w-10 h-10 object-cover rounded-full"
-              />
-            ) : (
-              <UserCircle className="w-8 h-8" />
+            {isNotificationWindowBoxOpen && (
+              <div
+                ref={notificationRef}
+                className="absolute max-[400px]:right-0 right-4 top-full translate-y-2 translate-x-4 w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-md z-50 py-3 popupHeight overflow-y-auto overflow-x-hidden"
+              >
+                <NotificationPopup
+                  handleCancelChanges={() =>
+                    setIsNotificationWindowBoxOpen(false)
+                  }
+                  closePopup={toggleNotificationWindowBox}
+                />
+              </div>
             )}
-            <div className="hidden md:block text-sm">
-              <p className="font-semibold leading-none">{session?.user.name}</p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-300 flex-0">
-                {session?.user.role}
-              </p>
-            </div>
           </div>
-        </div>
-      </div>
-
-      {/* Notification Popup */}
-      {isNotificationWindowBoxOpen && (
-        <div
-          ref={notificationRef}
-          className="absolute max-[400px]:right-0 right-4 top-full w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-md z-50 py-3 popupHeight overflow-y-auto overflow-x-hidden"
-        >
-          <NotificationPopup
-            handleCancelChanges={() => setIsNotificationWindowBoxOpen(false)}
-            closePopup={toggleNotificationWindowBox}
-          />
-        </div>
-      )}
-
-      <div ref={settingsRef}>
-        {isSettingWindowBoxOpen && (
-          <>
+          <div className="relative">
             <div
-              className="fixed inset-0 bg-gray-900/90 -z-50 top-14"
+              ref={settingsButtonRef}
+              className="cursor-pointer flex items-center gap-2 min-w-max relative"
               onClick={toggleSettingWindowBox}
-            />
-            <div className="absolute right-0 top-full w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-s-md z-50 py-3 popupHeight overflow-y-auto overflow-x-visible ">
-              <SettingsPopup
-                closePopup={toggleSettingWindowBox}
-                showPreferences={() => setShowPreferences(!showPreferences)}
-              />
+            >
+              {session?.user.picture ? (
+                <Image
+                  src={session.user.picture}
+                  alt="profile"
+                  height={40}
+                  width={40}
+                  className="w-10 h-10 object-cover rounded-full"
+                />
+              ) : (
+                <UserCircle className="w-8 h-8" />
+              )}
+              <div className="hidden md:block text-sm">
+                <p className="font-semibold leading-none">
+                  {session?.user.name}
+                </p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-300 flex-0">
+                  {session?.user.role}
+                </p>
+              </div>
             </div>
 
-            {showPreferences && (
-              <PreferencesPopup closePopup={() => setShowPreferences(false)} />
-            )}
-          </>
-        )}
+            <div ref={settingsRef}>
+              {isSettingWindowBoxOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 bg-gray-900/90 -z-50 top-14"
+                    onClick={toggleSettingWindowBox}
+                  />
+                  <div className="absolute -right-2 top-full translate-y-4 w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-s-md z-50 py-3 popupHeight overflow-y-auto overflow-x-visible">
+                    <SettingsPopup
+                      closePopup={toggleSettingWindowBox}
+                      showPreferences={() =>
+                        setShowPreferences(!showPreferences)
+                      }
+                    />
+                  </div>
+
+                  {showPreferences && (
+                    <PreferencesPopup
+                      closePopup={() => setShowPreferences(false)}
+                    />
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
     </nav>
   );
