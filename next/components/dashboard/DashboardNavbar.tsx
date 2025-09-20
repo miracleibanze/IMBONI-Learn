@@ -352,7 +352,10 @@ const DashboardNavbar: FC<{ left?: number }> = ({ left }) => {
               </div>
             </div>
 
-            <div ref={settingsRef}>
+            <div
+              ref={settingsRef}
+              className="max-sm:fixed top-14 right-0 left-[40px]"
+            >
               {isSettingWindowBoxOpen && (
                 <>
                   <div

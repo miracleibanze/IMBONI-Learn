@@ -180,16 +180,29 @@ const Sidebar: FC<SidebarProps> = ({
         {/* Header */}
         <header className="relative overflow-hidden mb-12 border-b border-r border-white/50">
           <Link href="/iLearn" className="relative flex-center">
-            <Image
-              src={isOpenNavigation ? "/logo.png" : logoEyeImage}
-              alt="logo"
-              width={400}
-              height={90}
-              className={`${isSmallScreen ? "h-10 my-2" : "h-14"} w-auto ${
-                !isOpenNavigation ? (!isSmallScreen ? "p-2" : "px-1") : ""
-              }`}
-              priority
-            />
+            {isOpenNavigation ? (
+              <Image
+                src={"/logo.png"}
+                alt="logo"
+                width={400}
+                height={90}
+                className={`${isSmallScreen ? "h-10 my-2" : "h-14"} w-auto ${
+                  !isOpenNavigation ? (!isSmallScreen ? "p-2" : "px-1") : ""
+                }`}
+                priority
+              />
+            ) : (
+              <Image
+                src={logoEyeImage}
+                alt="logo"
+                width={400}
+                height={90}
+                className={`${isSmallScreen ? "h-10 my-2" : "h-14"} w-auto ${
+                  !isOpenNavigation ? (!isSmallScreen ? "p-2" : "px-1") : ""
+                }`}
+                priority
+              />
+            )}
             {isOpenNavigation && (
               <div className="absolute left-1/2 w-1/2 translate-x-24 bg-white h-full" />
             )}

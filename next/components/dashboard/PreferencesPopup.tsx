@@ -81,7 +81,7 @@ const PreferencesPopup: FC<PreferencesPopupProps> = ({ closePopup }) => {
   };
 
   return (
-    <div className="absolute md:right-80 top-full w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 translate-y-[5rem] shadow-md rounded-s-md z-50 px-3 py-3 flex flex-col gap-2 overflow-y-auto overflow-x-visible max-h-[calc(100vh-135px)]">
+    <div className="absolute md:right-80 right-0 top-full w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 translate-y-[5rem] shadow-md rounded-s-md z-50 px-3 py-3 flex flex-col gap-2 overflow-y-auto overflow-x-visible max-h-[calc(100vh-135px)] max-sm:w-full">
       {/* Close button - only for small screens */}
       <button
         onClick={closePopup}

@@ -142,7 +142,7 @@ const DashLayout = ({ children }: { children: React.ReactNode }) => {
   return (
     <>
       {session?.user.role === "admin" && <PathWatcher />}
-      <div className="sm:px-4 px-2 flex flex-col w-full flex-1 pt-16 pb-20 max-sm:pl-[42px]">
+      <div className="sm:px-4 px-2 flex flex-col w-full flex-1 pt-16 pb-20 max-sm:pl-[45px]">
         {children}
       </div>
     </>
