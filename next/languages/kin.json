@@ -441,7 +441,12 @@
     "plan": "Gahunda",
     "previous": "Ibanza",
     "next": "Ikurikira",
-    "page": "Urupapuro"
+    "page": "Urupapuro",
+    "pricing": {
+      "basic": "Gahunda y'Ubuntu",
+      "pro": "Gahunda ya Pro",
+      "course": "Isomo ku Isomo"
+    }
   },
   "pricing": {
     "basic": "Gahunda y'Ubuntu",
@@ -581,7 +586,39 @@
     "submitSuccess": "Gusaba kwinjira byoherejwe neza.",
     "sending": "Birimo koherezwa...",
     "tryAgain": "Ongera ugerageze",
-    "sendJoinRequest": "Ohereza Gusaba Kwinjira"
+    "sendJoinRequest": "Ohereza Gusaba Kwinjira",
+    "adminPanel": {
+      "title": "Dashibodi y'Umuyobozi",
+      "description": "Nk'umuyobozi, ufite ububasha bwuzuye ku rubuga. Shyira mu buryo amasomo, abanyamuryango, kandi urebe imibare y'ibikorwa.",
+      "manageCourses": "Genzura amasomo yose",
+      "manageUsers": "Genzura abanyamuryango",
+      "viewAnalytics": "Reba imibare y'amasomo n'abanyamuryango",
+      "analytics": "Imibare",
+      "moderate": "Genzura",
+      "previewTitle": "Reba Kozi",
+      "previewDescription": "Urashobora kureba iyi kozi mbere yo kwiyandikisha. Iyandikishe kugirango ubone byose!",
+      "joinFreeCourse": "Iyandikishe mu Kozi"
+    },
+    "creatorPanel": {
+      "title": "Ibikoresho by’Umurezi w’Amasomo",
+      "description": "Nk’umurezi, ufite ububasha bwuzuye bwo gucunga no kunoza isomo ryawe. Jya uvugurura amasomo kandi uganire n’abanyeshuri kenshi.",
+      "updateCourse": "Vugurura amasomo n’ibikubiyemo igihe icyo ari cyo cyose.",
+      "trackProgress": "Kurikira uko abanyeshuri batera imbere n’uko bitwara.",
+      "engageStudents": "Ohereza amatangazo n’ibitekerezo ku banyeshuri.",
+      "publishTips": "Menya neza ko isomo ryawe ryatunganyijwe neza mbere yo kuryohereza.",
+      "editCourse": "Hindura Isomo",
+      "publish": "Ohereza Isomo",
+      "unpublish": "Hagarika Isomo",
+      "participants": "Abitabiriye",
+      "noParticipants": "Nta bitabiriye kugeza ubu",
+      "noBio": "Nta makuru y'umwirondoro ahari"
+    },
+    "studentPanel": {
+      "myProgress": "Aho ugeze",
+      "chaptersCompleted": "Ingingo urangije",
+      "note": "Icyitonderwa",
+      "noteContent": "Komeza kwiga kugira ngo utazasigara inyuma y’abandi. Ibuka ko uko ugenda ugera imbere ari ko wongera amahirwe yo kubona ikirango."
+    }
   },
   "courseStudy": {
     "chapters": "Ibyiciro:",

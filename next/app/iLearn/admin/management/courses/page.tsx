@@ -162,7 +162,7 @@ export default function Page() {
                   </td>
                   <td className="border !p-0">
                     <select
-                      className="border p-2 rounded w-full dark:bg-opacityPrimary h-full"
+                      className="border p-2 rounded w-full dark:bg-opacityPrimary h-full dark:text-black"
                       value={course.status}
                       onChange={() =>
                         toggleCoursePublish({

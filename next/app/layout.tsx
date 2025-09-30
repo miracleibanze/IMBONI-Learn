@@ -134,30 +134,27 @@ const MainLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
     const initializeAppLanguage = () => {
       let langToSet = "en"; // Default fallback
 
-      // Check if we're on a dashboard path and user is authenticated
       if (pathname.startsWith("/iLearn") && session?.user?.language) {
-        // Use the language from user session
+        // Dashboard path & user logged in → use session language
         langToSet = session.user.language;
       } else {
-        // Try to get language from localStorage
+        // For other paths → check browser language first
         if (typeof window !== "undefined") {
-          const savedLanguage = localStorage.getItem("preferredLanguage");
-          if (savedLanguage) {
-            langToSet = savedLanguage;
+          const browserLanguage = navigator.language.split("-")[0];
+          const supportedLanguages = ["en", "fr", "sw", "ar"];
+
+          if (supportedLanguages.includes(browserLanguage)) {
+            langToSet = browserLanguage;
           } else {
-            // Fallback to browser language
-            const browserLanguage = navigator.language.split("-")[0];
-            if (
-              browserLanguage &&
-              ["en", "fr", "sw", "ar"].includes(browserLanguage)
-            ) {
-              langToSet = browserLanguage;
+            // Fallback to localStorage
+            const savedLanguage = localStorage.getItem("preferredLanguage");
+            if (savedLanguage && supportedLanguages.includes(savedLanguage)) {
+              langToSet = savedLanguage;
             }
           }
         }
       }
 
-      // Dispatch the action with the determined language
       dispatch(initializeLanguage(langToSet));
     };
 
@@ -191,11 +188,12 @@ const MainLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
         />
       )}
       <div
-        className={`flex-1 relative max-w-screen-2xl mx-auto h-full flex flex-col ${
+        className={`flex-1 relative h-full flex flex-col ${
           showNavbar ? "pt-16" : ""
         } w-full overflow-x-hidden ${
           !showSidebar ? "min-h-full" : "min-h-screen"
-        }`}
+        }
+        ${pathname.startsWith("/iLearn") ? "container" : ""}`}
       >
         {children}
       </div>

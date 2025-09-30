@@ -440,7 +440,12 @@
     "plan": "Mpango",
     "previous": "Iliyopita",
     "next": "Ifuatayo",
-    "page": "Ukurasa"
+    "page": "Ukurasa",
+    "pricing": {
+      "basic": "Mpango wa Msingi",
+      "pro": "Mpango wa Pro",
+      "course": "Kozi Moja Moja"
+    }
   },
   "pricing": {
     "basic": "Mpango wa Msingi",
@@ -580,7 +585,39 @@
     "submitSuccess": "Ombi la kujiunga limepelekwa kwa mafanikio.",
     "sending": "Inatuma...",
     "tryAgain": "Jaribu Tena",
-    "sendJoinRequest": "Tuma Ombi la Kujiunga"
+    "sendJoinRequest": "Tuma Ombi la Kujiunga",
+    "adminPanel": {
+      "title": "Jopo la Msimamizi",
+      "description": "Kama msimamizi, una udhibiti kamili wa jukwaa. Simamia kozi, watumiaji, na tazama takwimu za shughuli.",
+      "manageCourses": "Simamia kozi zote",
+      "manageUsers": "Simamia watumiaji",
+      "viewAnalytics": "Tazama takwimu za kozi na watumiaji",
+      "analytics": "Takwimu",
+      "moderate": "Usimamizi",
+      "previewTitle": "Muhtasari wa Kozi",
+      "previewDescription": "Unaweza kuangalia kozi hii kabla ya kujiunga. Jiunge kupata ufikiaji kamili!",
+      "joinFreeCourse": "Jiunge na Kozi"
+    },
+    "creatorPanel": {
+      "title": "Zana za Muundaji wa Kozi",
+      "description": "Kama muundaji, una udhibiti kamili wa kusimamia na kuboresha kozi yako. Hakikisha maudhui yako yanasasishwa na uwasiliane na wanafunzi wako mara kwa mara.",
+      "updateCourse": "Sasisha sura na maudhui ya kozi wakati wowote.",
+      "trackProgress": "Fuata maendeleo na utendaji wa wanafunzi.",
+      "engageStudents": "Tuma matangazo na mrejesho kwa wanafunzi.",
+      "publishTips": "Hakikisha kozi yako imekamilika vizuri kabla ya kuchapisha.",
+      "editCourse": "Hariri Kozi",
+      "publish": "Chapisha Kozi",
+      "unpublish": "Ondoa Kozi",
+      "participants": "Washiriki",
+      "noParticipants": "Bado hakuna washiriki",
+      "noBio": "Hakuna wasifu uliojitolea"
+    },
+    "studentPanel": {
+      "myProgress": "Maendeleo Yangu",
+      "chaptersCompleted": "Sura zilizokamilika",
+      "note": "Kumbuka",
+      "noteContent": "Endelea kujifunza ili usiachwe nyuma na wengine. Kumbuka kadri unavyoendelea ndivyo unavyoongeza nafasi ya kupata beji."
+    }
   },
   "courseStudy": {
     "chapters": "Sura:",

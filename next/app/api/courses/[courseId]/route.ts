@@ -11,13 +11,9 @@ export async function GET(
 ) {
   await connectDB();
 
-  const resolvedParams = await params;
-  const { courseId } = resolvedParams;
-  try {
-    // Await the params object to ensure it's resolved
-    await connectDB();
+  const { courseId } = await params;
 
-    // Validate courseId
+  try {
     if (!mongoose.Types.ObjectId.isValid(courseId)) {
       return NextResponse.json(
         { message: "Invalid course ID" },
@@ -25,25 +21,36 @@ export async function GET(
       );
     }
 
-    // Use aggregation to fetch course data and populate instructor
     const courseData = await Course.aggregate([
-      // Match the course by ID
+      // Match course by ID
       { $match: { _id: new mongoose.Types.ObjectId(courseId) } },
 
-      // Lookup to join with the User collection for instructor details
+      // Lookup instructor details
       {
         $lookup: {
-          from: "users", // The collection to join with (replace with your actual collection name)
-          localField: "instructor", // Field in the Course collection
-          foreignField: "_id", // Field in the User collection
-          as: "instructorDetails", // Output array field
+          from: "users",
+          localField: "instructor",
+          foreignField: "_id",
+          as: "instructorDetails",
+        },
+      },
+      { $unwind: "$instructorDetails" },
+
+      // Lookup first 3 participants from students field
+      {
+        $lookup: {
+          from: "users",
+          let: { studentIds: "$students" },
+          pipeline: [
+            { $match: { $expr: { $in: ["$_id", "$$studentIds"] } } },
+            { $project: { _id: 1, name: 1, picture: 1, about: 1 } },
+            { $limit: 3 }, // limit to 3 students
+          ],
+          as: "participants",
         },
       },
 
-      // Unwind the instructorDetails array (since $lookup returns an array)
-      { $unwind: "$instructorDetails" },
-
-      // Project only the required fields
+      // Project the final shape
       {
         $project: {
           title: 1,
@@ -57,18 +64,18 @@ export async function GET(
           tags: 1,
           plan: 1,
           thumbnail: 1,
-          chapters: { $size: "$chapters" }, // Count chapters at DB level
+          chapters: { $size: "$chapters" },
           instructor: {
             _id: "$instructorDetails._id",
             name: "$instructorDetails.name",
             email: "$instructorDetails.email",
             picture: "$instructorDetails.picture",
           },
+          participants: 1,
         },
       },
     ]);
 
-    // If no course found
     if (!courseData.length) {
       return NextResponse.json(
         { message: "Course not found" },
@@ -78,7 +85,6 @@ export async function GET(
 
     return NextResponse.json(courseData[0]);
   } catch (error) {
-    // console.log("Error fetching course details:", error);
     return NextResponse.json(
       { message: "Failed to fetch course details" },
       { status: 500 }
@@ -92,8 +98,7 @@ export async function PATCH(
 ) {
   await connectDB();
 
-  const resolvedParams = await params;
-  const { courseId } = resolvedParams;
+  const { courseId } = await params;
   await connectDB();
   const session = await getServerSession(authOptions);
 
@@ -130,7 +135,7 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (err) {
-    // console.log("Error toggling course status:", err);
+    console.log("Error toggling course status:", err);
     return NextResponse.json(
       { message: "Server error while toggling course status" },
       { status: 500 }

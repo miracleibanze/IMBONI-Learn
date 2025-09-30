@@ -8,8 +8,7 @@ export async function GET(
 ) {
   await connectDB();
 
-  const resolvedParams = await params;
-  const { contentId } = resolvedParams;
+  const { contentId } = await params;
   try {
     await connectDB();
 

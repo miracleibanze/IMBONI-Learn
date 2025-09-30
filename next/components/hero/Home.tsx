@@ -1,6 +1,6 @@
 "use client";
 
-import { FC, memo, useEffect, useRef } from "react";
+import { FC, memo, useEffect, useRef, useState } from "react";
 import {
   features,
   instructors,
@@ -50,11 +50,13 @@ import {
   zoomIn,
 } from "@components/UI/Framer";
 import Link from "next/link";
+import PopupModal from "@components/designs/PopupModal";
 
 const Home: FC = () => {
   const { t } = useTranslation("home");
   const pathname = usePathname();
   const router = useRouter();
+  const [watchVideo, setWatchVideo] = useState<boolean>(false);
   const dispatch = useDispatch<AppDispatch>();
   const { top4Courses } = useSelector((state: RootState) => state.courses);
 
@@ -140,7 +142,10 @@ const Home: FC = () => {
                 <button className="bg-white text-sky-800 hover:bg-sky-50 hover:shadow-lg px-6 py-3 rounded-xl font-semibold text-lg transition-all duration-200 flex items-center gap-2 justify-center">
                   {t("header.buttons.register")}
                 </button>
-                <button className="bg-sky-800 hover:bg-sky-900 text-white px-6 py-3 rounded-xl font-semibold text-lg transition-all duration-200 shadow-lg flex items-center gap-2 justify-center">
+                <button
+                  className="bg-sky-800 hover:bg-sky-900 text-white px-6 py-3 rounded-xl font-semibold text-lg transition-all duration-200 shadow-lg flex items-center gap-2 justify-center"
+                  onClick={() => setWatchVideo(true)}
+                >
                   <i className="fas fa-play-circle mr-2"></i>
                   {t("header.buttons.playVideo")}
                 </button>
@@ -168,12 +173,49 @@ const Home: FC = () => {
           </div>
         </div>
       </header>
-      <section className="relative min-h-screen -mb-72 flex items-center justify-center overflow-hidden px-6">
+      <PopupModal visible={watchVideo} onClose={() => setWatchVideo(false)}>
+        <h3 className="h3 font-bold text-lightPrimary mb-2">
+          Discover IMBONI Learn in Action
+        </h3>
+        <p className="text-gray-300 mb-6">
+          Watch how IMBONI Learn helps learners track studies, engage with
+          content, and grow with confidence.
+        </p>
+
+        {/* Video */}
+        <div className="aspect-video rounded-lg overflow-hidden shadow-lg bg-black">
+          <iframe
+            width="100%"
+            height="100%"
+            src="https://www.youtube.com/embed/TJzBpJgSCp4?si=6JauxinUtDizZtLu"
+            title="YouTube video player"
+            // frameBorder="0"
+            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+            referrerPolicy="strict-origin-when-cross-origin"
+            allowFullScreen={true}
+          ></iframe>
+        </div>
+
+        {/* CTA */}
+        <div className="mt-6 flex justify-center gap-4">
+          <Link href={"/login"}>
+            <button className="bg-sky-700 hover:bg-sky-800 text-white px-6 py-2 rounded-xl font-semibold">
+              Get Started
+            </button>
+          </Link>
+          <Link href={"/?ref=courses"}>
+            <button className="bg-gray-100 hover:bg-gray-200 text-sky-800 px-6 py-2 rounded-xl font-semibold">
+              Explore Courses
+            </button>
+          </Link>
+        </div>
+      </PopupModal>
+      <section className="relative h-max py-40 md:-mb-72 -mb-52 flex items-center justify-center overflow-hidden px-6">
         <motion.div
           variants={staggerContainer(0.1, 0.2)}
           initial="hidden"
           animate="show"
-          className="max-w-screen-lg mx-auto text-center z-10"
+          className="container text-center z-10"
         >
           <motion.h1
             variants={textVariant(1.1)}
@@ -220,13 +262,13 @@ const Home: FC = () => {
       <section
         id="about"
         ref={aboutRef}
-        className="w-full max-w-screen-xl mx-auto px-6 py-20 max-gl:pb-20 text-zinc-200"
+        className="w-full px-6 py-20 max-gl:pb-20 text-zinc-200"
       >
         <motion.div
           variants={staggerContainer(0.1, 0.3)}
           initial="hidden"
           animate={isAboutInView ? "show" : "hidden"}
-          className="text-center"
+          className="text-center container"
         >
           <div className="flex flex-col lg:flex-row gap-10 items-center">
             {/* Image Container with Professional Styling */}
@@ -317,13 +359,13 @@ const Home: FC = () => {
       <section
         id="features"
         ref={featuresRef}
-        className="py-20 mx-auto px-6 bg-zinc-900/50"
+        className="w-full py-20 mx-auto px-6 bg-zinc-900/50"
       >
         <motion.div
           variants={staggerContainer(0.1, 0.3)}
           initial="hidden"
           animate={isFeaturesInView ? "show" : "hidden"}
-          className="max-w-screen-xl mx-auto"
+          className="container"
         >
           <div className="text-center">
             <motion.h2
@@ -402,7 +444,7 @@ const Home: FC = () => {
           variants={staggerContainer(0.1, 0.3)}
           initial="hidden"
           animate={isCoursesInView ? "show" : "hidden"}
-          className="max-w-screen-xl mx-auto"
+          className="container"
         >
           <div className="text-center">
             <motion.h2
@@ -507,7 +549,7 @@ const Home: FC = () => {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-100px" }}
-          className="max-w-screen-xl mx-auto"
+          className="container"
         >
           <div className="text-center">
             <motion.h2
@@ -589,7 +631,7 @@ const Home: FC = () => {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-100px" }}
-          className="max-w-screen-xl mx-auto"
+          className="container"
         >
           <div className="text-center">
             <motion.h2
@@ -667,7 +709,7 @@ const Home: FC = () => {
           variants={staggerContainer(0.1, 0.3)}
           initial="hidden"
           animate={isPricingInView ? "show" : "hidden"}
-          className="max-w-screen-xl mx-auto text-center"
+          className="text-center"
         >
           <motion.h2 variants={textVariant(1.1)} className="h2 font-extrabold">
             {t("pricing.title")}
@@ -689,7 +731,7 @@ const Home: FC = () => {
                 whileHover={{ y: -10 }}
                 className={`relative bg-white/10 backdrop-blur-sm text-white p-8 rounded-2xl shadow-xl max-w-sm transform transition duration-300 flex flex-col justify-between border border-white/20 ${
                   plan.isPopular
-                    ? "ring-4 ring-yellow-400 ring-opacity-50 scale-105"
+                    ? "ring-4 ring-yellow-400 ring-opacity-80 scale-105"
                     : ""
                 }`}
               >
@@ -740,7 +782,7 @@ const Home: FC = () => {
           initial="hidden"
           whileInView="show"
           viewport={{ once: true, margin: "-100px" }}
-          className="max-w-3xl mx-auto text-center rounded-3xl bg-gradient-to-r from-sky-600 to-violet-700 p-12 shadow-2xl"
+          className="container text-center rounded-3xl bg-gradient-to-r from-sky-600 to-violet-700 p-12 shadow-2xl"
         >
           <motion.h2
             variants={textVariant(1.1)}
@@ -768,8 +810,8 @@ const Home: FC = () => {
         </motion.div>
       </section>
       {/* Footer Section */}
-      <footer className="px-12 py-16 bg-darkPrimary">
-        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 w-full max-w-screen-2xl mx-auto">
+      <footer className="w-full px-12 py-16 bg-darkPrimary">
+        <div className="grid grid-cols-1 md:grid-cols-5 gap-8 w-full container">
           <div className="col-span-2">
             <h4 className="text-lg font-bold mb-4 text-zinc-100">
               {t("footer.aboutTitle")}

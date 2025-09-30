@@ -299,30 +299,37 @@ const DashboardNavbar: FC<{ left?: number }> = ({ left }) => {
             isSearching ? "max-sm:hidden" : ""
           }`}
         >
-          <div
-            className="relative cursor-pointer border-x px-2 h-10 flex items-center border-zinc-400 dark:border-white/50"
-            onClick={toggleNotificationWindowBox}
-            ref={notificationButtonRef}
-          >
-            <Bell className={notificationToRead ? "animate-bell" : ""} />
-            {notificationToRead && (
-              <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-secondary rounded-full overflow-hidden">
-                <div className="w-full h-full animate-pulse bg-lightPrimary" />
-              </span>
-            )}
-
+          <div className="relative">
+            <div
+              className="relative cursor-pointer border-x px-2 h-10 flex items-center border-zinc-400 dark:border-white/50"
+              onClick={toggleNotificationWindowBox}
+              ref={notificationButtonRef}
+            >
+              <Bell className={notificationToRead ? "animate-bell" : ""} />
+              {notificationToRead && (
+                <span className="absolute top-1.5 right-2 w-2.5 h-2.5 bg-secondary rounded-full overflow-hidden">
+                  <div className="w-full h-full animate-pulse bg-lightPrimary" />
+                </span>
+              )}
+            </div>
             {isNotificationWindowBoxOpen && (
-              <div
-                ref={notificationRef}
-                className="absolute max-[400px]:right-0 right-4 top-full translate-y-2 translate-x-4 w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-md z-50 py-3 popupHeight overflow-y-auto overflow-x-hidden"
-              >
-                <NotificationPopup
-                  handleCancelChanges={() =>
-                    setIsNotificationWindowBoxOpen(false)
-                  }
-                  closePopup={toggleNotificationWindowBox}
+              <>
+                <div
+                  className="fixed inset-0 bg-gray-900/90 -z-50 top-14"
+                  onClick={toggleNotificationWindowBox}
                 />
-              </div>
+                <div
+                  ref={notificationRef}
+                  className="absolute max-[400px]:right-0 right-4 top-full translate-y-2 translate-x-4 w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-md z-50 py-3 popupHeight overflow-y-auto overflow-x-hidden"
+                >
+                  <NotificationPopup
+                    handleCancelChanges={() =>
+                      setIsNotificationWindowBoxOpen(false)
+                    }
+                    closePopup={toggleNotificationWindowBox}
+                  />
+                </div>
+              </>
             )}
           </div>
           <div className="relative">

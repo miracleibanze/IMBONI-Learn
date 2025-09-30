@@ -1,22 +1,15 @@
-// app/api/assignments/[id]/route.ts
 import { Assignment } from "@/lib/models/Assignment";
 import { connectDB } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 
-// Define the expected params structure
-export async function PATCH(
-  req: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
+export async function PATCH(req: NextRequest) {
   await connectDB();
 
-  const resolvedParams = await params;
-  const { id } = resolvedParams;
-  await connectDB();
+  // const { id } = params;
   const body = await req.json();
 
-  const update = await Assignment.findByIdAndUpdate(id, body, {
-    new: true,
+  const update = await Assignment.find({
+    _id: "67797910acde03319d068c12",
   });
 
   if (!update)

@@ -185,7 +185,7 @@ export const EnrolledCourseCard: FC<EnrolledCourseCardProps> = ({
               {Math.round(progressPercentage)}%
             </span>
           </div>
-          <Progress value={progressPercentage} className="h-2" />
+          <Progress value={progressPercentage} />
         </div>
 
         {courseProgress && (

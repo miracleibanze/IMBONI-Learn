@@ -4,6 +4,7 @@ import { X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import React, { FC } from "react";
 import { dropIn } from "@components/UI/Framer";
+import { usePathname } from "@node_modules/next/navigation";
 
 interface PopupProps {
   children: React.ReactNode;
@@ -14,6 +15,7 @@ interface PopupProps {
   noClose?: boolean;
   className?: string;
   visible: boolean;
+  marginTop?: number;
 }
 
 const PopupModal: FC<PopupProps> = ({
@@ -25,12 +27,14 @@ const PopupModal: FC<PopupProps> = ({
   noClose,
   className,
   visible,
+  marginTop,
 }) => {
+  const pathname = usePathname();
   return (
     <AnimatePresence initial={false} onExitComplete={() => null}>
       {visible && (
         <main
-          className={`fixed inset-0 z-[9999] flex justify-center items-start min-h-[50dvh] pt-20 overflow-auto pb-8 ${
+          className={`fixed inset-0 z-50 flex justify-center items-start min-h-[50dvh] pt-20 overflow-auto pb-8 ${
             className ? className : ""
           }`}
         >
@@ -40,9 +44,11 @@ const PopupModal: FC<PopupProps> = ({
           <motion.div
             className={`relative ${
               width ? `md:max-w-[70rem]` : "md:max-w-[30rem]"
-            } w-full mx-4 animateIn bg-zinc-200 dark:bg-darkPrimary dark:border border-white/50 rounded-md py-8 px-6 shadow-lg ${
+            } w-full mx-4 animateIn ${
+              pathname !== "/" ? "bg-zinc-200" : "bg-darkPrimary"
+            }  dark:bg-darkPrimary dark:border border-white/50 rounded-md pb-8 pt-10 px-6 shadow-lg ${
               hFull ? "flex-1 h-full flex flex-col" : ""
-            }`}
+            } ${marginTop ? `mt-${marginTop}` : ""}`}
             variants={dropIn}
             initial="hidden"
             animate="visible"
@@ -51,7 +57,7 @@ const PopupModal: FC<PopupProps> = ({
             {!noClose && (
               <button
                 onClick={onClose}
-                className="absolute top-4 right-4 hover:text-red-400"
+                className="absolute top-4 right-4 text-secondary dark:text-white hover:text-red-400"
                 aria-label="Close"
               >
                 <X className="w-6 h-6" />

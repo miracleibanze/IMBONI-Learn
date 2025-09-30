@@ -30,8 +30,9 @@ export interface UserType {
     totalQuestions: number;
     completed: boolean;
   }>;
-  myCourses: string[]; // Use string[] for IDs
-  joinRequests: string[]; // Use string[] for IDs
+  myCourses: string[];
+  createdCourses: string[];
+  joinRequests: string[];
   createdAt: Date;
   updatedAt: Date;
   language: string;

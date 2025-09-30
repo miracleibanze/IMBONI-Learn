@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { Course } from "@lib/models/Course";
 import { connectDB } from "@lib/db";
 import User from "@lib/models/User";
@@ -43,13 +43,10 @@ export async function GET(req: Request) {
 }
 
 export async function POST(
-  request: Request,
-  { params }: { params: Promise<{ userId: string }> }
+  request: NextRequest, // Next.js expects NextRequest, not Request
+  { params }: { params: Promise<{}> } // match the expected type
 ) {
-  await connectDB();
-
-  const resolvedParams = await params;
-  const { userId } = resolvedParams;
+  const { userId } = (await params) as { userId: string }; // cast to your real type
   try {
     // Connect to MongoDB
     await connectDB();

@@ -30,7 +30,7 @@ const Navbar: FC<{ user?: string }> = ({ user }) => {
   };
 
   return (
-    <div className="w-full bg-sky-600 fixed top-0 z-[9990] dark:bg-sky-800 border-b border-white/50">
+    <div className="w-full bg-gradient-to-br from-sky-700 to-indigo-700 fixed top-0 z-[9990] border-b border-white/50">
       <nav className="w-full flex justify-between items-center px-4 text-white h-14 max-w-screen-2xl mx-auto">
         <Image
           src="/logo.png"

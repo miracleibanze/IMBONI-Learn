@@ -439,7 +439,12 @@
     "plan": "Plan",
     "previous": "Précédent",
     "next": "Suivant",
-    "page": "Page"
+    "page": "Page",
+    "pricing": {
+      "basic": "Plan Basique",
+      "pro": "Plan Pro",
+      "course": "Cours à l'unité"
+    }
   },
   "pricing": {
     "basic": "Plan Basique",
@@ -579,7 +584,39 @@
     "submitSuccess": "Demande d'inscription envoyée avec succès.",
     "sending": "Envoi...",
     "tryAgain": "Réessayer",
-    "sendJoinRequest": "Envoyer la demande d'inscription"
+    "sendJoinRequest": "Envoyer la demande d'inscription",
+    "adminPanel": {
+      "title": "Tableau de bord Admin",
+      "description": "En tant qu'administrateur, vous avez le contrôle total de la plateforme. Gérez les cours, les utilisateurs et consultez les analyses pour suivre l'activité.",
+      "manageCourses": "Gérer tous les cours",
+      "manageUsers": "Gérer les utilisateurs",
+      "viewAnalytics": "Voir les analyses des cours et utilisateurs",
+      "analytics": "Analyses",
+      "moderate": "Modération",
+      "previewTitle": "Aperçu du cours",
+      "previewDescription": "Vous pouvez prévisualiser ce cours avant de vous inscrire. Inscrivez-vous pour accéder pleinement !",
+      "joinFreeCourse": "S'inscrire au cours"
+    },
+    "creatorPanel": {
+      "title": "Outils de Création de Cours",
+      "description": "En tant que créateur, vous avez un contrôle total pour gérer et améliorer votre cours. Gardez votre contenu à jour et interagissez régulièrement avec vos étudiants.",
+      "updateCourse": "Mettez à jour les chapitres et le contenu du cours à tout moment.",
+      "trackProgress": "Suivez les progrès et la performance des étudiants.",
+      "engageStudents": "Envoyez des annonces et des retours aux étudiants.",
+      "publishTips": "Assurez-vous que votre cours est bien préparé avant de le publier.",
+      "editCourse": "Modifier le Cours",
+      "publish": "Publier le Cours",
+      "unpublish": "Retirer le Cours",
+      "participants": "Participants",
+      "noParticipants": "Aucun participant pour le moment",
+      "noBio": "Aucune biographie disponible"
+    },
+    "studentPanel": {
+      "myProgress": "Mes Progrès",
+      "chaptersCompleted": "Chapitres terminés",
+      "note": "Note",
+      "noteContent": "Continuez à apprendre pour éviter d’être laissé derrière par les autres. Rappelez-vous que plus vous avancez, plus vous avez de chances de gagner un badge."
+    }
   },
   "courseStudy": {
     "chapters": "Chapitres :",

@@ -2,6 +2,7 @@
 
 import { FC } from "react";
 import Image from "next/image";
+import { Loader } from "lucide-react";
 
 // Progress Bar
 export const Progress: FC<{
@@ -27,11 +28,7 @@ export const LoadingBar: FC = () => (
 
 // Loading Icon (small spinner)
 export const LoadingIcon: FC<{ className?: string }> = ({ className }) => (
-  <i
-    className={`h-6 min-w-6 aspect-square rounded-full border-4 border-t-zinc-600 border-r-zinc-400 border-b-zinc-200 border-l-zinc-100 border-dotted flex-shrink-0 ${
-      className ? className : ""
-    }`}
-  ></i>
+  <Loader className="animate-spin text-primary" />
 );
 
 // Fullscreen Loading Circle

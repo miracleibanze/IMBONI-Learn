@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, ReactNode } from "react";
-import { Variants } from "framer-motion";
+import { motion, Variants } from "framer-motion";
 
 export const dropIn: Variants = {
   hidden: {
@@ -21,6 +21,7 @@ export const dropIn: Variants = {
   exit: {
     y: "100vh",
     opacity: 0,
+    transition: { duration: 0.3, ease: "easeInOut" },
   },
 };
 
@@ -33,6 +34,12 @@ export const staggerContainer = (
     transition: {
       staggerChildren,
       delayChildren,
+    },
+  },
+  exit: {
+    transition: {
+      staggerChildren,
+      staggerDirection: -1, // reverse exit
     },
   },
 });
@@ -62,6 +69,12 @@ export const fadeIn = (
       ease: "easeOut",
     },
   },
+  exit: {
+    opacity: 0,
+    y: direction === "up" ? -50 : direction === "down" ? 50 : 0,
+    x: direction === "left" ? -50 : direction === "right" ? 50 : 0,
+    transition: { duration: 0.3, ease: "easeInOut" },
+  },
 });
 
 export const zoomIn = (delay: number, duration: number): Variants => ({
@@ -78,6 +91,11 @@ export const zoomIn = (delay: number, duration: number): Variants => ({
       duration,
       ease: "easeOut",
     },
+  },
+  exit: {
+    scale: 0.8,
+    opacity: 0,
+    transition: { duration: 0.3, ease: "easeInOut" },
   },
 });
 
@@ -101,6 +119,12 @@ export const slideIn = (
       ease: "easeOut",
     },
   },
+  exit: {
+    x: direction === "left" ? "-50%" : direction === "right" ? "50%" : 0,
+    y: direction === "up" ? "-50%" : direction === "down" ? "50%" : 0,
+    opacity: 0,
+    transition: { duration: 0.3, ease: "easeInOut" },
+  },
 });
 
 export const textVariant = (delay: number): Variants => ({
@@ -117,13 +141,38 @@ export const textVariant = (delay: number): Variants => ({
       delay,
     },
   },
+  exit: {
+    y: 50,
+    opacity: 0,
+    transition: { duration: 0.3, ease: "easeInOut" },
+  },
 });
 
-const Motion: FC<{ onClose: () => void; children: ReactNode }> = ({
-  onClose,
+interface MotionProps {
+  children: ReactNode;
+  onClose?: () => void;
+  variants?: Variants;
+  className?: string;
+}
+
+const Motion: FC<MotionProps> = ({
   children,
+  onClose,
+  variants,
+  className,
 }) => {
-  return <div onClick={onClose}>{children}</div>;
+  return (
+    <motion.div
+      onClick={onClose}
+      variants={variants}
+      initial="hidden"
+      animate="show"
+      exit="exit"
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
 };
 
 export default Motion;

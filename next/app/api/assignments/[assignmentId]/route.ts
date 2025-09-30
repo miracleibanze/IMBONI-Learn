@@ -4,13 +4,11 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@lib/authOptions";
 import { Answer } from "@lib/models/Answers";
 
-// For Next.js 13+ with App Router, params is a Promise
 export async function GET(
   req: NextRequest,
   { params }: { params: Promise<{ assignmentId: string }> }
 ) {
-  const resolvedParams = await params;
-  const { assignmentId } = resolvedParams;
+  const { assignmentId } = await params; // resolve promise
 
   const { searchParams } = new URL(req.url);
   const one = searchParams.get("one");

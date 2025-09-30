@@ -441,7 +441,12 @@
     "plan": "Plan",
     "previous": "Previous",
     "next": "Next",
-    "page": "Page"
+    "page": "Page",
+    "pricing": {
+      "basic": "Basic Plan",
+      "pro": "Pro Plan",
+      "course": "Course by Course"
+    }
   },
   "pricing": {
     "basic": "Basic Plan",
@@ -581,7 +586,39 @@
     "submitSuccess": "Join request sent successfully.",
     "sending": "Sending...",
     "tryAgain": "Try Again",
-    "sendJoinRequest": "Send Join Request"
+    "sendJoinRequest": "Send Join Request",
+    "studentPanel": {
+      "myProgress": "My Progress",
+      "chaptersCompleted": "Chapters completed",
+      "note": "Note",
+      "noteContent": "Continue learning to prevent being left behind by others. remember the more you are keeping up the more chances you have to win a badge."
+    },
+    "adminPanel": {
+      "title": "Admin Dashboard",
+      "description": "As an admin, you have full control over the platform. Manage courses, users, and view analytics to monitor activity.",
+      "manageCourses": "Manage all courses",
+      "manageUsers": "Manage users",
+      "viewAnalytics": "View course and user analytics",
+      "analytics": "Analytics",
+      "moderate": "Moderation",
+      "previewTitle": "Course Preview",
+      "previewDescription": "You can preview this course before joining. Enroll to get full access!",
+      "joinFreeCourse": "Join Course"
+    },
+    "creatorPanel": {
+      "title": "Course Creator Tools",
+      "description": "As the creator, you have full control to manage and improve your course. Keep your content updated and engage with your students regularly.",
+      "updateCourse": "Update course chapters and content anytime.",
+      "trackProgress": "Track student progress and performance.",
+      "engageStudents": "Send announcements and feedback to students.",
+      "publishTips": "Make sure your course is polished before publishing.",
+      "editCourse": "Edit Course",
+      "publish": "Publish Course",
+      "unpublish": "Unpublish Course",
+      "participants": "Participants",
+      "noParticipants": "No participants yet",
+      "noBio": "No bio available"
+    }
   },
   "courseStudy": {
     "chapters": "Chapters:",

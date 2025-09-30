@@ -8,8 +8,7 @@ export async function GET(
 ) {
   await connectDB();
 
-  const resolvedParams = await params;
-  const { courseId } = resolvedParams;
+  const { courseId } = await params;
   try {
     await connectDB();
 

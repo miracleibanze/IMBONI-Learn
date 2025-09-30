@@ -28,7 +28,7 @@ const config = {
       addBase({});
       addComponents({
         ".container": {
-          "@apply w-full max-w-[95.5rem] max-sm:max-w-full max-sm:min-w-full":
+          "@apply w-full max-w-screen-2xl mx-auto max-sm:max-w-full max-sm:min-w-full":
             {},
         },
         ".h1": {

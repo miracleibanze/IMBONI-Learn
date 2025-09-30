@@ -1,7 +1,13 @@
 "use client";
 
 import { FC, useEffect, useState } from "react";
-import { notFound, useParams, usePathname, useRouter } from "next/navigation";
+import {
+  notFound,
+  useParams,
+  usePathname,
+  useRouter,
+  useSearchParams,
+} from "next/navigation";
 import Image from "next/image";
 import Login from "@components/Login";
 import Register from "@components/Register";
@@ -9,7 +15,7 @@ import PopupModal from "@components/designs/PopupModal";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@redux/store";
-import { LoadingCircle } from "@app/loading";
+import { LoadingCircle, LoadingIcon } from "@app/loading";
 import ErrorBox from "@components/ErrorBox";
 import { ArrowLeft } from "lucide-react";
 
@@ -32,17 +38,26 @@ export default function Page() {
   const [isChoosingToContinue, setIsChoosingToContinue] = useState(true);
   const [isChoosingDashboard, setIsChoosingDashboard] = useState(false);
   const [haveChosenUser, setHaveChosenUser] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const searchParams = useSearchParams();
+  const callBackUrl = searchParams?.get("callbackUrl") || "/iLearn";
 
   const handleSignIn = async (idx: number) => {
-    const password = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
+    setLoading(true);
+    try {
+      const password = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
 
-    await signIn("credentials", {
-      email: MOCK_USERS[idx],
-      password,
-      redirect: false,
-    });
+      await signIn("credentials", {
+        email: MOCK_USERS[idx],
+        password,
+        redirect: false,
+      });
 
-    setHaveChosenUser(true);
+      setHaveChosenUser(true);
+    } catch (error) {
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -58,9 +73,9 @@ export default function Page() {
   // }, [dispatch, pathname, session?.user._id]);
 
   return (
-    <section className="w-full min-h-screen flex flex-col bg-gray-900 text-black">
+    <section className="w-full flex flex-col bg-gray-900 text-black">
       {/* Navbar */}
-      <nav className="fixed top-0 right-0 left-0 z-[9999] bg-sky-600 shadow-sm p-2 flex items-center justify-between px-6">
+      <nav className="fixed top-0 right-0 left-0 z-[9999] bg-gradient-to-br from-sky-700 to-indigo-700 shadow-sm p-2 flex items-center justify-between px-6">
         <Image
           src="/logo.png"
           alt="LearnTech Logo"
@@ -75,6 +90,7 @@ export default function Page() {
         noBackdrop={true}
         visible={authentication !== "production"}
         noClose={true}
+        marginTop={16}
         className="flex-center shadow-md shadow-sky-600"
       >
         <button
@@ -142,13 +158,17 @@ export default function Page() {
           </div>
         )}
 
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-zinc-200 z-50">
+            <LoadingIcon className="flex-0" />
+          </div>
+        )}
         {/* Dashboard Selection */}
         {(isChoosingDashboard || loadingUser) && (
           <div className="max-w-lg text-center space-y-4 relative">
             <h3 className="h3 text-sky-600 font-bold">Welcome to LearnTech!</h3>
             {!haveChosenUser ? (
               <>
-                {loadingUser && <LoadingCircle />}
                 <p className="body-1">
                   Choose a demo account to explore the site without
                   complications.
@@ -221,7 +241,7 @@ export default function Page() {
                   </button>
                   <button
                     className="py-2 px-4 bg-sky-600 hover:bg-sky-700 text-white rounded shadow"
-                    onClick={() => router.push("/iLearn")}
+                    onClick={() => router.push(callBackUrl)}
                   >
                     Continue
                   </button>

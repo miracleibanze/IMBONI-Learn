@@ -75,7 +75,7 @@ const PopularCourses: FC<{ session: User }> = ({ session }) => {
             <Link
               href={`/iLearn/${
                 (currentUser.user?.myCourses ?? []).includes(course._id)
-                  ? "my-courses"
+                  ? "courses"
                   : "enroll"
               }/${course._id}`}
               key={course._id + " " + index}

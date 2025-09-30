@@ -27,8 +27,8 @@ import {
   UsersDistributionChart,
   RevenueChart,
   CoursesLineChart,
-  AdminDashboardChart,
   StarRating,
+  AssignmentChart,
 } from "@components/UI/Charts";
 import { LoadingCircle, LoadingIcon } from "@app/loading";
 import Error from "@app/error";
@@ -246,13 +246,11 @@ export default function Page() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 mb-8">
-        <AdminDashboardChart
-          data={analytics?.assignments.monthlyCreation || []}
-        />
+        <AssignmentChart data={analytics?.assignments.monthlyCreation || []} />
       </div>
 
       {/* Engagement Metrics */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+      <div className="mb-8 w-full">
         {/* Example card using t() */}
         <div className="bg-white dark:bg-white/5 border dark:border-white/50 shadow-md shadow-primary rounded-lg p-5 text-center">
           <div className="w-12 h-12 bg-blue-500 rounded-full flex-center mx-auto mb-3">

@@ -55,6 +55,12 @@ export interface DetailedCourseDocument extends Document {
   thumbnail: string;
   chapters: number;
   createdAt: Date;
+  participants?: {
+    _id: string;
+    name: string;
+    about: string;
+    picture?: string;
+  }[];
 }
 
 const ChapterSchema = new Schema();
@@ -81,7 +87,7 @@ const CourseSchema = new Schema(
         title: { type: String, required: true },
         description: { type: String, required: true },
         order: { type: Number, required: true },
-        content: { type: String, required: true },
+        content: { type: Object, required: true },
       },
     ],
   },

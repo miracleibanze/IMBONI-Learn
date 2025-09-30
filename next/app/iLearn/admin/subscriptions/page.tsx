@@ -63,7 +63,7 @@ export default function Page() {
   };
 
   return (
-    <Container>
+    <div className="p-4 max-w-5xl w-full mx-auto">
       <h1 className="text-2xl font-bold mb-6">
         {t("title")} {/* ✅ Manage Student Subscriptions */}
       </h1>
@@ -128,7 +128,7 @@ export default function Page() {
                     </td>
                     <td className="border p-0">
                       <select
-                        className="border p-2 rounded w-full dark:bg-opacityPrimary"
+                        className="border p-2 rounded w-full dark:bg-opacityPrimary dark:text-black"
                         value={student.value}
                         onChange={(e) =>
                           updateSubscription(
@@ -171,6 +171,6 @@ export default function Page() {
           {t("next")}
         </button>
       </div>
-    </Container>
+    </div>
   );
 }

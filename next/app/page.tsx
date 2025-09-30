@@ -38,7 +38,7 @@ export default function Page() {
               <HomeIcon className="w-6 h-6" /> {t("Navbar.home")}
             </Link>
             <span className="mx-1"> / </span>
-            <span className="">{t(`Navbar.${ref}`)}</span>
+            <span className="">{t(`Navbar.links.${ref}`)}</span>
           </div>
         </div>
       )}

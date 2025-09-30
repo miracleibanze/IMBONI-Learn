@@ -283,12 +283,10 @@ export const CoursesLineChart: FC<{
 };
 
 // AdminDashboardChart
-interface AdminDashboardChartProps {
+interface AssignmentChartProps {
   data?: { month: string; count: number }[];
 }
-export const AdminDashboardChart: React.FC<AdminDashboardChartProps> = ({
-  data,
-}) => {
+export const AssignmentChart: React.FC<AssignmentChartProps> = ({ data }) => {
   const { t } = useTranslation("Analytics");
   return (
     <div className="w-full h-80 bg-white dark:bg-white/5 border dark:border-white/50 shadow-md shadow-primary rounded-lg p-6">
