@@ -73,11 +73,15 @@ const PopularCourses: FC<{ session: User }> = ({ session }) => {
         ) : top4Courses?.data?.length > 0 ? (
           top4Courses?.data.map((course, index) => (
             <Link
-              href={`/iLearn/${
-                (currentUser.user?.myCourses ?? []).includes(course._id)
-                  ? "courses"
-                  : "enroll"
-              }/${course._id}`}
+              href={
+                session.role === "admin"
+                  ? `/iLearn/${
+                      (currentUser.user?.myCourses ?? []).includes(course._id)
+                        ? "courses"
+                        : "enroll"
+                    }/${course._id}`
+                  : `/iLearn/admin/management/courses/${course._id}`
+              }
               key={course._id + " " + index}
               className="shrink-0 w-64 bg-white dark:bg-white/5 shadow-md rounded-lg overflow-hidden border border-gray-200  dark:border-white/60 hover:shadow-lg cursor-pointer dark:hover:border-white flex flex-col"
             >
