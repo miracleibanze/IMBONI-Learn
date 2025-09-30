@@ -74,7 +74,7 @@ const PopularCourses: FC<{ session: User }> = ({ session }) => {
           top4Courses?.data.map((course, index) => (
             <Link
               href={
-                session.role === "admin"
+                session.role !== "admin"
                   ? `/iLearn/${
                       (currentUser.user?.myCourses ?? []).includes(course._id)
                         ? "courses"
