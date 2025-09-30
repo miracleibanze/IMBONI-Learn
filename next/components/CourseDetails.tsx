@@ -68,8 +68,9 @@ const CourseDetails: FC = () => {
   const [error, setError] = useState<string | null>(null);
 
   const hasPrice = data?.price && data.price > 0 ? true : false;
-  const createdCourse = user?.createdCourses.includes(data?._id || "");
-  const enrolled = user?.myCourses.includes(data?._id || "");
+  const createdCourse =
+    user?.createdCourses && user?.createdCourses.includes(data?._id || "");
+  const enrolled = user?.myCourses && user?.myCourses.includes(data?._id || "");
   const enrolledProgress = user?.progress.find(
     (course) => course.courseId === courseId
   );
