@@ -33,9 +33,11 @@ import {
 } from "@/redux/slices/navigationSlice";
 import React, { FC, useEffect } from "react";
 import { initializeLanguage } from "@/redux/slices/languageSlice";
+import { authOptions } from "@/lib/authOptions";
 
 const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
+  const { data: session } = useSession();
   return (
     <html lang="en">
       <head>
@@ -95,7 +97,21 @@ const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
       >
         <Provider store={store}>
           <SessionProvider>
-            <MainLayout>{children}</MainLayout>
+            <MainLayout>
+              {children}
+              {((session?.user?.role &&
+                ["instructor", "admin"].includes(session.user.role)) ||
+                session?.user.role === "pro" ||
+                pathname === "/") && (
+                <script
+                  id="messenger-widget-b"
+                  src="https://cdn.botpenguin.com/website-bot.js"
+                  defer
+                >
+                  68dee1b28a11ee86aac00355,68dee0935e9c4c6ce037881a
+                </script>
+              )}
+            </MainLayout>
           </SessionProvider>
         </Provider>
       </body>

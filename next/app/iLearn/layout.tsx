@@ -151,13 +151,6 @@ const DashLayout = ({ children }: { children: React.ReactNode }) => {
       >
         {children}
       </div>
-      <script
-        id="messenger-widget-b"
-        src="https://cdn.botpenguin.com/website-bot.js"
-        defer
-      >
-        68dee1b28a11ee86aac00355,68dee0935e9c4c6ce037881a
-      </script>
     </>
   );
 };
