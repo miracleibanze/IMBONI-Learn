@@ -5,13 +5,13 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   fetchCoursesCreated,
   fetchMyCourses,
-} from "@redux/slices/coursesSlice";
-import { AppDispatch, RootState } from "@redux/store";
+} from "@/redux/slices/coursesSlice";
+import { AppDispatch, RootState } from "@/redux/store";
 import { FC, useEffect, useState } from "react";
-import { CourseCard, EnrolledCourseCard } from "@components/CourseCards";
-import { CourseCardSkeleton } from "@components/designs/Skeletons";
+import { CourseCard, EnrolledCourseCard } from "@/components/CourseCards";
+import { CourseCardSkeleton } from "@/components/designs/Skeletons";
 import Link from "next/link";
-import ErrorBox from "@components/ErrorBox";
+import ErrorBox from "@/components/ErrorBox";
 import { usePathname } from "next/navigation";
 import { useTranslation } from "@/hooks/useTranslation";
 

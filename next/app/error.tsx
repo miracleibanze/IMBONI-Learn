@@ -1,8 +1,8 @@
 "use client";
 
-import { OopsImage } from "@assets";
-import ErrorBox from "@components/ErrorBox";
-import { PingColors } from "@components/PageUnavailable";
+import { OopsImage } from "@/assets";
+import ErrorBox from "@/components/ErrorBox";
+import { PingColors } from "@/components/PageUnavailable";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { FC, useEffect } from "react";

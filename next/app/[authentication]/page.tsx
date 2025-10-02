@@ -9,14 +9,14 @@ import {
   useSearchParams,
 } from "next/navigation";
 import Image from "next/image";
-import Login from "@components/Login";
-import Register from "@components/Register";
-import PopupModal from "@components/designs/PopupModal";
+import Login from "@/components/Login";
+import Register from "@/components/Register";
+import PopupModal from "@/components/designs/PopupModal";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
-import { LoadingCircle, LoadingIcon } from "@app/loading";
-import ErrorBox from "@components/ErrorBox";
+import { AppDispatch, RootState } from "@/redux/store";
+import { LoadingCircle, LoadingIcon } from "@/app/loading";
+import ErrorBox from "@/components/ErrorBox";
 import { ArrowLeft } from "lucide-react";
 
 const MOCK_USERS = [
@@ -73,7 +73,7 @@ export default function Page() {
   // }, [dispatch, pathname, session?.user._id]);
 
   return (
-    <section className="w-full flex flex-col bg-gray-900 text-black">
+    <section className="w-full flex flex-col bg-gray-950 text-black">
       {/* Navbar */}
       <nav className="fixed top-0 right-0 left-0 z-[9999] bg-gradient-to-br from-sky-700 to-indigo-700 shadow-sm p-2 flex items-center justify-between px-6">
         <Image

@@ -5,12 +5,12 @@ import { X, CheckCircle2, Code2, XCircle, CheckCheck } from "lucide-react";
 import {
   MutableAssignment,
   setSubmittedAssignments,
-} from "@redux/slices/assignmentsSlice";
+} from "@/redux/slices/assignmentsSlice";
 import axios from "axios";
 import { useSession } from "next-auth/react";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
-import { useTranslation } from "@hooks/useTranslation";
+import { AppDispatch, RootState } from "@/redux/store";
+import { useTranslation } from "@/hooks/useTranslation";
 
 interface AssignmentDetailProps {
   assignment: MutableAssignment;

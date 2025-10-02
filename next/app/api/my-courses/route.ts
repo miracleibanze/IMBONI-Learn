@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
-import { Course } from "@lib/models/Course";
-import { connectDB } from "@lib/db";
-import User from "@lib/models/User";
-import { UserType } from "@type/User";
+import { Course } from "@/lib/models/Course";
+import { connectDB } from "@/lib/db";
+import User from "@/lib/models/User";
+import { UserType } from "@/type/User";
 import mongoose, { Types } from "mongoose";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@lib/authOptions";
+import { authOptions } from "@/lib/authOptions";
 
 export async function GET(request: Request) {
   try {
@@ -35,7 +35,7 @@ export async function GET(request: Request) {
         { $nor: [{ instructor: myId }] },
       ],
     })
-      .select("title description tags plan category status price")
+      .select("title description students status createdAt plan price tags")
       .exec();
 
     // console.log("This is the length of my courses: ", courses.length);
@@ -84,7 +84,7 @@ export async function POST(request: Request) {
     const courses = await Course.find({
       _id: { $nin: user.myCourses }, // Use $nin to exclude multiple IDs
     })
-      .select("title description tags students price plan category status")
+      .select("title description students status createdAt plan price tags")
       .exec();
 
     // console.log("Number of courses found:", courses.length);

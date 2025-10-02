@@ -9,7 +9,7 @@ import {
   staggerContainer,
   textVariant,
   zoomIn,
-} from "@components/UI/Framer";
+} from "@/components/UI/Framer";
 
 const ContactPage: FC = () => {
   const { t } = useTranslation("home");

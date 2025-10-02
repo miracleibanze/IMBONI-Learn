@@ -2,17 +2,17 @@
 
 import { FC, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState, AppDispatch } from "@redux/store";
+import { RootState, AppDispatch } from "@/redux/store";
 import {
   fetchJoinRequests,
   removeConfirmedRequest,
-} from "@redux/slices/requestsSlice";
+} from "@/redux/slices/requestsSlice";
 import { usePathname } from "next/navigation";
 import { User } from "lucide-react";
 import Image from "next/image";
-import { LineSkeleton } from "@components/designs/Skeletons";
+import { LineSkeleton } from "@/components/designs/Skeletons";
 import axios from "axios";
-import ErrorBox from "@components/ErrorBox";
+import ErrorBox from "@/components/ErrorBox";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {

@@ -2,8 +2,8 @@
 
 import { FC, useEffect } from "react";
 import { useSelector } from "react-redux";
-import { RootState } from "@redux/store";
-import { joinRoom } from "@lib/socket";
+import { RootState } from "@/redux/store";
+import { joinRoom } from "@/lib/socket";
 
 const SocketJoiner: FC = () => {
   const { user } = useSelector((state: RootState) => state.user);

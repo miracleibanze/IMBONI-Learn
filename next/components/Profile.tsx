@@ -1,7 +1,7 @@
 "use client";
 
 import { FC, useEffect, useState } from "react";
-import { UserType } from "@type/User";
+import { UserType } from "@/type/User";
 import {
   Bar,
   BarChart,
@@ -16,12 +16,12 @@ import {
 } from "recharts";
 import { usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 import { useSession } from "next-auth/react";
 import {
   fetchCoursesCreated,
   fetchMyCourses,
-} from "@redux/slices/coursesSlice";
+} from "@/redux/slices/coursesSlice";
 import {
   Shield,
   BookOpen,

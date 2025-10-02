@@ -20,7 +20,13 @@ export interface UserType {
     courseId: string;
     courseName: string;
     completedModules: number;
+    completedModulesIds: string[];
     totalModules: number;
+    lastAccessedModule: number;
+    completedModuleQuizzes?: {
+      moduleId: string;
+      score: number;
+    }[];
     lastAccessed: Date;
   }>;
   quizzes: Array<{

@@ -2,11 +2,11 @@
 
 import { FC, useEffect, useState } from "react";
 import Link from "next/link";
-import CourseForm from "@components/instructor/Course";
-import AnnouncementForm from "@components/instructor/Announcement";
-import AssignmentForm from "@components/instructor/Assignment";
+import CourseForm from "@/components/instructor/Course";
+import AnnouncementForm from "@/components/instructor/Announcement";
+import AssignmentForm from "@/components/instructor/Assignment";
 import { useSearchParams } from "next/navigation";
-import { useTranslation } from "@hooks/useTranslation";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {
   const { t } = useTranslation("createContent"); // ✅ Use namespace

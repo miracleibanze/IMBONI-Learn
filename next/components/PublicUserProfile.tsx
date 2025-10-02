@@ -1,7 +1,7 @@
 "use client";
 
 import { FC } from "react";
-import { UserType } from "@type/User";
+import { UserType } from "@/type/User";
 import {
   PieChart,
   Pie,

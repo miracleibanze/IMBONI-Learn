@@ -10,8 +10,8 @@ import {
 import { FC, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { signIn, useSession } from "next-auth/react";
-import PopupModal from "@components/designs/PopupModal";
-import { AppDispatch, RootState } from "@redux/store";
+import PopupModal from "@/components/designs/PopupModal";
+import { AppDispatch, RootState } from "@/redux/store";
 import {
   addGeneralNotification,
   clearAllNotifications,
@@ -19,10 +19,10 @@ import {
   removeOneNotification,
   removeSystemNotification,
   removeSystemNotifications,
-} from "@redux/slices/NotificationsSlice";
+} from "@/redux/slices/NotificationsSlice";
 import Link from "next/link";
 import { useTranslation } from "@/hooks/useTranslation";
-import { useUpdateUser } from "@hooks/useUpdateUser";
+import { useUpdateUser } from "@/hooks/useUpdateUser";
 
 interface NotificationPopupProps {
   closePopup: () => void;

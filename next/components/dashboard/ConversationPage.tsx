@@ -3,13 +3,13 @@
 import { FC, useEffect, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 import axios from "axios";
-import { MessageType } from "@type/MessageType";
-import { removeUnreadMessage } from "@redux/slices/NotificationsSlice";
+import { MessageType } from "@/type/MessageType";
+import { removeUnreadMessage } from "@/redux/slices/NotificationsSlice";
 import { ChevronsDown } from "lucide-react";
-import ErrorBox from "@components/ErrorBox";
-import { LoadingBar } from "@app/loading";
+import ErrorBox from "@/components/ErrorBox";
+import { LoadingBar } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation"; // ✅ Translation hook
 
 const ConversationPage: FC = () => {

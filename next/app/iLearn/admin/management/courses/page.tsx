@@ -2,16 +2,16 @@
 
 import { FC, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState, AppDispatch } from "@redux/store";
+import { RootState, AppDispatch } from "@/redux/store";
 import {
   fetchDraftCourses,
   fetchPublishedCourses,
-} from "@redux/slices/coursesSlice";
+} from "@/redux/slices/coursesSlice";
 import Link from "next/link";
-import ErrorBox from "@components/ErrorBox";
+import ErrorBox from "@/components/ErrorBox";
 import axios from "axios";
-import { LoadingCircle } from "@app/loading";
-import { useTranslation } from "@hooks/useTranslation";
+import { LoadingCircle } from "@/app/loading";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {
   const courseStatuses = ["Published", "Draft"];

@@ -1,8 +1,8 @@
 "use client";
 
-import { IAnswerQuestion } from "@lib/models/Answers";
+import { IAnswerQuestion } from "@/lib/models/Answers";
 import { createSlice, PayloadAction, createAsyncThunk } from "@reduxjs/toolkit";
-import { IAssignment } from "@type/Assignment"; // Your original IAssignment
+import { IAssignment } from "@/type/Assignment"; // Your original IAssignment
 import axios from "axios";
 import { User } from "next-auth";
 

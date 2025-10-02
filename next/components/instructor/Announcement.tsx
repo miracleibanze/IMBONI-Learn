@@ -3,10 +3,10 @@
 import React, { FC, useEffect, useState } from "react";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 import { usePathname, useRouter } from "next/navigation";
-import { fetchCoursesCreated } from "@redux/slices/coursesSlice";
-import { fetchAnnouncements } from "@redux/slices/announcementsSlice";
+import { fetchCoursesCreated } from "@/redux/slices/coursesSlice";
+import { fetchAnnouncements } from "@/redux/slices/announcementsSlice";
 import { useSession } from "next-auth/react";
 import { useTranslation } from "@/hooks/useTranslation";
 

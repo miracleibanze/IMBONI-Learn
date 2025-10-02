@@ -2,8 +2,8 @@ import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { connectDB } from "@/lib/db";
 import { Course, Chapter } from "@/lib/models/Course";
-import User from "@lib/models/User";
-import { authOptions } from "@lib/authOptions";
+import User from "@/lib/models/User";
+import { authOptions } from "@/lib/authOptions";
 
 export async function POST(req: Request) {
   try {

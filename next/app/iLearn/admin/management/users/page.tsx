@@ -2,12 +2,12 @@
 
 import { FC, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState, AppDispatch } from "@redux/store";
-import { fetchStudents, fetchTeachers } from "@redux/slices/userSlice";
+import { RootState, AppDispatch } from "@/redux/store";
+import { fetchStudents, fetchTeachers } from "@/redux/slices/userSlice";
 import Link from "next/link";
-import ErrorBox from "@components/ErrorBox";
-import { LoadingCircle } from "@app/loading";
-import { useTranslation } from "@hooks/useTranslation";
+import ErrorBox from "@/components/ErrorBox";
+import { LoadingCircle } from "@/app/loading";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {
   const { t } = useTranslation("UsersAdminPage");

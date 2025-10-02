@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import "./globals.css";
 import dynamic from "next/dynamic";
 
-const Navbar = dynamic(() => import("@components/Navbar"), {
+const Navbar = dynamic(() => import("@/components/Navbar"), {
   loading: () => (
     <div className="py-1 px-3">
       <div
@@ -14,7 +14,7 @@ const Navbar = dynamic(() => import("@components/Navbar"), {
   ),
 });
 
-const Sidebar = dynamic(() => import("@components/Sidebar"), {
+const Sidebar = dynamic(() => import("@/components/Sidebar"), {
   loading: () => (
     <div className="w-full bg-lightPrimary dark:bg-darkPrimary text-white h-screen py-4 flex flex-col justify-between dark:border-r border-white/50 transition-all duration-300 ease-in-out absolute sm:relative z-[999] max-w-56 max-md:hidden">
       Loading...
@@ -23,16 +23,16 @@ const Sidebar = dynamic(() => import("@components/Sidebar"), {
 });
 
 import { Provider } from "react-redux";
-import { AppDispatch, store } from "@redux/store";
+import { AppDispatch, store } from "@/redux/store";
 import { SessionProvider, useSession } from "next-auth/react";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "@redux/store";
+import { RootState } from "@/redux/store";
 import {
   setNavigationState,
   toggleNavigation,
-} from "@redux/slices/navigationSlice";
+} from "@/redux/slices/navigationSlice";
 import React, { FC, useEffect } from "react";
-import { initializeLanguage } from "@redux/slices/languageSlice";
+import { initializeLanguage } from "@/redux/slices/languageSlice";
 
 const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
@@ -89,8 +89,8 @@ const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
       <body
         className={`w-full ${
           !pathname.startsWith("/iLearn")
-            ? "!bg-gray-900 !text-white"
-            : "dark:bg-white/5/90 bg-zinc-100 dark:bg-gray-900 text-black dark:text-zinc-200 mx-auto"
+            ? "!bg-gray-950 !text-white"
+            : "dark:bg-white/5/90 bg-zinc-100 dark:bg-gray-950 text-black dark:text-zinc-200 mx-auto"
         }`}
       >
         <Provider store={store}>
@@ -171,8 +171,8 @@ const MainLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
     <div
       className={`w-full ${
         isStart
-          ? "!bg-gray-900 !text-white"
-          : "flex dark:bg-gray-900 bg-zinc-100 "
+          ? "!bg-gray-950 !text-white"
+          : "flex dark:bg-gray-950 bg-zinc-100 "
       }`}
     >
       {showNavbar && <Navbar user={session?.user?.name} />}

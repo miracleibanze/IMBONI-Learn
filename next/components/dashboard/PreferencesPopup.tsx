@@ -1,16 +1,16 @@
 "use client";
 
-import { SideBarBackgounds } from "@features/constants";
-import { useTranslation } from "@hooks/useTranslation";
-import themePresets, { ThemeName } from "@lib/ThemePresets";
+import { SideBarBackgounds } from "@/features/constants";
+import { useTranslation } from "@/hooks/useTranslation";
+import themePresets, { ThemeName } from "@/lib/ThemePresets";
 import { FC, useState } from "react";
 import { Check, ChevronRight, Languages, Moon, Sun } from "lucide-react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
-import { setLanguage } from "@redux/slices/languageSlice";
-import { updateUserField } from "@redux/slices/userSlice";
-import { AppDispatch, RootState } from "@redux/store";
+import { setLanguage } from "@/redux/slices/languageSlice";
+import { updateUserField } from "@/redux/slices/userSlice";
+import { AppDispatch, RootState } from "@/redux/store";
 
 interface PreferencesPopupProps {
   closePopup: () => void;

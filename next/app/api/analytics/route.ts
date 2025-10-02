@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "@lib/db";
-import { Course } from "@lib/models/Course";
-import User from "@lib/models/User";
-import { Assignment } from "@lib/models/Assignment";
+import { connectDB } from "@/lib/db";
+import { Course } from "@/lib/models/Course";
+import User from "@/lib/models/User";
+import { Assignment } from "@/lib/models/Assignment";
 
 export async function GET(req: Request) {
   await connectDB();

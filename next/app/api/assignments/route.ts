@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { connectDB } from "@lib/db";
+import { connectDB } from "@/lib/db";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@lib/authOptions";
-import { Course } from "@lib/models/Course";
-import { Assignment } from "@lib/models/Assignment";
+import { authOptions } from "@/lib/authOptions";
+import { Course } from "@/lib/models/Course";
+import { Assignment } from "@/lib/models/Assignment";
 import { Types } from "mongoose";
-import User from "@lib/models/User";
+import User from "@/lib/models/User";
 
 export async function GET(req: Request) {
   await connectDB();

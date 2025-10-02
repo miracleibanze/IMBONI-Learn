@@ -1,25 +1,25 @@
 "use client";
 
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 import { useEffect, useState } from "react";
 import {
   fetchpendingAssignments,
   MutableAssignment,
   setSubmittedAssignments,
-} from "@redux/slices/assignmentsSlice";
-import { LineSkeleton } from "@components/designs/Skeletons";
+} from "@/redux/slices/assignmentsSlice";
+import { LineSkeleton } from "@/components/designs/Skeletons";
 import Image from "next/image";
 import { CheckCheck, UserCircle2Icon } from "lucide-react";
 import Link from "next/link";
-import AssignmentDetailModal from "@components/dashboard/AssignmentDetail";
+import AssignmentDetailModal from "@/components/dashboard/AssignmentDetail";
 import { usePathname, useRouter } from "next/navigation";
-import ErrorBox from "@components/ErrorBox";
-import PopupModal from "@components/designs/PopupModal";
+import ErrorBox from "@/components/ErrorBox";
+import PopupModal from "@/components/designs/PopupModal";
 import axios from "axios";
-import { IAnswer } from "@lib/models/Answers";
-import { LoadingBar } from "@app/loading";
-import Container from "@components/designs/Container";
+import { IAnswer } from "@/lib/models/Answers";
+import { LoadingBar } from "@/app/loading";
+import Container from "@/components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {

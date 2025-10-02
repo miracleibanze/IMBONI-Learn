@@ -1,5 +1,5 @@
 import mongoose, { Schema } from "mongoose";
-import { Course } from "@lib/models/Course"; // Ensure Course is imported
+import { Course } from "@/lib/models/Course"; // Ensure Course is imported
 
 const UserSchema = new Schema(
   {
@@ -38,7 +38,15 @@ const UserSchema = new Schema(
         }, // Reference to Course
         courseName: { type: String, required: true }, // Number of completed modules
         completedModules: { type: Number, default: 0 }, // Number of completed modules
+        completedModulesIds: [{ type: String }],
         totalModules: { type: Number, required: true }, // Total modules in the course
+        lastAccessedModule: { type: Number },
+        completedModuleQuizzes: [
+          {
+            moduleId: { type: String },
+            score: { type: Number },
+          },
+        ],
         lastAccessed: { type: Date, default: Date.now() }, // Last accessed date
       },
     ],
@@ -51,9 +59,11 @@ const UserSchema = new Schema(
         completed: { type: Boolean, default: false },
       },
     ],
-    myCourses: [{ type: Schema.Types.ObjectId, ref: "Course" }], // Array of enrolled courses
-    createdCourses: [{ type: Schema.Types.ObjectId, ref: "Course" }], // Array of enrolled courses
-    joinRequests: [{ type: Schema.Types.ObjectId, ref: "JoinRequest" }], // Array of enrolled courses
+    myCourses: [{ type: Schema.Types.ObjectId, ref: "Course" }],
+    createdCourses: [{ type: Schema.Types.ObjectId, ref: "Course" }],
+    completedChapters: [{ type: Schema.Types.ObjectId, ref: "Chapter" }],
+
+    joinRequests: [{ type: Schema.Types.ObjectId, ref: "JoinRequest" }],
   },
   { timestamps: true }
 );
@@ -63,7 +73,7 @@ UserSchema.methods.updateProgress = async function (
   courseId: mongoose.Types.ObjectId,
   completedModules: number
 ) {
-  const course = await Course.findById(courseId);
+  const course = await Course.findById(courseId).select("chapters").exec();
   if (!course) {
     throw new Error("Course not found");
   }

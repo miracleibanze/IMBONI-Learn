@@ -1,8 +1,8 @@
 "use client";
 
-import { DetailedCourseDocument } from "@lib/models/Course";
+import { DetailedCourseDocument } from "@/lib/models/Course";
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { UserType } from "@type/User"; // Import the simplified UserType
+import { UserType } from "@/type/User"; // Import the simplified UserType
 import axios from "axios";
 
 // Define the initial state

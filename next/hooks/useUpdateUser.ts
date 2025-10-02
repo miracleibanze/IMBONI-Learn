@@ -3,7 +3,7 @@ import { signIn } from "next-auth/react";
 import { useDispatch } from "react-redux";
 import { AppDispatch } from "@/redux/store";
 import { updateUserInfo } from "@/redux/slices/userSlice";
-import { UserType } from "@type/User";
+import { UserType } from "@/type/User";
 
 export const useUpdateUser = () => {
   const dispatch = useDispatch<AppDispatch>();

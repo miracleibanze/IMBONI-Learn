@@ -1,15 +1,15 @@
 "use client";
 
-import { LoadingIcon } from "@app/loading";
-import formatNumber from "@features/formatNumber";
-import { useTranslation } from "@hooks/useTranslation";
+import { LoadingIcon } from "@/app/loading";
+import formatNumber from "@/features/formatNumber";
+import { useTranslation } from "@/hooks/useTranslation";
 import { FC, useEffect } from "react";
 import { BookOpen, DollarSign, Users, Workflow } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchAnalytics } from "@redux/slices/AnalyticsSlice";
-import { AppDispatch, RootState } from "@redux/store";
-import Link from "@node_modules/next/link";
+import { fetchAnalytics } from "@/redux/slices/AnalyticsSlice";
+import { AppDispatch, RootState } from "@/redux/store";
+import Link from "@/node_modules/next/link";
 
 export const DashboardAnalytics: FC = () => {
   const { t } = useTranslation();

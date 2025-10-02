@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import { Course } from "@lib/models/Course";
-import { connectDB } from "@lib/db";
+import { Course } from "@/lib/models/Course";
+import { connectDB } from "@/lib/db";
 
 export async function GET(req: Request) {
   await connectDB();
@@ -22,7 +22,7 @@ export async function GET(req: Request) {
         $or: [{ title: { $regex: regex } }, { description: { $regex: regex } }],
       })
         .populate("instructor", "name picture email") // Optional
-        .select("-chapters")
+        .select("title description students status createdAt plan price tags")
         .skip(skip)
         .limit(limit);
 
@@ -161,8 +161,8 @@ export async function POST() {
 }
 
 // import { NextResponse } from "next/server";
-// import { Course } from "@lib/models/Course";
-// import { connectDB } from "@lib/db";
+// import { Course } from "@/lib/models/Course";
+// import { connectDB } from "@/lib/db";
 
 // export async function GET(req: Request) {
 //   await connectDB();

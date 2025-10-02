@@ -1,8 +1,8 @@
 "use client";
 
-import Contacts from "@components/hero/Contacts";
-import HeroCourses from "@components/hero/Courses";
-import Home from "@components/hero/Home";
+import Contacts from "@/components/hero/Contacts";
+import HeroCourses from "@/components/hero/Courses";
+import Home from "@/components/hero/Home";
 import { HomeIcon } from "lucide-react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";

@@ -3,8 +3,8 @@
 import { X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import React, { FC } from "react";
-import { dropIn } from "@components/UI/Framer";
-import { usePathname } from "@node_modules/next/navigation";
+import { dropIn } from "@/components/UI/Framer";
+import { usePathname } from "@/node_modules/next/navigation";
 
 interface PopupProps {
   children: React.ReactNode;

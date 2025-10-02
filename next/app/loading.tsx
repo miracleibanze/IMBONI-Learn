@@ -33,7 +33,7 @@ export const LoadingIcon: FC<{ className?: string }> = ({ className }) => (
 
 // Fullscreen Loading Circle
 export const LoadingCircle: FC = () => (
-  <div className="fixed inset-0 flex items-center justify-center bg-gray-900 bg-opacity-90 z-[9999]">
+  <div className="fixed inset-0 flex items-center justify-center bg-gray-950 bg-opacity-90 z-[9999]">
     <div className="relative w-40 h-40 transform-style-3d perspective-500 rotate-x-60">
       <div className="absolute w-full h-full border-t-8 border-primary rounded-full circle-animate-1 shadow-glow-primary"></div>
       <div className="absolute w-full h-full border-t-8 border-secondary rounded-full circle-animate-2 shadow-glow-secondary"></div>

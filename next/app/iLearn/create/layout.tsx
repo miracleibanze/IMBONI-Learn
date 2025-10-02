@@ -3,7 +3,7 @@
 import React, { FC, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { notFound, usePathname } from "next/navigation";
-import Container from "@components/designs/Container";
+import Container from "@/components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const CreateLayout = ({ children }: { children: React.ReactNode }) => {

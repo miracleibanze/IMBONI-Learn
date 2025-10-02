@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
-import { Content } from "@lib/models/Content";
+import { Content } from "@/lib/models/Content";
 
 export async function GET(
   req: NextRequest,

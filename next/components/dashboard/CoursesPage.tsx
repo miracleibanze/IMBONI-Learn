@@ -2,15 +2,15 @@
 
 import { useSession } from "next-auth/react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchCoursesToEnroll } from "@redux/slices/coursesSlice";
-import { AppDispatch, RootState } from "@redux/store";
+import { fetchCoursesToEnroll } from "@/redux/slices/coursesSlice";
+import { AppDispatch, RootState } from "@/redux/store";
 import { FC, useEffect } from "react";
-import { CourseCardSkeleton } from "@components/designs/Skeletons";
+import { CourseCardSkeleton } from "@/components/designs/Skeletons";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import ErrorBox from "@components/ErrorBox";
-import { useTranslation } from "@hooks/useTranslation";
-import { CourseCard } from "@components/CourseCards";
+import ErrorBox from "@/components/ErrorBox";
+import { useTranslation } from "@/hooks/useTranslation";
+import { CourseCard } from "@/components/CourseCards";
 
 const CoursesPage: FC = () => {
   const { t } = useTranslation("CoursesPage");

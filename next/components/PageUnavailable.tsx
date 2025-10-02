@@ -1,7 +1,7 @@
 "use client";
 
-import { OopsImage } from "@assets";
-import ErrorBox from "@components/ErrorBox";
+import { OopsImage } from "@/assets";
+import ErrorBox from "@/components/ErrorBox";
 import Image from "next/image";
 import { useTranslation } from "@/hooks/useTranslation";
 import { FC } from "react";

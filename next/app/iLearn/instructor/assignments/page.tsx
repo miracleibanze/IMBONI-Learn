@@ -2,20 +2,20 @@
 
 import { FC, useEffect, useState } from "react";
 import axios from "axios";
-import { IAnswer } from "@lib/models/Answers";
+import { IAnswer } from "@/lib/models/Answers";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 import { usePathname, useSearchParams } from "next/navigation";
-import { fetchCoursesCreated } from "@redux/slices/coursesSlice";
+import { fetchCoursesCreated } from "@/redux/slices/coursesSlice";
 import {
   fetchCreatedAssignments,
   MutableAssignment,
-} from "@redux/slices/assignmentsSlice";
+} from "@/redux/slices/assignmentsSlice";
 import { ArrowLeft, ChevronRight, Clock12, PlusIcon } from "lucide-react";
-import PopupModal from "@components/designs/PopupModal";
+import PopupModal from "@/components/designs/PopupModal";
 import Link from "next/link";
-import Container from "@components/designs/Container";
-import { LoadingBar, LoadingCircle } from "@app/loading";
+import Container from "@/components/designs/Container";
+import { LoadingBar, LoadingCircle } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {

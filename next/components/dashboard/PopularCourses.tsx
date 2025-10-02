@@ -1,15 +1,15 @@
 "use client";
 
-import { CourseCard } from "@components/CourseCards";
-import { CourseCardSkeleton } from "@components/designs/Skeletons";
+import { CourseCard } from "@/components/CourseCards";
+import { CourseCardSkeleton } from "@/components/designs/Skeletons";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchTop4Courses } from "@redux/slices/coursesSlice";
-import { AppDispatch, RootState } from "@redux/store";
+import { fetchTop4Courses } from "@/redux/slices/coursesSlice";
+import { AppDispatch, RootState } from "@/redux/store";
 import { User } from "next-auth";
 import { FC, useEffect } from "react";
-import { useTranslation } from "@hooks/useTranslation";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const PopularCourses: FC<{ session: User }> = ({ session }) => {
   const { t } = useTranslation("PopularCourses");

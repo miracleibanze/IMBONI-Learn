@@ -17,7 +17,7 @@ import {
   LineChart,
 } from "recharts";
 import { Star } from "lucide-react";
-import { useTranslation } from "@hooks/useTranslation";
+import { useTranslation } from "@/hooks/useTranslation";
 
 interface CourseStatusProps {
   published: number;

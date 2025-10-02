@@ -15,23 +15,25 @@ import {
   UserCircle2Icon,
 } from "lucide-react";
 
-import Error from "@app/error";
-import GoBack from "@components/GoBack";
-import PopupModal from "@components/designs/PopupModal";
-import { CourseDetailsSkeleton } from "@components/designs/Skeletons";
-import { LoadingCircle } from "@app/loading";
+import Error from "@/app/error";
+import GoBack from "@/components/GoBack";
+import PopupModal from "@/components/designs/PopupModal";
+import { CourseDetailsSkeleton } from "@/components/designs/Skeletons";
+import { LoadingCircle } from "@/app/loading";
 import {
   fetchDetailedCourse,
   toggleCourseStatus,
-} from "@redux/slices/coursesSlice";
-import { updateUserField } from "@redux/slices/userSlice";
-import { AppDispatch, RootState } from "@redux/store";
-import { pcBook2 } from "@assets";
+} from "@/redux/slices/coursesSlice";
+import { updateUserField } from "@/redux/slices/userSlice";
+import { AppDispatch, RootState } from "@/redux/store";
+import { pcBook2 } from "@/assets";
 import { useTranslation } from "@/hooks/useTranslation";
-import Container from "@components/designs/Container";
-import { Progress } from "@components/UI/CoursesElements";
-import CourseAnalytics from "@components/CourseAnalytics";
-import CourseModerate from "@components/CourseModerate";
+import Container from "@/components/designs/Container";
+import { Progress } from "@/components/UI/CoursesElements";
+import CourseAnalytics from "@/components/CourseAnalytics";
+import CourseModerate from "@/components/CourseModerate";
+import CourseStudy from "@/components/CourseStudy";
+import { UserType } from "@/type/User";
 
 const CourseDetails: FC = () => {
   const { t } = useTranslation("courseDetails");
@@ -43,6 +45,8 @@ const CourseDetails: FC = () => {
     return <CourseAnalytics courseId={courseId} />;
   if (courseId && redirect === "moderate")
     return <CourseModerate courseId={courseId} />;
+  if (courseId && redirect === "study")
+    return <CourseStudy courseId={courseId} />;
 
   const router = useRouter();
   const pathname = usePathname();
@@ -72,7 +76,7 @@ const CourseDetails: FC = () => {
     user?.createdCourses && user?.createdCourses.includes(data?._id || "");
   const enrolled = user?.myCourses && user?.myCourses.includes(data?._id || "");
   const enrolledProgress = user?.progress.find(
-    (course) => course.courseId === courseId
+    (course: any) => course.courseId === courseId
   );
 
   useEffect(() => {
@@ -190,7 +194,7 @@ const CourseDetails: FC = () => {
                 </p>
 
                 <div className="mt-4 flex flex-wrap gap-2">
-                  {data?.tags.map((tag) => (
+                  {data?.tags.map((tag: string) => (
                     <span
                       key={tag}
                       className="px-3 py-1 bg-primary text-white rounded-full text-sm cursor-pointer"
@@ -417,7 +421,7 @@ const CourseDetails: FC = () => {
                         <div className="flex flex-wrap gap-4 border border-zinc-400 dark:border-white/30 p-3 rounded-md">
                           {data?.participants &&
                           data?.participants?.length > 0 ? (
-                            data.participants.map((user) => (
+                            data.participants.map((user: Partial<UserType>) => (
                               <div
                                 key={user._id}
                                 className="flex items-center gap-3 rounded-xl hover:bg-zinc-300 dark:hover:bg-white/20 shadow border border-zinc-300 dark:border-white/20 shadow-black dark:shadow-lightPrimary p-4 w-full sm:w-[calc(50%-0.5rem)] lg:w-[calc(33%-0.75rem)] flex-shrink-0"
@@ -426,7 +430,7 @@ const CourseDetails: FC = () => {
                                   {user.picture ? (
                                     <Image
                                       src={user.picture}
-                                      alt={user.name}
+                                      alt={user.name || "prof"}
                                       width={48}
                                       height={48}
                                       className="object-cover w-full h-full flex-shrink-0"
@@ -436,7 +440,7 @@ const CourseDetails: FC = () => {
                                   )}
                                 </div>
                                 <div>
-                                  <h3 className="font-semibold text-gray-900 dark:text-white line-clamp-2">
+                                  <h3 className="font-semibold text-gray-950 dark:text-white line-clamp-2">
                                     {user.name}
                                   </h3>
                                   <p className="text-sm text-gray-600 dark:text-zinc-300 line-clamp-2">

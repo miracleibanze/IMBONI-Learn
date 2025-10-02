@@ -1,8 +1,8 @@
 // app/api/assignments/route.ts
-import { connectDB } from "@lib/db";
-import { Assignment } from "@lib/models/Assignment";
+import { connectDB } from "@/lib/db";
+import { Assignment } from "@/lib/models/Assignment";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@lib/authOptions";
+import { authOptions } from "@/lib/authOptions";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {

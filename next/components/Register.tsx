@@ -3,10 +3,10 @@
 import React, { FC, Suspense, useState } from "react";
 import { redirect, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { pcBook1 } from "@assets";
+import { pcBook1 } from "@/assets";
 import { getSession, signIn } from "next-auth/react";
-import Loading from "@app/loading";
-import { useTranslation } from "@hooks/useTranslation";
+import Loading from "@/app/loading";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const RegisterComponent: FC = () => {
   const { t } = useTranslation("Register");

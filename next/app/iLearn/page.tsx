@@ -12,22 +12,22 @@ import {
   TrendingUp,
 } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
-import { fetchAnalytics } from "@redux/slices/AnalyticsSlice";
+import { AppDispatch, RootState } from "@/redux/store";
+import { fetchAnalytics } from "@/redux/slices/AnalyticsSlice";
 
-import Announcements from "@components/dashboard/Announcements";
-import PopularCourses from "@components/dashboard/PopularCourses";
-import Assignments from "@components/dashboard/Assignments";
+import Announcements from "@/components/dashboard/Announcements";
+import PopularCourses from "@/components/dashboard/PopularCourses";
+import Assignments from "@/components/dashboard/Assignments";
 import {
   UsersDistributionChart,
   CoursesLineChart,
   CourseStatusChart,
-} from "@components/UI/Charts";
+} from "@/components/UI/Charts";
 import Link from "next/link";
 import Image from "next/image";
-import { logoEyeImage } from "@assets";
-import { useTranslation } from "@hooks/useTranslation";
-import { DashboardAnalytics } from "@components/dashboard/DashboardAnalytics";
+import { logoEyeImage } from "@/assets";
+import { useTranslation } from "@/hooks/useTranslation";
+import { DashboardAnalytics } from "@/components/dashboard/DashboardAnalytics";
 
 export default function Page() {
   const { data: session } = useSession();
@@ -151,7 +151,7 @@ export default function Page() {
     <div>
       {/* 🔹 Enhanced Header */}
       <header
-        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary to-darkPrimary dark:from-gray-800 dark:via-gray-700 dark:to-gray-900 py-6 px-4 sm:p-8 mb-8 shadow-2xl mt-6"
+        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary via-primary to-darkPrimary dark:from-gray-800 dark:via-gray-700 dark:to-gray-950 py-6 px-4 sm:p-8 mb-8 shadow-2xl mt-6"
         style={{
           background: `linear-gradient(135deg, var(--color-primary) 0%, color-mix(in srgb, var(--color-primary) 80%, transparent 20%) 50%, var(--color-darkPrimary) 100%)`,
         }}

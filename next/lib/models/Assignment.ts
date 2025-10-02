@@ -1,4 +1,4 @@
-import { IAssignment } from "@type/Assignment";
+import { IAssignment } from "@/type/Assignment";
 import mongoose, { Schema } from "mongoose";
 
 const QuestionSchema = new Schema({

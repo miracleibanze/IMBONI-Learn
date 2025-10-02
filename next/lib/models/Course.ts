@@ -1,13 +1,23 @@
 import mongoose, { Schema, Document } from "mongoose";
 
+interface ContentType {
+  type: string;
+  description: string;
+  duration?: string;
+  data: string;
+  options?: string[];
+  answer?: number;
+}
+
 export interface ChapterDocument extends Document {
+  _id: string;
   title: string;
-  content: string;
+  content: ContentType[];
   order: number;
   description: string;
 }
 
-export interface ShapterContentDocument {
+export interface ChapterContentDocument {
   title: string;
   order: number;
   description: string;
@@ -88,11 +98,21 @@ const CourseSchema = new Schema(
         description: { type: String, required: true },
         order: { type: Number, required: true },
         content: { type: Object, required: true },
+        type: { type: String },
+        data: { type: String },
       },
     ],
   },
   { timestamps: true }
 );
+
+CourseSchema.pre("save", function (next) {
+  const orders = this.chapters.map((c: any) => c.order);
+  if (new Set(orders).size !== orders.length) {
+    return next(new Error("Chapter order must be unique per course"));
+  }
+  next();
+});
 
 export const Course =
   mongoose.models.Course || mongoose.model("Course", CourseSchema);

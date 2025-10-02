@@ -1,9 +1,24 @@
 "use client";
 
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { UserType } from "@type/User"; // Import the simplified UserType
+import { UserType } from "@/type/User"; // Import the simplified UserType
 import axios from "axios";
 
+interface UpdateProgressPayload {
+  courseId: string; // ID to find the progress item
+  updatedProgress: {
+    courseName: string;
+    completedModules: number;
+    completedModulesIds: string[];
+    totalModules: number;
+    lastAccessedModule: number;
+    completedModuleQuizzes?: {
+      moduleId: string;
+      score: number;
+    }[];
+    lastAccessed: Date;
+  };
+}
 // Define the initial state
 export interface UserState {
   randomUsers: {
@@ -181,6 +196,15 @@ const userSlice = createSlice({
     setDetailedUser: (state, action: PayloadAction<UserType>) => {
       state.detailedUser.data = action.payload;
     },
+    updateProgress(state, action: PayloadAction<UpdateProgressPayload>) {
+      if (!state.user) return;
+
+      const { courseId, updatedProgress } = action.payload;
+
+      state.user.progress = state.user.progress.map((p) =>
+        p.courseId === courseId ? { ...p, ...updatedProgress } : p
+      );
+    },
   },
   extraReducers: (builder) => {
     // Fetch user
@@ -311,7 +335,8 @@ const userSlice = createSlice({
 });
 
 // Export actions
-export const { updateUserField, setDetailedUser } = userSlice.actions;
+export const { updateUserField, setDetailedUser, updateProgress } =
+  userSlice.actions;
 
 // Export the reducer
 export default userSlice.reducer;

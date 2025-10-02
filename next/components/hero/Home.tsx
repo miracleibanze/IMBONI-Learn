@@ -8,7 +8,7 @@ import {
   quickLinks,
   socials,
   testimonies,
-} from "@features/constants";
+} from "@/features/constants";
 import { motion, useInView } from "framer-motion";
 // import {
 //   fadeIn,
@@ -17,8 +17,8 @@ import { motion, useInView } from "framer-motion";
 //   zoomIn,
 //   textVariant
 // } from "@/utils";
-import ClipPath from "@assets/svgs/ClipPath";
-import Arrow from "@assets/svgs/Arrow";
+import ClipPath from "@/assets/svgs/ClipPath";
+import Arrow from "@/assets/svgs/Arrow";
 import Image from "next/image";
 import {
   featuresCard,
@@ -29,7 +29,7 @@ import {
   pcBulb,
   student,
   student3,
-} from "@assets";
+} from "@/assets";
 import { useDispatch, useSelector } from "react-redux";
 import {
   setAboutRef,
@@ -37,20 +37,20 @@ import {
   setPricingRef,
   setFeaturesRef,
   scrollToSection,
-} from "@redux/slices/refsSlice";
-import { AppDispatch, RootState } from "@redux/store";
+} from "@/redux/slices/refsSlice";
+import { AppDispatch, RootState } from "@/redux/store";
 import { usePathname, useRouter } from "next/navigation";
-import { fetchTop4Courses } from "@redux/slices/coursesSlice";
-import { CourseCardSkeleton } from "@components/designs/Skeletons";
+import { fetchTop4Courses } from "@/redux/slices/coursesSlice";
+import { CourseCardSkeleton } from "@/components/designs/Skeletons";
 import { useTranslation } from "@/hooks/useTranslation";
 import {
   fadeIn,
   staggerContainer,
   textVariant,
   zoomIn,
-} from "@components/UI/Framer";
+} from "@/components/UI/Framer";
 import Link from "next/link";
-import PopupModal from "@components/designs/PopupModal";
+import PopupModal from "@/components/designs/PopupModal";
 
 const Home: FC = () => {
   const { t } = useTranslation("home");
@@ -576,7 +576,7 @@ const Home: FC = () => {
                 whileHover={{ y: -5 }}
                 className="md:p-3 p-2 rounded-2xl knob relative shadow-xl bg-zinc-800/70 backdrop-blur-sm shadow-black/30 overflow-hidden"
               >
-                <div className="flex-1 w-full h-full bg-gray-900 md:p-4 p-2 rounded-lg flex flex-col justify-between">
+                <div className="flex-1 w-full h-full bg-gray-950 md:p-4 p-2 rounded-lg flex flex-col justify-between">
                   <div className="relative overflow-hidden rounded-2xl">
                     <Image
                       src={inst.image}

@@ -16,16 +16,16 @@ import {
   ChevronRight, // Add this icon
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import themePresets, { ThemeName } from "@lib/ThemePresets";
+import themePresets, { ThemeName } from "@/lib/ThemePresets";
 import { useDispatch, useSelector } from "react-redux";
-import { updateUserField } from "@redux/slices/userSlice";
+import { updateUserField } from "@/redux/slices/userSlice";
 import Image from "next/image";
-import { AppDispatch, RootState } from "@redux/store";
-import { SideBarBackgounds } from "@features/constants";
+import { AppDispatch, RootState } from "@/redux/store";
+import { SideBarBackgounds } from "@/features/constants";
 import Link from "next/link";
 import { useTranslation } from "@/hooks/useTranslation"; // Import translation hook
 import { setLanguage } from "@/redux/slices/languageSlice"; // Import language action
-import PreferencesPopup from "@components/dashboard/PreferencesPopup";
+import PreferencesPopup from "@/components/dashboard/PreferencesPopup";
 
 interface Props {
   closePopup: () => void;

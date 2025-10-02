@@ -1,19 +1,19 @@
 "use client";
 
-import { pcBook2 } from "@assets";
-import { CourseCardSkeleton } from "@components/designs/Skeletons";
-import { fadeIn, staggerContainer, textVariant } from "@components/UI/Framer";
-import { useTranslation } from "@hooks/useTranslation";
+import { pcBook2 } from "@/assets";
+import { CourseCardSkeleton } from "@/components/designs/Skeletons";
+import { fadeIn, staggerContainer, textVariant } from "@/components/UI/Framer";
+import { useTranslation } from "@/hooks/useTranslation";
 import { FC, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 import { motion, useInView } from "framer-motion";
 import { usePathname } from "next/navigation";
 import {
   fetchCourses,
   fetchPublishedCourses,
-} from "@redux/slices/coursesSlice";
+} from "@/redux/slices/coursesSlice";
 
 const HeroCourses: FC = () => {
   const dispatch = useDispatch<AppDispatch>();

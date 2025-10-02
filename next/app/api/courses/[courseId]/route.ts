@@ -1,9 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { Course } from "@lib/models/Course";
+import { Course } from "@/lib/models/Course";
 import mongoose from "mongoose";
-import { connectDB } from "@lib/db";
-import { authOptions } from "@lib/authOptions";
+import { connectDB } from "@/lib/db";
+import { authOptions } from "@/lib/authOptions";
 
 export async function GET(
   req: NextRequest,
@@ -107,7 +107,7 @@ export async function PATCH(
   }
 
   try {
-    const course = await Course.findById(courseId).exec();
+    const course = await Course.findById(courseId).select("status").exec();
     if (!course) {
       return NextResponse.json(
         { message: "Course not found" },

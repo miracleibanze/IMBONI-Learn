@@ -1,8 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { connectDB } from "@lib/db";
+import { connectDB } from "@/lib/db";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@lib/authOptions";
-import { Answer } from "@lib/models/Answers";
+import { authOptions } from "@/lib/authOptions";
+import { Answer } from "@/lib/models/Answers";
 
 export async function GET(
   req: NextRequest,

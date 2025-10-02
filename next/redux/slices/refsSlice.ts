@@ -1,6 +1,6 @@
 "use client";
 
-import { courses, pricingPlans } from "@features/constants";
+import { courses, pricingPlans } from "@/features/constants";
 import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 
 // Define the state shape with string identifiers (could be section names or IDs)

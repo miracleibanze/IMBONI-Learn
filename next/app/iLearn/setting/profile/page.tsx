@@ -2,12 +2,12 @@
 
 import React, { FC, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import { RootState, AppDispatch } from "@redux/store";
-import { updateUserField } from "@redux/slices/userSlice";
+import { RootState, AppDispatch } from "@/redux/store";
+import { updateUserField } from "@/redux/slices/userSlice";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { UserSquare2 } from "lucide-react";
-import Container from "@components/designs/Container";
+import Container from "@/components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {

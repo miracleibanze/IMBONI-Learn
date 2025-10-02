@@ -1,14 +1,14 @@
 "use client";
 
-import { OopsImage } from "@assets";
+import { OopsImage } from "@/assets";
 import { FC, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import themePresets, { ThemeName } from "@lib/ThemePresets";
+import themePresets, { ThemeName } from "@/lib/ThemePresets";
 import { useSelector } from "react-redux";
-import { RootState } from "@redux/store";
-import { PingColors } from "@components/PageUnavailable";
+import { RootState } from "@/redux/store";
+import { PingColors } from "@/components/PageUnavailable";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const NotFound: FC = () => {

@@ -1,13 +1,13 @@
 "use client";
 
-import Profile from "@components/Profile";
-import PublicUserProfile from "@components/PublicUserProfile";
+import Profile from "@/components/Profile";
+import PublicUserProfile from "@/components/PublicUserProfile";
 import { notFound, useParams, usePathname } from "next/navigation";
-import { fetchDetailedUser } from "@redux/slices/userSlice";
-import { AppDispatch, RootState } from "@redux/store";
+import { fetchDetailedUser } from "@/redux/slices/userSlice";
+import { AppDispatch, RootState } from "@/redux/store";
 import { FC, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { LoadingCircle } from "@app/loading";
+import { LoadingCircle } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {

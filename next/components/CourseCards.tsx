@@ -1,13 +1,13 @@
 "use client";
 
 import { FC } from "react";
-import { CourseDocument, DetailedCourseDocument } from "@lib/models/Course";
-import { UserType } from "@type/User";
+import { CourseDocument, DetailedCourseDocument } from "@/lib/models/Course";
+import { UserType } from "@/type/User";
 import Link from "next/link";
 import Image from "next/image";
 import { Crown } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { Progress } from "@components/UI/CoursesElements";
+import { Progress } from "@/components/UI/CoursesElements";
 import { useTranslation } from "@/hooks/useTranslation";
 
 interface CourseCardProps {

@@ -5,10 +5,10 @@ import { useSession } from "next-auth/react";
 import { notFound, usePathname } from "next/navigation";
 import Link from "next/link";
 import { useSelector } from "react-redux";
-import { RootState } from "@redux/store";
+import { RootState } from "@/redux/store";
 import Image from "next/image";
 import { UserSquare2 } from "lucide-react";
-import Container from "@components/designs/Container";
+import Container from "@/components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const subPages = [

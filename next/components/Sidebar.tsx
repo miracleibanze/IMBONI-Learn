@@ -6,17 +6,17 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import getLinks from "@features/SidebarLinks";
-import { SideBarBackgounds } from "@features/constants";
+import getLinks from "@/features/SidebarLinks";
+import { SideBarBackgounds } from "@/features/constants";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState } from "@redux/store";
-import { setNavigationState } from "@redux/slices/navigationSlice";
-import { logoEyeImage } from "@assets";
-import { useTranslation } from "@hooks/useTranslation";
+import { RootState } from "@/redux/store";
+import { setNavigationState } from "@/redux/slices/navigationSlice";
+import { logoEyeImage } from "@/assets";
+import { useTranslation } from "@/hooks/useTranslation";
 import dynamic from "next/dynamic";
 
 const DashboardNavbar = dynamic(
-  () => import("@components/dashboard/DashboardNavbar"),
+  () => import("@/components/dashboard/DashboardNavbar"),
   {
     loading: () => (
       <div className="fixed top-0 right-0 left-0 h-12 backdrop-blur-md z-[900]">

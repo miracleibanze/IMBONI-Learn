@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { connectDB } from "@lib/db";
-import User from "@lib/models/User";
+import { connectDB } from "@/lib/db";
+import User from "@/lib/models/User";
 
 export async function POST(req: Request) {
   try {

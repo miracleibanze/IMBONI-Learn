@@ -1,5 +1,5 @@
 import mongoose, { Schema, model, models } from "mongoose";
-import { IAnnouncement } from "@type/Announcement";
+import { IAnnouncement } from "@/type/Announcement";
 
 // Define the schema
 const AnnouncementSchema = new Schema<IAnnouncement>(

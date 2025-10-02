@@ -1,11 +1,11 @@
 "use client";
 
-import useFormattedPathSegment from "@features/useFormattedPathSegment";
+import useFormattedPathSegment from "@/features/useFormattedPathSegment";
 import { useSession } from "next-auth/react";
 import React, { FC, useEffect } from "react";
 import { redirect, usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 
 const AdminDashLayout = ({ children }: { children: React.ReactNode }) => {
   const router = useRouter();

@@ -2,8 +2,8 @@
 
 import { FC, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { RootState, AppDispatch } from "@redux/store";
-import { fetchAnalytics } from "@redux/slices/AnalyticsSlice";
+import { RootState, AppDispatch } from "@/redux/store";
+import { fetchAnalytics } from "@/redux/slices/AnalyticsSlice";
 import { notFound, usePathname } from "next/navigation";
 import { useSession } from "next-auth/react";
 import {
@@ -21,7 +21,7 @@ import {
   Clock,
   Bookmark,
 } from "lucide-react";
-import formatNumber from "@features/formatNumber";
+import formatNumber from "@/features/formatNumber";
 import {
   CourseStatusChart,
   UsersDistributionChart,
@@ -29,11 +29,11 @@ import {
   CoursesLineChart,
   StarRating,
   AssignmentChart,
-} from "@components/UI/Charts";
-import { LoadingCircle, LoadingIcon } from "@app/loading";
-import Error from "@app/error";
-import ErrorBox from "@components/ErrorBox";
-import { useTranslation } from "@hooks/useTranslation";
+} from "@/components/UI/Charts";
+import { LoadingCircle, LoadingIcon } from "@/app/loading";
+import Error from "@/app/error";
+import ErrorBox from "@/components/ErrorBox";
+import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {
   const { t } = useTranslation();

@@ -1,10 +1,10 @@
-import { connectDB } from "@lib/db";
+import { connectDB } from "@/lib/db";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import User from "@lib/models/User";
+import User from "@/lib/models/User";
 import { Types } from "mongoose";
 import bcrypt from "bcryptjs";
-import { authOptions } from "@lib/authOptions";
+import { authOptions } from "@/lib/authOptions";
 
 export async function GET(req: Request) {
   try {

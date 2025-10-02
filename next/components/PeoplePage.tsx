@@ -2,12 +2,12 @@
 
 import { useSession } from "next-auth/react";
 import { useDispatch, useSelector } from "react-redux";
-import { fetchRandomUsers } from "@redux/slices/userSlice";
-import { AppDispatch, RootState } from "@redux/store";
+import { fetchRandomUsers } from "@/redux/slices/userSlice";
+import { AppDispatch, RootState } from "@/redux/store";
 import { FC, useEffect, useState } from "react";
-import PersonCard, { PersonCardSkeleton } from "@components/PersonCard";
-import ErrorBox from "@components/ErrorBox";
-import { useTranslation } from "@hooks/useTranslation";
+import PersonCard, { PersonCardSkeleton } from "@/components/PersonCard";
+import ErrorBox from "@/components/ErrorBox";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const PeoplePage: FC = () => {
   const { t } = useTranslation("PeoplePage");

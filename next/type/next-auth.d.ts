@@ -40,6 +40,7 @@ declare module "next-auth" {
   }
 
   interface JWT {
+    _id: string;
     id: string;
     role: string;
     name: string;

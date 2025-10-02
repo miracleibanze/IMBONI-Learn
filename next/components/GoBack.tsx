@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslation } from "@hooks/useTranslation";
+import { useTranslation } from "@/hooks/useTranslation";
 import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { FC } from "react";

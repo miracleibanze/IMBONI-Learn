@@ -10,18 +10,18 @@ import {
   UserCircle,
 } from "lucide-react";
 import React, { FC, useEffect, useRef, useState } from "react";
-import useFormattedPathSegment from "@features/useFormattedPathSegment";
+import useFormattedPathSegment from "@/features/useFormattedPathSegment";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { toggleNavigation } from "@redux/slices/navigationSlice";
-import { AppDispatch, RootState } from "@redux/store";
-import SettingsPopup from "@components/dashboard/SettingPopup";
-import NotificationPopup from "@components/dashboard/NotificationPopup";
-import { silenceAllNotifications } from "@redux/slices/NotificationsSlice";
+import { toggleNavigation } from "@/redux/slices/navigationSlice";
+import { AppDispatch, RootState } from "@/redux/store";
+import SettingsPopup from "@/components/dashboard/SettingPopup";
+import NotificationPopup from "@/components/dashboard/NotificationPopup";
+import { silenceAllNotifications } from "@/redux/slices/NotificationsSlice";
 import Link from "next/link";
 import { useTranslation } from "@/hooks/useTranslation";
-import PreferencesPopup from "@components/dashboard/PreferencesPopup";
+import PreferencesPopup from "@/components/dashboard/PreferencesPopup";
 
 const DashboardNavbar: FC<{ left?: number }> = ({ left }) => {
   const { t } = useTranslation("Dashboard");

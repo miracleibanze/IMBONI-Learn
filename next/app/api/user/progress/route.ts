@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import User from "@lib/models/User";
+import User from "@/lib/models/User";
 import mongoose from "mongoose";
 import { getServerSession } from "next-auth";
-import { authOptions } from "@lib/authOptions";
+import { authOptions } from "@/lib/authOptions";
 
 export async function PUT(request: Request) {
   try {

@@ -3,23 +3,23 @@
 import { FC, useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 import {
   fetchCourses,
   fetchPeople,
   setSearchingContext,
-} from "@redux/slices/searchSlice";
-import { fetchTop4Courses } from "@redux/slices/coursesSlice";
-import { fetchRandomUsers } from "@redux/slices/userSlice";
+} from "@/redux/slices/searchSlice";
+import { fetchTop4Courses } from "@/redux/slices/coursesSlice";
+import { fetchRandomUsers } from "@/redux/slices/userSlice";
 import {
   CourseCardSkeleton,
   LineSkeleton,
-} from "@components/designs/Skeletons";
-import PersonCard, { PersonCardSkeleton } from "@components/PersonCard";
+} from "@/components/designs/Skeletons";
+import PersonCard, { PersonCardSkeleton } from "@/components/PersonCard";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
-import { useTranslation } from "@hooks/useTranslation";
-import { CourseCard } from "@components/CourseCards";
+import { useTranslation } from "@/hooks/useTranslation";
+import { CourseCard } from "@/components/CourseCards";
 
 export default function Page() {
   const { t } = useTranslation("SearchPage");

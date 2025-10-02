@@ -6,7 +6,7 @@ import {
   ChapterDocument,
   CourseDocument,
   DetailedCourseDocument,
-} from "@lib/models/Course";
+} from "@/lib/models/Course";
 
 // Async action to fetch all courses
 export const fetchCourses = createAsyncThunk(
@@ -118,11 +118,29 @@ export const fetchDetailedCourse = createAsyncThunk(
     }
   }
 );
-export const fetchDetailedCourseChapters = createAsyncThunk(
-  "courses/fetchDetailedCourseChapters",
+export const fetchCourseChapters = createAsyncThunk(
+  "courses/fetchCourseChapters",
   async (courseId: string, { rejectWithValue }) => {
     try {
       const response = await axios.get(`/api/courses/chapters/${courseId}`);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to fetch detailed course"
+      );
+    }
+  }
+);
+export const fetchChaptersContent = createAsyncThunk(
+  "courses/fetchChaptersContent",
+  async (
+    { courseId, chapterOrder }: { courseId: string; chapterOrder: string },
+    { rejectWithValue }
+  ) => {
+    try {
+      const response = await axios.get(
+        `/api/courses/${courseId}/${chapterOrder}`
+      );
       return response.data;
     } catch (error: any) {
       return rejectWithValue(
@@ -194,10 +212,15 @@ interface CourseState {
     detailedCourseLoading: boolean;
     detailedCourseError: any;
   };
-  detailedCourseChapters: {
-    data: { chapters: ChapterDocument[] };
-    detailedCourseChaptersLoading: boolean;
-    detailedCourseChaptersError: any;
+  courseChapters: {
+    data: Partial<ChapterDocument>[];
+    courseChaptersLoading: boolean;
+    courseChaptersError: any;
+  };
+  chaptersContent: {
+    data: ChapterDocument | null;
+    chaptersContentLoading: boolean;
+    chaptersContentError: any;
   };
 
   publishedCourses: {
@@ -242,13 +265,18 @@ const initialState: CourseState = {
   },
   detailedCourse: {
     data: null,
-    detailedCourseLoading: true,
+    detailedCourseLoading: false,
     detailedCourseError: null,
   },
-  detailedCourseChapters: {
-    data: { chapters: [] },
-    detailedCourseChaptersLoading: true,
-    detailedCourseChaptersError: null,
+  courseChapters: {
+    data: [],
+    courseChaptersLoading: false,
+    courseChaptersError: null,
+  },
+  chaptersContent: {
+    data: null,
+    chaptersContentLoading: false,
+    chaptersContentError: null,
   },
   publishedCourses: {
     data: [],
@@ -391,25 +419,44 @@ const courseSlice = createSlice({
           state.detailedCourse.detailedCourseError = action.payload;
         }
       )
-      .addCase(fetchDetailedCourseChapters.pending, (state) => {
-        state.detailedCourseChapters.detailedCourseChaptersLoading = true;
-        state.detailedCourseChapters.detailedCourseChaptersError = null;
+      .addCase(fetchCourseChapters.pending, (state) => {
+        state.courseChapters.courseChaptersLoading = true;
+        state.courseChapters.courseChaptersError = null;
       })
       .addCase(
-        fetchDetailedCourseChapters.fulfilled,
+        fetchCourseChapters.fulfilled,
         (state, action: PayloadAction<CourseDocument[]>) => {
-          state.detailedCourseChapters.detailedCourseChaptersLoading = false;
-          state.detailedCourseChapters.data = JSON.parse(
+          state.courseChapters.courseChaptersLoading = false;
+          state.courseChapters.data = JSON.parse(
             JSON.stringify(action.payload)
           );
         }
       )
       .addCase(
-        fetchDetailedCourseChapters.rejected,
+        fetchCourseChapters.rejected,
         (state, action: PayloadAction<any>) => {
-          state.detailedCourseChapters.detailedCourseChaptersLoading = false;
-          state.detailedCourseChapters.detailedCourseChaptersError =
-            action.payload;
+          state.courseChapters.courseChaptersLoading = false;
+          state.courseChapters.courseChaptersError = action.payload;
+        }
+      )
+      .addCase(fetchChaptersContent.pending, (state) => {
+        state.chaptersContent.chaptersContentLoading = true;
+        state.chaptersContent.chaptersContentError = null;
+      })
+      .addCase(
+        fetchChaptersContent.fulfilled,
+        (state, action: PayloadAction<CourseDocument[]>) => {
+          state.chaptersContent.chaptersContentLoading = false;
+          state.chaptersContent.data = JSON.parse(
+            JSON.stringify(action.payload)
+          );
+        }
+      )
+      .addCase(
+        fetchChaptersContent.rejected,
+        (state, action: PayloadAction<any>) => {
+          state.chaptersContent.chaptersContentLoading = false;
+          state.chaptersContent.chaptersContentError = action.payload;
         }
       )
       .addCase(fetchPublishedCourses.pending, (state) => {

@@ -1,10 +1,10 @@
 "use client";
 
 import { FC } from "react";
-import { UserType } from "@type/User";
+import { UserType } from "@/type/User";
 import Image from "next/image";
 import { User } from "lucide-react";
-import { LineSkeleton } from "@components/designs/Skeletons";
+import { LineSkeleton } from "@/components/designs/Skeletons";
 import Link from "next/link";
 import { useTranslation } from "@/hooks/useTranslation";
 

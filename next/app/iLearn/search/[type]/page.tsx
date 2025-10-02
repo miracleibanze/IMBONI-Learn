@@ -1,9 +1,9 @@
 "use client";
 
-import PeoplePage from "@components/PeoplePage";
+import PeoplePage from "@/components/PeoplePage";
 import { FC } from "react";
 import { notFound, useParams } from "next/navigation";
-import CoursesPage from "@components/dashboard/CoursesPage";
+import CoursesPage from "@/components/dashboard/CoursesPage";
 
 export default function Page() {
   const { type }: { type: string } = useParams();

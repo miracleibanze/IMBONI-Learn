@@ -7,7 +7,7 @@ import enLanguage from "@/languages/en.json";
 import frLanguage from "@/languages/fr.json";
 import swLanguage from "@/languages/sw.json";
 import arLanguage from "@/languages/ar.json";
-import kinLanguage from "@languages/kin.json";
+import kinLanguage from "@/languages/kin.json";
 
 const languages: { [key: string]: any } = {
   en: enLanguage,

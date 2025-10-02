@@ -2,13 +2,13 @@
 
 import { FC, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 import { usePathname } from "next/navigation";
-import { fetchStudents, updateOtherUserField } from "@redux/slices/userSlice";
+import { fetchStudents, updateOtherUserField } from "@/redux/slices/userSlice";
 import Link from "next/link";
-import formatNumber from "@features/formatNumber";
-import { LoadingCircle } from "@app/loading";
-import Container from "@components/designs/Container";
+import formatNumber from "@/features/formatNumber";
+import { LoadingCircle } from "@/app/loading";
+import Container from "@/components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {

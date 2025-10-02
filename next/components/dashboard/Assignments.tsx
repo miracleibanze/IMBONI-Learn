@@ -1,7 +1,7 @@
 "use client";
 
-import AssignmentDetailModal from "@components/dashboard/AssignmentDetail";
-import { LineSkeleton } from "@components/designs/Skeletons";
+import AssignmentDetailModal from "@/components/dashboard/AssignmentDetail";
+import { LineSkeleton } from "@/components/designs/Skeletons";
 import { CheckCheck, EyeIcon, LoaderIcon, Settings } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -9,14 +9,14 @@ import { useDispatch, useSelector } from "react-redux";
 import {
   fetchpendingAssignments,
   MutableAssignment,
-} from "@redux/slices/assignmentsSlice";
-import { AppDispatch, RootState } from "@redux/store";
+} from "@/redux/slices/assignmentsSlice";
+import { AppDispatch, RootState } from "@/redux/store";
 import { FC, useEffect, useState } from "react";
 import { User } from "next-auth";
-import { addGeneralNotification } from "@redux/slices/NotificationsSlice";
-import PopupModal from "@components/designs/PopupModal";
-import { LoadingCircle } from "@app/loading";
-import { useTranslation } from "@hooks/useTranslation";
+import { addGeneralNotification } from "@/redux/slices/NotificationsSlice";
+import PopupModal from "@/components/designs/PopupModal";
+import { LoadingCircle } from "@/app/loading";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const Assignments: FC<{ session: User }> = ({ session }) => {
   const { t } = useTranslation("Assignments");

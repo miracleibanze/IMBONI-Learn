@@ -1,24 +1,24 @@
 "use client";
 
-import PopupModal from "@components/designs/PopupModal";
-import { LineSkeleton } from "@components/designs/Skeletons";
+import PopupModal from "@/components/designs/PopupModal";
+import { LineSkeleton } from "@/components/designs/Skeletons";
 import { Clock10, EyeIcon, PlusIcon, User2 } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import {
   fetchAnnouncements,
   setReadAnnouncements,
-} from "@redux/slices/announcementsSlice";
+} from "@/redux/slices/announcementsSlice";
 import { FC, useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { instructorType } from "@lib/models/Course";
+import { instructorType } from "@/lib/models/Course";
 import { User } from "next-auth";
 import { usePathname, useRouter } from "next/navigation";
-import { AppDispatch, RootState } from "@redux/store";
-import { IAnnouncement } from "@type/Announcement";
+import { AppDispatch, RootState } from "@/redux/store";
+import { IAnnouncement } from "@/type/Announcement";
 import { useSession } from "next-auth/react";
 import axios from "axios";
-import { useTranslation } from "@hooks/useTranslation";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const Announcements: FC<{ session: User }> = ({ session }) => {
   const { t } = useTranslation("Announcements");

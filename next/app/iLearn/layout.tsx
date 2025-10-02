@@ -1,23 +1,23 @@
 "use client";
 
-import DashboardNavbar from "@components/dashboard/DashboardNavbar";
+import DashboardNavbar from "@/components/dashboard/DashboardNavbar";
 import "../globals.css";
-import useFormattedPathSegment from "@features/useFormattedPathSegment";
+import useFormattedPathSegment from "@/features/useFormattedPathSegment";
 import { useSession } from "next-auth/react";
 import React, { FC, useEffect } from "react";
 import { redirect, usePathname, useRouter } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
-import { fetchUser } from "@redux/slices/userSlice";
-import Loading from "@app/loading";
-import themePresets, { ThemeName } from "@lib/ThemePresets";
+import { AppDispatch, RootState } from "@/redux/store";
+import { fetchUser } from "@/redux/slices/userSlice";
+import Loading from "@/app/loading";
+import themePresets, { ThemeName } from "@/lib/ThemePresets";
 import {
   addSystemNotification,
   addUnreadMessage,
-} from "@redux/slices/NotificationsSlice";
-import { connectSocket, getSocket } from "@lib/socket";
-import { MessageType } from "@type/MessageType";
-import PathWatcher from "@features/PathWatcher";
+} from "@/redux/slices/NotificationsSlice";
+import { connectSocket, getSocket } from "@/lib/socket";
+import { MessageType } from "@/type/MessageType";
+import PathWatcher from "@/features/PathWatcher";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const DashLayout = ({ children }: { children: React.ReactNode }) => {
@@ -139,10 +139,16 @@ const DashLayout = ({ children }: { children: React.ReactNode }) => {
 
   if (status === "loading") return <Loading />;
 
+  const studyRegex = /\/study$/;
+
   return (
     <>
       {session?.user.role === "admin" && <PathWatcher />}
-      <div className="sm:px-4 px-2 flex flex-col w-full flex-1 pt-16 pb-20 max-sm:pl-[50px]">
+      <div
+        className={`sm:px-4 px-2 flex flex-col w-full flex-1 pt-16 ${
+          studyRegex.test(pathname) ? "pb-0" : "pb-20"
+        } max-sm:pl-[50px]`}
+      >
         {children}
       </div>
     </>

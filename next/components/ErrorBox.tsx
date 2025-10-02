@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslation } from "@hooks/useTranslation";
+import { useTranslation } from "@/hooks/useTranslation";
 import { FC } from "react";
 import { usePathname } from "next/navigation";
 

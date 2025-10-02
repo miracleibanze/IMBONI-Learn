@@ -1,10 +1,10 @@
-import { connectDB } from "@lib/db";
-import User from "@lib/models/User";
+import { connectDB } from "@/lib/db";
+import User from "@/lib/models/User";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
-import { UserType } from "@type/User";
-import { INotification } from "@redux/slices/NotificationsSlice";
-import { authOptions } from "@lib/authOptions";
+import { UserType } from "@/type/User";
+import { INotification } from "@/redux/slices/NotificationsSlice";
+import { authOptions } from "@/lib/authOptions";
 
 export async function GET(req: Request) {
   await connectDB();

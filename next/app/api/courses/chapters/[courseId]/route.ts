@@ -1,34 +1,48 @@
 import { NextRequest, NextResponse } from "next/server";
+import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { Course } from "@/lib/models/Course";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: Promise<{ courseId: string }> }
+  { params }: { params: { courseId: string } }
 ) {
   await connectDB();
 
   const { courseId } = await params;
+  console.log("fetching chapters for course:", courseId);
+
   try {
-    await connectDB();
+    const result = await Course.aggregate([
+      { $match: { _id: new mongoose.Types.ObjectId(courseId) } },
+      {
+        $project: {
+          chapters: {
+            $map: {
+              input: "$chapters",
+              as: "chapter",
+              in: {
+                order: "$$chapter.order",
+                title: "$$chapter.title",
+              },
+            },
+          },
+        },
+      },
+    ]);
 
-    // Find the course and select only chapters (no content population)
-    const course = await Course.findById(courseId).select("chapters").exec();
-
-    if (!course || !course.chapters) {
+    if (!result.length || !result[0].chapters) {
       return NextResponse.json(
         { success: false, message: "Course or chapters not found" },
         { status: 404 }
       );
     }
 
-    // console.log("found contents", course);
-
-    return NextResponse.json({ chapters: course.chapters });
+    return NextResponse.json(result[0].chapters, { status: 200 });
   } catch (error) {
-    // console.log("❌ Error fetching chapters:", error);
+    console.error(error);
     return NextResponse.json(
-      { success: false, message: "Server error" },
+      { success: false, message: "Server error", error },
       { status: 500 }
     );
   }

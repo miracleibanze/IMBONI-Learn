@@ -3,12 +3,12 @@
 import React, { FC, useEffect, useState } from "react";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
-import { AppDispatch, RootState } from "@redux/store";
+import { AppDispatch, RootState } from "@/redux/store";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { fetchCoursesCreated } from "@redux/slices/coursesSlice";
+import { fetchCoursesCreated } from "@/redux/slices/coursesSlice";
 import { Trash2 } from "lucide-react";
 import { useSession } from "next-auth/react";
-import { IAnswerQuestion } from "@lib/models/Answers";
+import { IAnswerQuestion } from "@/lib/models/Answers";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const AssignmentForm: FC = () => {

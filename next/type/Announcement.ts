@@ -1,6 +1,6 @@
 "use client";
 
-import { CourseDocument } from "@lib/models/Course";
+import { CourseDocument } from "@/lib/models/Course";
 import { Document, Types } from "mongoose";
 
 export interface IAnnouncement extends Document {

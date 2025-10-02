@@ -1,14 +1,14 @@
 "use client";
 
 import { FC, useEffect, useState } from "react";
-import { navLinks } from "@features/constants";
+import { navLinks } from "@/features/constants";
 import { usePathname, useRouter } from "next/navigation";
 import Image from "next/image";
 import { useDispatch } from "react-redux";
-import { scrollToSection } from "@redux/slices/refsSlice";
+import { scrollToSection } from "@/redux/slices/refsSlice";
 import Link from "next/link";
-import { AppDispatch } from "@redux/store";
-import { useTranslation } from "@hooks/useTranslation";
+import { AppDispatch } from "@/redux/store";
+import { useTranslation } from "@/hooks/useTranslation";
 
 const Navbar: FC<{ user?: string }> = ({ user }) => {
   const router = useRouter();

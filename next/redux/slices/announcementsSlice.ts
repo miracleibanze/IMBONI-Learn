@@ -1,8 +1,8 @@
 "use client";
 
-import { Announcement } from "@lib/models/Announcement";
+import { Announcement } from "@/lib/models/Announcement";
 import { createSlice, createAsyncThunk, PayloadAction } from "@reduxjs/toolkit";
-import { IAnnouncement } from "@type/Announcement";
+import { IAnnouncement } from "@/type/Announcement";
 import axios from "axios";
 
 interface announcementState {
