@@ -187,7 +187,11 @@ const Profile: FC<{ data: UserType }> = ({ data }) => {
         {/* Main Content */}
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Left Sidebar */}
-          <div className="lg:col-span-1 space-y-6">
+          <div
+            className={`lg:col-span-1 space-y-6 ${
+              activeTab !== "overview" ? "lg:block hidden" : ""
+            }`}
+          >
             {/* About Card */}
             <div className="bg-white dark:bg-white/5 border border-zinc-300 dark:border-white/50 shadow-md shadow-primary p-6 rounded-xl">
               <h2 className="text-xl font-semibold text-primary mb-4 flex items-center">

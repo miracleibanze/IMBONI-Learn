@@ -768,6 +768,12 @@
       "dataScience": "Sayansi ya Data",
       "programmingFundamentals": "Misingi ya Uprogramu"
     },
+    "roles": {
+      "student": "Mwanafunzi",
+      "instructor": "Mwalimu",
+      "admin": "Msimamizi"
+    },
+    "joinedOn": "Alijiunga mnamo {date}",
     "teachingStyle": "Mtindo wa Kufundisha",
     "teachingStyleDescription": "Mafunzo ya vitendo, msingi wa miradi yenye matumizi halisi na mrejesho wa kibinafsi.",
     "platformAdministration": "Usimamizi wa Jukwaa",

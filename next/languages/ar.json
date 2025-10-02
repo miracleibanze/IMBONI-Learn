@@ -769,6 +769,12 @@
       "dataScience": "علوم البيانات",
       "programmingFundamentals": "أساسيات البرمجة"
     },
+    "roles": {
+      "student": "طالب",
+      "instructor": "مدرب",
+      "admin": "مسؤول"
+    },
+    "joinedOn": "انضم في {date}",
     "teachingStyle": "أسلوب التدريس",
     "teachingStyleDescription": "تعلم عملي قائم على المشاريع مع تطبيقات حقيقية وملاحظات مخصصة.",
     "platformAdministration": "إدارة المنصة",

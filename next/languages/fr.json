@@ -769,9 +769,16 @@
     },
     "teachingStyle": "Style d'enseignement",
     "teachingStyleDescription": "Apprentissage pratique basé sur des projets avec des applications réelles et des retours personnalisés.",
+    "roles": {
+      "student": "Étudiant",
+      "instructor": "Instructeur",
+      "admin": "Admin"
+    },
     "platformAdministration": "Administration de la plateforme",
     "adminDescription": "{name} aide à maintenir et améliorer la plateforme d'apprentissage pour assurer la meilleure expérience à tous les utilisateurs.",
     "responsibilities": "Responsabilités",
+    "joinedOn": "Inscrit le {date}",
+
     "admin": {
       "maintenance": "Maintenance de la plateforme",
       "userSupport": "Support utilisateur",

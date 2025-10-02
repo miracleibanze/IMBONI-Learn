@@ -94,8 +94,18 @@ export default function Page() {
 
   const highestProgress = useMemo(() => {
     if (!user?.progress?.length) return 0;
+
+    // Filter out courses with 100% completion
+    const filtered = user.progress.filter(
+      (course) =>
+        course.totalModules > 0 &&
+        (course.completedModules / course.totalModules) * 100 < 100
+    );
+
+    if (!filtered.length) return 0; // if all are 100% or invalid
+
     return Math.max(
-      ...user.progress.map(
+      ...filtered.map(
         (course) => (course.completedModules / course.totalModules) * 100
       )
     );

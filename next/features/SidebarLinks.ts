@@ -203,10 +203,6 @@ const getLinks = ({
       subLinks: pathname?.startsWith("/iLearn/setting")
         ? [
             {
-              name: t("Sidebar.settingHome"),
-              path: "/iLearn/setting",
-            },
-            {
               name: t("Sidebar.profile"),
               path: "/iLearn/setting/profile",
             },

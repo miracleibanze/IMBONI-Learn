@@ -33,9 +33,11 @@ const SettingLayout = ({ children }: { children: React.ReactNode }) => {
   // }, [session?.user, pathname]);
 
   return (
-    <Container>
+    <>
       {/* Header */}
-      <h4 className="text-2xl font-semibold text-primary">{t("settings")}</h4>
+      <h4 className="text-2xl font-semibold text-primary mt-6">
+        {t("settings")}
+      </h4>
       <p className="text-sm text-muted-foreground mb-4">
         {t("managePreferences")}
       </p>
@@ -90,8 +92,10 @@ const SettingLayout = ({ children }: { children: React.ReactNode }) => {
       </nav>
 
       {/* Content */}
-      <div className="flex-1">{children}</div>
-    </Container>
+      <div className="flex-1 [&_input]:dark:text-black [&_textarea]:dark:text-black">
+        {children}
+      </div>
+    </>
   );
 };
 

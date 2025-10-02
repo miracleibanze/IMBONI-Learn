@@ -117,9 +117,11 @@ const PublicUserProfile: FC<{ data: UserType | null }> = ({ data }) => {
               </span>
               <span className="ml-2 text-sm text-gray-500 dark:text-gray-400 flex items-center">
                 <Calendar className="w-4 h-4 mr-1" />
-                {t("joinedOn", {
-                  date: new Date(data?.createdAt || "").toLocaleDateString(),
-                })}
+                {data
+                  ? t("joinedOn", {
+                      date: new Date(data.createdAt).toLocaleDateString(),
+                    })
+                  : ""}
               </span>
             </div>
           </div>
@@ -131,7 +133,7 @@ const PublicUserProfile: FC<{ data: UserType | null }> = ({ data }) => {
       </header>
 
       {/* Main Content */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 gap-6">
         {/* Left Sidebar */}
         <div className="lg:col-span-1 space-y-6">
           {/* About */}
@@ -424,10 +426,10 @@ const PublicUserProfile: FC<{ data: UserType | null }> = ({ data }) => {
         </div>
 
         {/* Main Content Area (Progress, Quiz, Achievements) */}
-        <div className="lg:col-span-2 space-y-6">
-          {/* Render student, instructor, admin content here, similar to above */}
-          {/* Replace all text like "Learning Progress", "Quiz Performance", etc. with t("key") */}
-        </div>
+        {/* <div className="lg:col-span-2 space-y-6">
+          //  Render student, instructor, admin content here, similar to above 
+          //  Replace all text like "Learning Progress", "Quiz Performance", etc. with t("key") 
+        </div> */}
       </div>
     </div>
   );

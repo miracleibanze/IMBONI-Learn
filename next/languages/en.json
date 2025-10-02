@@ -775,6 +775,12 @@
     "platformAdministration": "Platform Administration",
     "adminDescription": "{name} helps maintain and improve the learning platform to ensure the best experience for all users.",
     "responsibilities": "Responsibilities",
+    "roles": {
+      "student": "Student",
+      "instructor": "Instructor",
+      "admin": "Admin"
+    },
+    "joinedOn": "Joined On {date}",
     "admin": {
       "maintenance": "Platform maintenance",
       "userSupport": "User support",
