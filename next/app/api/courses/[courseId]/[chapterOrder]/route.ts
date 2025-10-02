@@ -12,7 +12,7 @@ import { authOptions } from "@/lib/authOptions";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { courseId: string; chapterOrder: string } }
+  { params }: { params: Promise<{ courseId: string; chapterOrder: string }> }
 ) {
   try {
     await connectDB();
@@ -54,7 +54,8 @@ export async function GET(
 
 export async function POST(
   req: NextRequest,
-  { params }: { params: { courseId: string; chapterOrder: string } }
+
+  { params }: { params: Promise<{ courseId: string; chapterOrder: string }> }
 ) {
   await connectDB();
   const { courseId, chapterOrder } = await params;

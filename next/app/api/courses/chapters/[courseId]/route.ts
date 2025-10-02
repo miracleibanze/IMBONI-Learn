@@ -5,7 +5,7 @@ import { Course } from "@/lib/models/Course";
 
 export async function GET(
   req: NextRequest,
-  { params }: { params: { courseId: string } }
+  { params }: { params: Promise<{ courseId: string }> }
 ) {
   await connectDB();
 

@@ -20,7 +20,6 @@ import {
   fetchCourseChapters,
   fetchDetailedCourse,
 } from "@/redux/slices/coursesSlice";
-import { ChapterDocument } from "@/lib/models/Course";
 import { LoadingIcon } from "@/app/loading";
 import ChapterQuiz from "@/components/CourseStudyQuiz";
 import { updateProgress } from "@/redux/slices/userSlice";
