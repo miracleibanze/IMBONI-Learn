@@ -200,7 +200,7 @@ const userSlice = createSlice({
       if (!state.user) return;
 
       const { courseId, updatedProgress } = action.payload;
-
+      console.log(action.payload);
       state.user.progress = state.user.progress.map((p) =>
         p.courseId === courseId ? { ...p, ...updatedProgress } : p
       );

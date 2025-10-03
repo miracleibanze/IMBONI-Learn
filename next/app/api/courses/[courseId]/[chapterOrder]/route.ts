@@ -84,11 +84,24 @@ export async function POST(
       { new: true }
     );
 
-    if (!updatedUser)
-      return NextResponse.json(
-        { error: "Failed to update progress" },
-        { status: 500 }
+    // If not found, manually push a new progress entry
+    if (!updatedUser) {
+      const fallbackUser = await User.findByIdAndUpdate(
+        userId,
+        {
+          $push: {
+            progress: {
+              courseId: course._id,
+              completedModulesIds: [chapterOrder],
+              completedModules: 1,
+              lastAccessedModule: chapterOrder,
+            },
+          },
+        },
+        { new: true }
       );
+      return NextResponse.json(fallbackUser, { status: 200 });
+    }
 
     const courseProgress = updatedUser.progress.find(
       (p: any) => p.courseId.toString() === course._id.toString()

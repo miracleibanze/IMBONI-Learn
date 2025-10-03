@@ -5,7 +5,7 @@ import ErrorBox from "@/components/ErrorBox";
 import { PingColors } from "@/components/PageUnavailable";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
-import { FC, useEffect } from "react";
+import { FC, useEffect, useState } from "react";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const Error: FC<{
@@ -14,11 +14,19 @@ const Error: FC<{
 }> = ({ error, reset }) => {
   const router = useRouter();
   const pathname = usePathname();
+  const [isLocal, setIsLocal] = useState(false);
   const { t } = useTranslation("error");
 
   useEffect(() => {
     console.log("error : ", error);
   }, [error]);
+  useEffect(() => {
+    if (
+      typeof window !== "undefined" &&
+      window.location.hostname === "localhost"
+    )
+      setIsLocal(true);
+  }, []);
 
   return (
     <div className="flex-center flex-col py-5 relative">
@@ -38,7 +46,7 @@ const Error: FC<{
           </strong>{" "}
           {t("messageSuffix")}
         </p>
-        {error?.message}
+        {isLocal && error?.message}
         <ErrorBox message={error?.message} />
       </code>
     </div>

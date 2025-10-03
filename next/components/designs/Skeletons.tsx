@@ -66,34 +66,45 @@ export const CourseCardSkeleton: FC = () => {
 
 export const CourseDetailsSkeleton: FC = () => {
   return (
-    <div className="max-w-4xl mx-auto bg-gray-100 dark:bg-darkPrimary p-6 rounded-lg shadow-lg">
-      {/* Course Thumbnail */}
-      <div className="mb-4 w-full h-72 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
-      <div className="mb-4 w-1/2 h-8 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
-      <div className="mb-2 w-full h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
-      <div className="mb-6 w-1/2 h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
-
-      <div className="mt-4 flex justify-start gap-2 relative">
-        {Array.from({ length: 4 }).map((_, index) => (
-          <div
-            className="mb-4 w-full max-w-[4rem] h-6 bg-zinc-300 dark:bg-white/20 rounded-full flex-0"
-            key={index}
-          ></div>
-        ))}
+    <div className="w-full max-w-screen-2xl mx-auto p-6 rounded-lg shadow-lg grid lg:grid-cols-3 gap-6">
+      <div className="lg:col-span-2">
+        {" "}
+        {/* Course Thumbnail */}
+        <div className="mb-4 w-full h-72 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+        <div className="mb-4 w-1/2 h-8 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+        <div className="mb-2 w-full h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+        <div className="mb-6 w-1/2 h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+        <div className="mt-4 flex justify-start gap-2 relative">
+          {Array.from({ length: 4 }).map((_, index) => (
+            <div
+              className="mb-4 w-full max-w-[4rem] h-6 bg-zinc-300 dark:bg-white/20 rounded-full flex-0"
+              key={index}
+            ></div>
+          ))}
+        </div>
+        <div className="mb-4 w-1/3 h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+        <div className="mb-4 w-1/3 h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+        <div className="mb-4 w-1/3 h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
       </div>
-      <div className="mb-4 w-1/3 h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
-      <div className="mb-4 w-1/3 h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
-      <div className="mb-4 w-1/3 h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+      <div className="space-y-8">
+        <div className="w-full p-4 rounded-lg border border-zinc-300 dark:border-white/30">
+          <div className="w-full flex gap-x-3 items-center mb-6">
+            <div className="h-[4rem] aspect-square flex-0 p-3 bg-zinc-300 dark:bg-white/20 rounded-full mr-4 skeleton-shimmer" />
+            <div className="w-full relative">
+              <div className="h-6 relative w-1/2 bg-zinc-300 dark:bg-white/20 rounded-lg mb-2 skeleton-shimmer" />
+              <div className="h-4 relative w-1/3 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+            </div>
+          </div>
+        </div>
+        <div className="w-full p-4 rounded-lg border border-zinc-300 dark:border-white/30">
+          <div className="mb-4 w-1/2 h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
 
-      <div className="w-full flex gap-x-3 items-center mb-6">
-        <div className="h-[4rem] aspect-square flex-0 p-3 bg-zinc-300 dark:bg-white/20 rounded-full mr-4 skeleton-shimmer" />
-        <div className="w-full relative">
-          <div className="h-6 relative w-1/3 bg-zinc-300 dark:bg-white/20 rounded-lg mb-2 skeleton-shimmer" />
-          <div className="h-4 inline w-1/3 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+          <div className="mb-4 w-full h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+          <div className="mb-4 w-full h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+          <div className="mb-4 w-full h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
+          <div className="mb-4 w-full h-4 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
         </div>
       </div>
-      <div className="h-4 inline w-1/3 bg-zinc-300 dark:bg-white/20 rounded-lg mb-4 skeleton-shimmer" />
-      <div className="h-4 inline w-1/3 bg-zinc-300 dark:bg-white/20 rounded-lg skeleton-shimmer" />
     </div>
   );
 };

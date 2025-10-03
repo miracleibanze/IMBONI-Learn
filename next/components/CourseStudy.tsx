@@ -35,8 +35,9 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
   const [current, setCurrent] = useState<number>(
     userProgression?.lastAccessedModule || 0
   );
-  const [contentView, setContentView] = useState(true);
+  const [contentView, setContentView] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const dispatch = useDispatch<AppDispatch>();
   const router = useRouter();
   const pathname = usePathname();
@@ -44,13 +45,19 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
   const markAsDone = async () => {
     if (current === undefined || current === null) return;
     setLoading(true);
-    const response = await axios.post(`/api/courses/${courseId}/${current}`);
-    dispatch(
-      updateProgress({ courseId: courseId, updatedProgress: response.data })
-    );
-    setCurrent((c) => (c < courseChapters.data.length - 1 ? c + 1 : c));
-    setLoading(false);
-    router.refresh();
+    try {
+      const response = await axios.post(`/api/courses/${courseId}/${current}`);
+      dispatch(
+        updateProgress({ courseId: courseId, updatedProgress: response.data })
+      );
+      setCurrent((c) => (c < courseChapters.data.length - 1 ? c + 1 : c));
+      router.refresh();
+    } catch (error: any) {
+      console.log(error);
+      setError(error?.message ? error.message : "Unable to marks as done");
+    } finally {
+      setLoading(false);
+    }
   };
 
   // fetch course
@@ -189,7 +196,9 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
               <div className="max-w-3xl mx-auto">
                 {/* Title + description */}
                 <h1 className="text-2xl font-bold text-gray-950 dark:text-white">
-                  {chaptersContent.data.title}
+                  {`${chaptersContent.data.order + 1}. ${
+                    chaptersContent.data.title
+                  }`}
                 </h1>
                 <p className="mb-4 text-gray-600 dark:text-gray-400">
                   {chaptersContent.data.description}
