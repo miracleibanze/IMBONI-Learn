@@ -37,7 +37,6 @@ import { authOptions } from "@/lib/authOptions";
 
 const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
-  const { data: session } = useSession();
   return (
     <html lang="en">
       <head>
@@ -97,21 +96,7 @@ const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
       >
         <Provider store={store}>
           <SessionProvider>
-            <MainLayout>
-              {children}
-              {((session?.user?.role &&
-                ["instructor", "admin"].includes(session.user.role)) ||
-                session?.user.role === "pro" ||
-                pathname === "/") && (
-                <script
-                  id="messenger-widget-b"
-                  src="https://cdn.botpenguin.com/website-bot.js"
-                  defer
-                >
-                  68dee1b28a11ee86aac00355,68dee0935e9c4c6ce037881a
-                </script>
-              )}
-            </MainLayout>
+            <MainLayout>{children}</MainLayout>
           </SessionProvider>
         </Provider>
       </body>
@@ -184,36 +169,50 @@ const MainLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
   };
 
   return (
-    <div
-      className={`w-full ${
-        isStart
-          ? "!bg-gray-950 !text-white"
-          : "flex dark:bg-gray-950 bg-zinc-100 "
-      }`}
-    >
-      {showNavbar && <Navbar user={session?.user?.name} />}
-      {showSidebar && (
-        <Sidebar
-          {...{
-            status,
-            isOpenNavigation,
-            handleToggleSidebar,
-            handleLinkClick,
-            navbarBack,
-          }}
-        />
-      )}
+    <>
       <div
-        className={`flex-1 relative h-full flex flex-col ${
-          showNavbar ? "pt-16" : ""
-        } w-full overflow-x-hidden ${
-          !showSidebar ? "min-h-full" : "min-h-screen"
-        }
-        ${pathname.startsWith("/iLearn") ? "container" : ""}`}
+        className={`w-full ${
+          isStart
+            ? "!bg-gray-950 !text-white"
+            : "flex dark:bg-gray-950 bg-zinc-100 "
+        }`}
       >
-        {children}
+        {showNavbar && <Navbar user={session?.user?.name} />}
+        {showSidebar && (
+          <Sidebar
+            {...{
+              status,
+              isOpenNavigation,
+              handleToggleSidebar,
+              handleLinkClick,
+              navbarBack,
+            }}
+          />
+        )}
+        <div
+          className={`flex-1 relative h-full flex flex-col ${
+            showNavbar ? "pt-16" : ""
+          } w-full overflow-x-hidden ${
+            !showSidebar ? "min-h-full" : "min-h-screen"
+          }
+        ${pathname.startsWith("/iLearn") ? "container" : ""}`}
+        >
+          {children}
+        </div>
       </div>
-    </div>
+      {((session?.user?.role &&
+        ["instructor", "admin"].includes(session.user.role)) ||
+        session?.user.role === "pro" ||
+        pathname === "/") && (
+        <script
+          id="messenger-widget-b"
+          src="https://cdn.botpenguin.com/website-bot.js"
+          defer
+        >
+          68dee1b28a11ee86aac00355,68dee0935e9c4c6ce037881a
+        </script>
+      )}
+    </>
   );
 };
 
