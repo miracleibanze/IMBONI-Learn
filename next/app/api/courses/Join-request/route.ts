@@ -46,7 +46,7 @@ export async function POST(req: Request) {
     const body = await req.json();
     const { courseId, courseName, instructorId, instructorName, coursePrice } =
       body;
-
+    console.log("params : ", body);
     if (!courseId || !courseName || !instructorId || !instructorName) {
       return NextResponse.json(
         { error: "Missing required fields" },

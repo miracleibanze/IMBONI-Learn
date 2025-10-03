@@ -130,7 +130,7 @@ export async function POST() {
           tags: 1,
           thumbnail: 1,
           chapters: 1,
-          "instructor.id": "$instructorDetails._id",
+          "instructor._id": "$instructorDetails._id",
           "instructor.name": "$instructorDetails.name",
           "instructor.email": "$instructorDetails.email",
           "instructor.picture": "$instructorDetails.picture",

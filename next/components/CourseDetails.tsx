@@ -100,17 +100,22 @@ const CourseDetails: FC = () => {
   const handleSendRequest = async () => {
     if (!data || !user) return;
     if (!agreedToTerms) return alert(t("agreeTerms"));
-    if (hasPrice && !agreedToPay) return alert(t("agreePay"));
+    if (
+      hasPrice &&
+      !agreedToPay &&
+      session?.user.role === "student" &&
+      session?.user.subscriptionPlan !== "pro"
+    )
+      return alert(t("agreePay"));
 
     try {
       setIsSubmitting(true);
       setSubmitStatus(null);
-
       const res = hasPrice
         ? await axios.post("/api/courses/join-request", {
             courseId: data._id,
             courseName: data.title,
-            instructorId: data.instructor.id,
+            instructorId: data.instructor._id,
             instructorName: data.instructor.name,
             coursePrice: data.price,
           })
@@ -157,7 +162,7 @@ const CourseDetails: FC = () => {
       );
     } else if (
       data?.students &&
-      (data.instructor.id === session?.user._id ||
+      (data.instructor._id === session?.user._id ||
         session?.user.role === "admin")
     ) {
       return (
@@ -207,7 +212,7 @@ const CourseDetails: FC = () => {
                   <div>
                     <p className="mt-4 text-lg font-semibold">
                       {t("price")}:{" "}
-                      <span className="text-secondary">
+                      <span className="text-secondary px-2 bg-black/50 dark:bg-white/20">
                         {enrolled ? t("paid") : `$${data?.price}`}
                       </span>
                     </p>
@@ -221,7 +226,7 @@ const CourseDetails: FC = () => {
                     </p>
                     <p>
                       {t("status")}:{" "}
-                      <span className="font-medium text-secondary">
+                      <span className="font-medium text-secondary px-2 bg-black/50 dark:bg-white/20">
                         {data?.status}
                       </span>
                     </p>
@@ -244,7 +249,7 @@ const CourseDetails: FC = () => {
                 <div className="relative rounded-lg p-3 border border-white/30 shadow shadow-opacityPrimary mb-6">
                   <p className="text-primary">{t("instructor")}</p>
                   <Link
-                    href={data?.instructor.id || ""}
+                    href={data?.instructor._id || ""}
                     className="flex items-center"
                   >
                     {data?.instructor?.picture ? (
@@ -262,7 +267,7 @@ const CourseDetails: FC = () => {
                       <p className="text-gray-800 dark:text-zinc-200 font-semibold">
                         {data?.instructor.name}
                         {session &&
-                          data?.instructor.id === session.user._id &&
+                          data?.instructor._id === session.user._id &&
                           ` (${t("you")})`}
                       </p>
                       <p className="text-gray-600 dark:text-zinc-100 text-sm">
@@ -271,9 +276,9 @@ const CourseDetails: FC = () => {
                     </div>
                   </Link>
                 </div>
-                <div className="relative rounded-lg px-4 py-6 border border-white/30 shadow shadow-opacityPrimary mb-6 min-w-[30vw] flex-shrink-0">
+                <div className="relative rounded-lg px-4 py-6 border border-white/30 shadow shadow-opacityPrimary mb-6 w-full flex-shrink-0 flex flex-col gap-6">
                   {hasPrice && (
-                    <>
+                    <div>
                       <h2 className="text-xl font-bold text-darkPrimary mb-2">
                         {t("joinCourseTitle", {
                           title: (data ? data?.title : "").toString(),
@@ -293,19 +298,22 @@ const CourseDetails: FC = () => {
                           />
                           <span>{t("agreeTermsText")}</span>
                         </label>
-                        <label className="flex items-start gap-2 cursor-pointer">
-                          <input
-                            type="checkbox"
-                            checked={agreedToPay}
-                            onChange={() => setAgreedToPay(!agreedToPay)}
-                            className="mt-1"
-                          />
-                          <span>
-                            {t("agreePayText", {
-                              price: (data ? data.price : 0).toString(),
-                            })}
-                          </span>
-                        </label>
+                        {session?.user.role === "student" &&
+                          session?.user.subscriptionPlan !== "pro" && (
+                            <label className="flex items-start gap-2 cursor-pointer">
+                              <input
+                                type="checkbox"
+                                checked={agreedToPay}
+                                onChange={() => setAgreedToPay(!agreedToPay)}
+                                className="mt-1"
+                              />
+                              <span>
+                                {t("agreePayText", {
+                                  price: (data ? data.price : 0).toString(),
+                                })}
+                              </span>
+                            </label>
+                          )}
                       </div>
 
                       {agreedToPay && (
@@ -343,12 +351,12 @@ const CourseDetails: FC = () => {
                           ? t("tryAgain")
                           : t("sendJoinRequest")}
                       </button>
-                    </>
+                    </div>
                   )}
 
                   {/* 🎓 Student Dashboard */}
                   {enrolled && enrolledProgress && (
-                    <>
+                    <div>
                       <p className="h6 -translate-x-1 font-semibold text-primary">
                         {t("studentPanel.myProgress")}
                       </p>
@@ -377,12 +385,12 @@ const CourseDetails: FC = () => {
                         <strong>{t("studentPanel.note")}:&nbsp;</strong>
                         {t("studentPanel.noteContent")}
                       </p>
-                    </>
+                    </div>
                   )}
 
                   {/* 🧑‍🏫 Creator (Instructor) Panel */}
                   {createdCourse && session?.user.role !== "admin" && (
-                    <>
+                    <div>
                       <h2 className="text-lg font-bold text-primary mb-2">
                         {t("creatorPanel.title")}
                       </h2>
@@ -456,7 +464,7 @@ const CourseDetails: FC = () => {
                           )}
                         </div>
                       </div>
-                    </>
+                    </div>
                   )}
 
                   {/* 👤 General Visitor (Not enrolled, not creator, not admin) */}
@@ -515,12 +523,12 @@ const CourseDetails: FC = () => {
 
             <div
               className={`w-full flex pt-6 px-4 gap-2 ${
-                data?.instructor.id === session?.user._id || enrolled
+                data?.instructor._id === session?.user._id || enrolled
                   ? "justify-between"
                   : "justify-end"
               }`}
             >
-              {(data?.instructor.id === session?.user._id || enrolled) && (
+              {(data?.instructor._id === session?.user._id || enrolled) && (
                 <button
                   className="button bg-secondary text-white flex gap-2 items-center"
                   onClick={() => setIsSettingWindowOpen(true)}
@@ -528,29 +536,30 @@ const CourseDetails: FC = () => {
                   <Settings size={16} /> {t("settings")}
                 </button>
               )}
-              <button
-                className="button bg-primary text-white flex gap-2 items-center disabled:bg-zinc-700/50"
-                disabled={
-                  data?.instructor.id !== session?.user._id &&
-                  data?.status !== "Published"
-                }
-                onClick={() =>
-                  enrolled
-                    ? router.push(`/iLearn/courses/${data?._id}?study=true`)
-                    : session?.user.subscriptionPlan === "basic" &&
-                      data?.plan === "pro"
-                    ? setIsSubscriptionInsufficient(true)
-                    : setIsSendRequest(true)
-                }
-              >
-                {enrolled ? t("continue") : t("joinCourse")} <ChevronRight />
-              </button>
+              {!hasPrice && (
+                <button
+                  className="button bg-primary text-white flex gap-2 items-center disabled:bg-zinc-700/50"
+                  disabled={
+                    data?.instructor._id !== session?.user._id &&
+                    data?.status !== "Published"
+                  }
+                  onClick={() =>
+                    enrolled
+                      ? router.push(`${pathname}/study`)
+                      : session?.user.subscriptionPlan === "basic" &&
+                        data?.plan === "pro"
+                      ? setIsSubscriptionInsufficient(true)
+                      : setIsSendRequest(true)
+                  }
+                >
+                  {enrolled ? t("continue") : t("joinCourse")} <ChevronRight />
+                </button>
+              )}
             </div>
           </>
         ) : (
           <>
             <CourseDetailsSkeleton />
-            <LoadingCircle />
           </>
         )}
       </>

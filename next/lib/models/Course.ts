@@ -25,7 +25,7 @@ export interface ChapterContentDocument {
 }
 
 export interface instructorType {
-  id: string;
+  _id: string;
   name: string;
   email: string;
   picture: string;

@@ -92,7 +92,7 @@ const PopularCourses: FC<{ session: User }> = ({ session }) => {
                   course._id
                 )}
                 created={
-                  course.instructor && course.instructor.id === session._id
+                  course.instructor && course.instructor._id === session._id
                 }
               />
             </Link>

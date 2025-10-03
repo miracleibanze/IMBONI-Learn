@@ -1,7 +1,7 @@
 "use client";
 
-import MyCoursesPage from "@/components/dashboard/MyCoursesPage";
+import CoursesPage from "@/components/dashboard/CoursesPage";
 
 export default function Page() {
-  return <MyCoursesPage />;
+  return <CoursesPage />;
 }
