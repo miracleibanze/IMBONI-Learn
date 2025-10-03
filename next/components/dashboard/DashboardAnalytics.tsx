@@ -61,40 +61,39 @@ export const DashboardAnalytics: FC = () => {
   return (
     <>
       {statCards.map((card, idx) => (
-        <Link href={card.link}>
-          <div
-            key={idx}
-            className={`shadow-md shadow-darkPrimary flex-1 w-full max-md:min-w-[230px] rounded-lg p-5 bg-white dark:bg-opacityPrimary col-span-1 hover:-translate-y-1 transition-transform duration-200 dark:border border-white/50 relative ${
-              idx === 3 ? "max-xl:lg:col-span-2 max-h-40" : ""
-            }`}
-          >
-            <div className="flex justify-between mb-6">
-              <div className="flex-0">
-                <p className="body-2 font-semibold text-gray-500 dark:text-zinc-100">
-                  {card.label}
-                </p>
-                <p className="text-2xl font-bold text-darkPrimary dark:text-secondary">
-                  {card.value ? (
-                    card.isCurrency ? (
-                      `$${formatNumber(card.value)}`
-                    ) : (
-                      formatNumber(card.value)
-                    )
+        <Link
+          href={card.link}
+          key={idx}
+          className={`shadow-md shadow-darkPrimary flex-1 w-full max-md:min-w-[230px] rounded-lg p-5 bg-white dark:bg-opacityPrimary col-span-1 hover:-translate-y-1 transition-transform duration-200 dark:border border-white/50 relative ${
+            idx === statCards.length - 1 ? "max-xl:lg:col-span-2 max-h-40" : ""
+          }`}
+        >
+          <div className="flex justify-between mb-6">
+            <div className="flex-0">
+              <p className="body-2 font-semibold text-gray-500 dark:text-zinc-100">
+                {card.label}
+              </p>
+              <p className="text-2xl font-bold text-darkPrimary dark:text-secondary">
+                {card.value ? (
+                  card.isCurrency ? (
+                    `$${formatNumber(card.value)}`
                   ) : (
-                    <LoadingIcon className="flex" />
-                  )}
-                </p>
-              </div>
-              <div
-                className={`w-14 h-14 ${card.iconBg} rounded-full flex-center`}
-              >
-                <card.icon className="w-full h-full p-4 flex-0" size={30} />
-              </div>
+                    formatNumber(card.value)
+                  )
+                ) : (
+                  <LoadingIcon className="flex" />
+                )}
+              </p>
             </div>
-            <p className="text-sm text-gray-500 dark:text-zinc-300">
-              {card.comment}
-            </p>
+            <div
+              className={`w-14 h-14 ${card.iconBg} rounded-full flex-center`}
+            >
+              <card.icon className="w-full h-full p-4 flex-0" size={30} />
+            </div>
           </div>
+          <p className="text-sm text-gray-500 dark:text-zinc-300">
+            {card.comment}
+          </p>
         </Link>
       ))}
     </>
