@@ -207,7 +207,7 @@ export default function Page() {
                   <CourseCard
                     course={course}
                     purchased={user?.myCourses?.includes(course._id)}
-                    created={course?.instructor?.id === session?.user._id}
+                    created={course?.instructor?._id === session?.user._id}
                   />
                 </Link>
               ))
@@ -282,7 +282,7 @@ export default function Page() {
                   <CourseCard
                     course={course}
                     purchased={user?.myCourses?.includes(course._id)}
-                    created={course?.instructor?.id === session?.user._id}
+                    created={course?.instructor?._id === session?.user._id}
                   />
                 </Link>
               ))

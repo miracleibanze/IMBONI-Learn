@@ -66,7 +66,7 @@ export const CourseCard: FC<CourseCardProps> = ({
     }
 
     if (
-      course.instructor?.id === session?.user._id &&
+      course.instructor?._id === session?.user._id &&
       course.students.length > 0
     ) {
       return (
