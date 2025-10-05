@@ -1,6 +1,6 @@
 "use client";
 
-import React, { FC, useState } from "react";
+import React, { FC, useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { RootState, AppDispatch } from "@/redux/store";
 import { updateUserField } from "@/redux/slices/userSlice";
@@ -9,6 +9,7 @@ import Image from "next/image";
 import { UserSquare2 } from "lucide-react";
 import Container from "@/components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
+import { setBreadcrumbs } from "@/redux/slices/BreadcrumbSlice";
 
 export default function Page() {
   const dispatch = useDispatch<AppDispatch>();
@@ -41,6 +42,10 @@ export default function Page() {
       setLoading(false);
     }
   };
+
+  useEffect(() => {
+    dispatch(setBreadcrumbs([{ name: "Profile" }]));
+  }, [dispatch]);
 
   return (
     <Container>

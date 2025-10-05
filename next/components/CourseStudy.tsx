@@ -23,6 +23,7 @@ import {
 import { LoadingIcon } from "@/app/loading";
 import ChapterQuiz from "@/components/CourseStudyQuiz";
 import { updateProgress } from "@/redux/slices/userSlice";
+import { setBreadcrumbsEndpoint } from "@/redux/slices/BreadcrumbSlice";
 
 export default function CourseStudy({ courseId }: { courseId: string }) {
   const { detailedCourse, courseChapters, chaptersContent } = useSelector(
@@ -109,6 +110,23 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
     }
   };
 
+  useEffect(() => {
+    const parentPath = pathname
+      .split("/")
+      .filter(Boolean) // remove empty strings
+      .slice(0, -1) // remove last segment
+      .join("/");
+
+    // Add leading slash
+    const parentUrl = "/" + parentPath;
+    dispatch(
+      setBreadcrumbsEndpoint({
+        name: detailedCourse.data?.title || "Studying...",
+        href: parentUrl,
+      })
+    );
+  }, [detailedCourse]);
+
   const quizCompleted =
     userProgression &&
     userProgression?.completedModuleQuizzes &&
@@ -119,16 +137,16 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
       : false;
 
   return (
-    <div className="flex flex-1 h-full bg-gray-50 dark:bg-gray-950 relative">
+    <div className="flex flex-1 h-full relative">
       {/* Sidebar */}
       <aside
         className={`${
           contentView ? "lg:block hidden" : ""
-        } lg:w-72 w-full bg-white dark:bg-gray-950 lg:border-r border-gray-200 dark:border-gray-800 p-4 overflow-auto shadow-md`}
+        } lg:w-72 w-full lg:border-r border-gray-200 dark:border-gray-800 p-4 overflow-auto shadow-md`}
       >
-        <h2 className="font-bold h5 mb-2 text-gray-950 dark:text-lightPrimary">
+        <h5 className="font-bold h5 mb-2 text-primary dark:text-lightPrimary">
           {detailedCourse.data?.title || "Course"}
-        </h2>
+        </h5>
         <p className="text-sm mb-4 text-gray-950 dark:text-white line-clamp-2">
           {detailedCourse.data?.description || ""}
         </p>
@@ -159,7 +177,7 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                   className={`flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg transition ${
                     i === current
                       ? "bg-lightPrimary dark:bg-darkPrimary text-blue-700 dark:text-white font-semibold"
-                      : "hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-300"
+                      : "hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-800 dark:text-gray-300"
                   }`}
                 >
                   <span className="truncate">{c.title}</span>
@@ -206,7 +224,7 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
 
                 {chaptersContent.data && chaptersContent.data.content ? (
                   chaptersContent.data.content.map((item) => (
-                    <>
+                    <div className="relative w-full flex flex-col">
                       {/* Content Viewer */}
                       {item.type === "video" && (
                         <div className="mb-6 rounded-lg overflow-hidden shadow">
@@ -214,7 +232,7 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                             // 🎥 Case 1: direct video file
                             <video
                               controls
-                              className="w-full h-full rounded-lg"
+                              className="w-full h-full rounded-lg aspect-video"
                             >
                               <source src={item.data} type="video/mp4" />
                               Your browser does not support the video tag.
@@ -222,14 +240,19 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                           ) : item.data.startsWith("<iframe") ? (
                             // 🌐 Case 2: raw iframe HTML stored as string
                             <div
-                              className="w-full h-full rounded-lg bg-black"
-                              dangerouslySetInnerHTML={{ __html: item.data }}
+                              className="mx-auto aspect-video rounded-lg bg-black overflow-hidden"
+                              dangerouslySetInnerHTML={{
+                                __html: item.data.replace(
+                                  /<iframe([^>]*)>/,
+                                  '<iframe$1 style="width:100%;height:100%;" class="w-full h-full">'
+                                ),
+                              }}
                             />
                           ) : (
                             // 🔗 Case 3: just a link (like YouTube URL)
                             <iframe
                               src={item.data}
-                              className="w-full h-full rounded-lg"
+                              className="w-full aspect-video rounded-lg"
                               allowFullScreen
                             />
                           )}
@@ -264,7 +287,7 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                           {item.data.match(/\.(pdf)$/i) ? (
                             <iframe
                               src={item.data}
-                              className="w-full h-[600px] border rounded-lg"
+                              className="w-full h-[600px] border rounded-lg aspect-video"
                             />
                           ) : (
                             <a
@@ -319,7 +342,7 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                           )}
                         </div>
                       )}
-                    </>
+                    </div>
                   ))
                 ) : (
                   <p>Not other contents yet</p>

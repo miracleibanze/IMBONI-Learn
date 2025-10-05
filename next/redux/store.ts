@@ -12,6 +12,7 @@ import joinRequestsReducer from "@/redux/slices/requestsSlice";
 import searchReducer from "@/redux/slices/searchSlice";
 import analyticsReducer from "@/redux/slices/AnalyticsSlice";
 import languageReducer from "@/redux/slices/languageSlice";
+import breadcrumbReducer from "@/redux/slices/BreadcrumbSlice";
 
 export const store = configureStore({
   reducer: {
@@ -26,6 +27,7 @@ export const store = configureStore({
     search: searchReducer,
     analytics: analyticsReducer,
     language: languageReducer,
+    breadcrumb: breadcrumbReducer,
   },
 });
 

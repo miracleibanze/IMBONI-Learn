@@ -4,12 +4,14 @@ import React, { FC, useEffect } from "react";
 import { useSession } from "next-auth/react";
 import { notFound, usePathname } from "next/navigation";
 import Link from "next/link";
-import { useSelector } from "react-redux";
-import { RootState } from "@/redux/store";
+import { useDispatch, useSelector } from "react-redux";
+import { AppDispatch, RootState } from "@/redux/store";
 import Image from "next/image";
 import { UserSquare2 } from "lucide-react";
 import Container from "@/components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
+import Breadcrumbs from "@/components/Breadcrumbs";
+import { setBaseBreadcrumbs } from "@/redux/slices/BreadcrumbSlice";
 
 const subPages = [
   { key: "home", path: "/iLearn/setting" },
@@ -21,6 +23,7 @@ const subPages = [
 
 const SettingLayout = ({ children }: { children: React.ReactNode }) => {
   const pathname = usePathname();
+  const dispatch = useDispatch<AppDispatch>();
   const { data: session } = useSession();
   const user = useSelector((state: RootState) => state.user.user);
   const { t } = useTranslation("settingsPage");
@@ -31,6 +34,12 @@ const SettingLayout = ({ children }: { children: React.ReactNode }) => {
   //     notFound();
   //   }
   // }, [session?.user, pathname]);
+
+  useEffect(() => {
+    dispatch(
+      setBaseBreadcrumbs([{ name: "Settings", href: "/iLearn/setting" }])
+    );
+  }, [pathname, dispatch]);
 
   return (
     <>

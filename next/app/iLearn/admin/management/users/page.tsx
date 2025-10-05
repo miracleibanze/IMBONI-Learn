@@ -8,6 +8,7 @@ import Link from "next/link";
 import ErrorBox from "@/components/ErrorBox";
 import { LoadingCircle } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
+import { setBreadcrumbs } from "@/redux/slices/BreadcrumbSlice";
 
 export default function Page() {
   const { t } = useTranslation("UsersAdminPage");

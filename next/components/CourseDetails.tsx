@@ -26,14 +26,14 @@ import {
 } from "@/redux/slices/coursesSlice";
 import { updateUserField } from "@/redux/slices/userSlice";
 import { AppDispatch, RootState } from "@/redux/store";
-import { pcBook2 } from "@/assets";
+import { pcBook1 } from "@/assets";
 import { useTranslation } from "@/hooks/useTranslation";
-import Container from "@/components/designs/Container";
 import { Progress } from "@/components/UI/CoursesElements";
 import CourseAnalytics from "@/components/CourseAnalytics";
 import CourseModerate from "@/components/CourseModerate";
 import CourseStudy from "@/components/CourseStudy";
 import { UserType } from "@/type/User";
+import { setBreadcrumbsEndpoint } from "@/redux/slices/BreadcrumbSlice";
 
 const CourseDetails: FC = () => {
   const { t } = useTranslation("courseDetails");
@@ -93,6 +93,10 @@ const CourseDetails: FC = () => {
     if (data && user?.joinRequests && user?.joinRequests.includes(data._id))
       setSubmitStatus(true);
   }, [user, data]);
+
+  useEffect(() => {
+    dispatch(setBreadcrumbsEndpoint({ name: data?.title || "Studying..." }));
+  }, [data]);
 
   if (error)
     return <Error error={{ message: error }} reset={() => setError(null)} />;
@@ -181,13 +185,13 @@ const CourseDetails: FC = () => {
         <>
           <div className="p-4 w-full max-w-screen-2xl mx-auto grid lg:grid-cols-3 grid-cols-1 gap-6">
             <div className="lg:col-span-2">
-              <div className="mb-4 relative">
+              <div className="mb-4 relative ">
                 <Image
-                  src={pcBook2 || data?.thumbnail}
+                  src={pcBook1 || data?.thumbnail}
                   alt={data?.title || ""}
-                  width={200}
-                  height={150}
-                  className="w-full md:h-72 h-52 object-cover rounded-lg shadow-md rounded-tr-3xl"
+                  width={900}
+                  height={450}
+                  className="w-full aspect-[7/3] object-cover object-right-top rounded-lg shadow-md rounded-tr-3xl bg-primary dark:bg-darkPrimary"
                 />
                 {badge()}
               </div>

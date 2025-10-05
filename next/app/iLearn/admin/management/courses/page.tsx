@@ -12,6 +12,7 @@ import ErrorBox from "@/components/ErrorBox";
 import axios from "axios";
 import { LoadingCircle } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
+import { setBreadcrumbs } from "@/redux/slices/BreadcrumbSlice";
 
 export default function Page() {
   const courseStatuses = ["Published", "Draft"];
@@ -162,7 +163,7 @@ export default function Page() {
                   </td>
                   <td className="border !p-0">
                     <select
-                      className="border p-2 rounded w-full dark:bg-opacityPrimary h-full dark:text-black"
+                      className="border p-2 rounded w-full dark:bg-primary h-full dark:text-black"
                       value={course.status}
                       onChange={() =>
                         toggleCoursePublish({

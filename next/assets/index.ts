@@ -8,9 +8,10 @@ import grungeframe from "./svgs/grungeframe.svg";
 import hamburger from "./svgs/hamburger.svg";
 
 import pcBulb from "./images/pc and bulb.jpg";
+import pcBook1 from "./images/pc and book (1).png";
 import pcBook3 from "./images/pc and book (3).jpg";
 import pcBook2 from "./images/pc and book (2).jpg";
-import pcBook1 from "./images/pc and book (1).jpg";
+import pcBook4 from "./images/pc and book (4).jpg";
 
 import student from "./images/student.png";
 import anywhere from "./images/anywhere.png";
@@ -44,6 +45,7 @@ export {
   grungeframe,
   hamburger,
   pcBulb,
+  pcBook4,
   pcBook3,
   pcBook2,
   pcBook1,
