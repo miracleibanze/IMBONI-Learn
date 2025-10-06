@@ -163,7 +163,7 @@ const Sidebar: FC<SidebarProps> = ({
       />
       <aside
         ref={sidebarRef}
-        className={`bg-primary dark:bg-darkPrimary text-white h-screen pb-4 flex flex-col justify-between dark:border-r border-white/50 transition-all duration-300 ease-in-out fixed sm:sticky top-0 left-0 z-[999] overflow-x-hidden `}
+        className={`bg-primary dark:bg-darkPrimary text-white h-screen pb-4 flex flex-col justify-between dark:border-r border-white/50 transition-all duration-300 ease-in-out fixed sm:sticky top-0 left-0 z-50 overflow-x-hidden `}
         style={{ width }}
       >
         {Background && (

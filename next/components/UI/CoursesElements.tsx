@@ -15,7 +15,9 @@ export const Progress: FC<ProgressProps> = ({
 }) => {
   return (
     <div
-      className={`w-full h-2 bg-gray-300 dark:bg-white/5 rounded-full relative ${className}`}
+      className={`w-full h-2 bg-gray-300 dark:bg-white/30 rounded-full relative ${
+        className ? className : ""
+      }`}
     >
       <div
         className="bg-primary h-full rounded-full transition-all duration-300 flex justify-end items-center relative"

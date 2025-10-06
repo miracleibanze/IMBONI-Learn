@@ -97,6 +97,11 @@ const getLinks = ({
       path: "/iLearn/instructor/grading",
     },
     {
+      name: t("Sidebar.rankings"),
+      icon: Users,
+      path: "/iLearn/instructor/rankings",
+    },
+    {
       name: t("Sidebar.discussions"),
       icon: MessageSquare,
       path: "/iLearn/instructor/discussions",
@@ -128,6 +133,11 @@ const getLinks = ({
       name: t("Sidebar.analytics"),
       icon: ChartNoAxesCombined,
       path: "/iLearn/admin/analytics",
+    },
+    {
+      name: t("Sidebar.rankings"),
+      icon: Users,
+      path: "/iLearn/admin/rankings",
     },
     {
       name: t("Sidebar.subscriptions"),

@@ -4,7 +4,7 @@ import { getSession, signIn } from "next-auth/react";
 import React, { FC, Suspense, useEffect, useState } from "react";
 import { redirect, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { pcBook1 } from "@/assets";
+import { pcBook1, pcBook4 } from "@/assets";
 import Loading from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -44,11 +44,11 @@ const LoginComponent: FC = () => {
   };
 
   return (
-    <main className="w-full flex-1 min-h-full container flex items-center justify-center relative py-4">
+    <main className="w-full flex-1 min-h-full container flex items-center justify-center relative py-4 pt-20 m-auto">
       {/* Background */}
       <div className="fixed inset-0">
         <Image
-          src={pcBook1}
+          src={pcBook4}
           alt="backgroundImage"
           className="h-full w-full object-cover object-full"
         />

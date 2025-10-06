@@ -34,7 +34,7 @@ const PopupModal: FC<PopupProps> = ({
     <AnimatePresence initial={false} onExitComplete={() => null}>
       {visible && (
         <main
-          className={`fixed inset-0 z-50 flex justify-center items-start min-h-[50dvh] pt-20 overflow-auto pb-8 ${
+          className={`fixed inset-0 z-[9000] flex justify-center items-start min-h-[50dvh] pt-20 overflow-auto pb-8 ${
             className ? className : ""
           }`}
         >
@@ -46,7 +46,7 @@ const PopupModal: FC<PopupProps> = ({
               width ? `md:max-w-[70rem]` : "md:max-w-[30rem]"
             } w-full mx-4 animateIn ${
               pathname !== "/" ? "bg-zinc-200" : "bg-darkPrimary"
-            }  dark:bg-darkPrimary dark:border border-white/50 rounded-md pb-8 pt-10 px-6 shadow-lg ${
+            }  dark:bg-darkPrimary dark:border border-white/50 rounded-md pb-8 pt-12 px-6 shadow-lg ${
               hFull ? "flex-1 h-full flex flex-col" : ""
             } ${marginTop ? `mt-${marginTop}` : ""}`}
             variants={dropIn}

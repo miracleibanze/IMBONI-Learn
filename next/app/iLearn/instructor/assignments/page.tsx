@@ -15,7 +15,7 @@ import { ArrowLeft, ChevronRight, Clock12, PlusIcon } from "lucide-react";
 import PopupModal from "@/components/designs/PopupModal";
 import Link from "next/link";
 import Container from "@/components/designs/Container";
-import { LoadingBar, LoadingCircle } from "@/app/loading";
+import { LoadingBar, LoadingCircle, LoadingIcon } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {
@@ -33,6 +33,7 @@ export default function Page() {
   const [selectedAnswer, setSelectedAnswer] = useState<IAnswer | null>(null);
   const [showFullCodeModal, setShowFullCodeModal] = useState(false);
   const [announced, setAnnounced] = useState(false);
+  const [selectedCourse, setSelectedCourse] = useState<any | null>(null);
 
   const dispatch = useDispatch<AppDispatch>();
   const pathname = usePathname();
@@ -95,61 +96,86 @@ export default function Page() {
     <Container>
       {!selectedAssignment && (
         <>
-          <h2 className="text-2xl flex flex-wrap font-bold mb-4">
-            <span className="w-full flex-1">{t("assignments")}</span>
-            <Link href="/iLearn/create?type=Assignment" className="ml-auto">
-              <button className="button bg-primary text-white flex items-center">
-                <PlusIcon /> {t("create")}
-              </button>
-            </Link>
-          </h2>
+          {!selectedCourse ? (
+            // 1️⃣ Show courses list first
+            <>
+              <h2 className="text-2xl flex flex-wrap font-bold mb-4">
+                <span className="w-full flex-1">{t("assignments")}</span>
+                <Link href="/iLearn/create?type=Assignment" className="ml-auto">
+                  <button className="button bg-primary text-white flex items-center">
+                    <PlusIcon /> {t("create")}
+                  </button>
+                </Link>
+              </h2>
 
-          <div className="w-full p-2">
-            {coursesCreated.coursesCreatedLoading ? (
-              <LoadingCircle />
-            ) : coursesCreated.data.length ? (
-              coursesCreated.data.map((course) => {
-                const relatedAssignments = createdAssignments.data?.filter(
-                  (a) => a.courseId === course._id
-                );
-                return (
-                  <div className="w-full px-3" key={course._id}>
-                    <p className="body-2 font-semibold text-secondary">
-                      {course.title}
-                    </p>
-                    <div className="ml-4 py-2 flex flex-col">
-                      {!loading ? (
-                        relatedAssignments?.length ? (
-                          relatedAssignments.map((item) => (
-                            <div
-                              key={item._id}
-                              className="w-full font-light flex gap-2 hover:bg-zinc-300 dark:hover:bg-white/30 py-2 rounded-md px-2"
-                              onClick={() => {
-                                fetchAnswer(item._id);
-                                setSelectedAssignment(item);
-                              }}
-                            >
-                              <ChevronRight /> {item.title}
-                            </div>
-                          ))
-                        ) : (
-                          <p className="w-full text-bold text-center italic text-zinc-600 dark:text-white/50 text-xs">
-                            {t("noAssignments")}
-                          </p>
-                        )
-                      ) : (
-                        <p className="w-full text-bold text-center skeleton-shimmer">
-                          ...
-                        </p>
-                      )}
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <p className="w-full text-bold text-center">{t("noCourses")}</p>
-            )}
-          </div>
+              {coursesCreated.coursesCreatedLoading ? (
+                <div className="flex justify-center py-10">
+                  <LoadingIcon />
+                </div>
+              ) : coursesCreated.data.length ? (
+                <div className="space-y-3">
+                  {coursesCreated.data.map((course) => (
+                    <button
+                      key={course._id}
+                      onClick={() => setSelectedCourse(course)}
+                      className="block w-full text-left p-3 border rounded-md hover:bg-zinc-100 dark:hover:bg-white/10 transition-all"
+                    >
+                      <h4 className="font-semibold text-lg">{course.title}</h4>
+                      <p className="text-sm text-zinc-600 dark:text-zinc-400">
+                        {course.description || t("noDescription")}
+                      </p>
+                    </button>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-center italic">{t("noCourses")}</p>
+              )}
+            </>
+          ) : (
+            // 2️⃣ When a course is selected → show assignments under it
+            <>
+              <button
+                className="py-1 pr-2 pl-1 text-white bg-zinc-400 dark:bg-white/20 flex text-sm rounded-md mb-4"
+                onClick={() => setSelectedCourse(null)}
+              >
+                <ArrowLeft /> {t("back")}
+              </button>
+
+              <h2 className="text-2xl font-bold mb-2 text-primary">
+                {selectedCourse.title}
+              </h2>
+
+              <div className="ml-4 py-2 flex flex-col">
+                {createdAssignments.status === "loading" ? (
+                  <LoadingBar />
+                ) : (
+                  <>
+                    {createdAssignments.data
+                      .filter((a) => a.courseId === selectedCourse._id)
+                      .map((item) => (
+                        <div
+                          key={item._id}
+                          className="w-full font-light flex gap-2 hover:bg-zinc-300 dark:hover:bg-white/30 py-2 rounded-md px-2"
+                          onClick={() => {
+                            fetchAnswer(item._id);
+                            setSelectedAssignment(item);
+                          }}
+                        >
+                          <ChevronRight /> {item.title}
+                        </div>
+                      ))}
+                    {createdAssignments.data.filter(
+                      (a) => a.courseId === selectedCourse._id
+                    ).length === 0 && (
+                      <p className="w-full text-center italic text-zinc-600 dark:text-white/50 text-sm">
+                        {t("noAssignments")}
+                      </p>
+                    )}
+                  </>
+                )}
+              </div>
+            </>
+          )}
         </>
       )}
 
@@ -195,9 +221,13 @@ export default function Page() {
                       >
                         <span>{`${index + 1}. ${item.name}`}</span>
                         {selectedAssignment.type === "quiz" && (
-                          <span>{`${Math.round(
-                            (item.score * 100) / item.totalQuestions
-                          )}%`}</span>
+                          <span>{`${
+                            item.score === 0
+                              ? 0
+                              : Math.round(
+                                  (item.score * 100) / item.totalQuestions
+                                )
+                          }%`}</span>
                         )}
                       </button>
                     ))
@@ -340,13 +370,15 @@ export default function Page() {
           <div className="mt-6 flex gap-4">
             <button
               onClick={handleStopAssignment}
-              className="bg-red-600 text-white px-4 py-2 rounded"
+              disabled={announced}
+              className="bg-red-600 text-white px-4 py-2 rounded disabled:bg-zinc-500"
             >
               {t("stopAssignment")}
             </button>
             <button
               onClick={saveQuizMarks}
-              className="bg-green-600 text-white px-4 py-2 rounded"
+              disabled={announced}
+              className="bg-green-600 text-white px-4 py-2 rounded disabled:bg-zinc-500"
             >
               {t("announceMarks")}
             </button>

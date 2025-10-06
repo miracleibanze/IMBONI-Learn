@@ -38,7 +38,7 @@ import { authOptions } from "@/lib/authOptions";
 const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   return (
-    <html lang="en">
+    <html lang="en" className="dark">
       <head>
         <link
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"

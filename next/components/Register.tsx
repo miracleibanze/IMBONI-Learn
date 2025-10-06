@@ -3,7 +3,7 @@
 import React, { FC, Suspense, useState } from "react";
 import { redirect, useSearchParams } from "next/navigation";
 import Image from "next/image";
-import { pcBook1 } from "@/assets";
+import { pcBook1, pcBook4 } from "@/assets";
 import { getSession, signIn } from "next-auth/react";
 import Loading from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -117,10 +117,10 @@ const RegisterComponent: FC = () => {
   };
 
   return (
-    <main className="w-full flex-1 h-full container flex items-center justify-center relative">
+    <main className="w-full flex-1 h-full container flex items-center justify-center relative pt-20">
       <div className="absolute inset-0">
         <Image
-          src={pcBook1}
+          src={pcBook4}
           alt={t("backgroundImageAlt")}
           className="h-full w-full object-cover object-full"
         />

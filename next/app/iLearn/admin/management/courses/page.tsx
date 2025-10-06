@@ -10,7 +10,7 @@ import {
 import Link from "next/link";
 import ErrorBox from "@/components/ErrorBox";
 import axios from "axios";
-import { LoadingCircle } from "@/app/loading";
+import { LoadingCircle, LoadingIcon } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 import { setBreadcrumbs } from "@/redux/slices/BreadcrumbSlice";
 
@@ -101,7 +101,11 @@ export default function Page() {
       </div>
 
       <div className="w-full overflow-x-auto">
-        {loading && <LoadingCircle />}
+        {loading && (
+          <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
+            <LoadingIcon />
+          </p>
+        )}
         <table className="w-full border-collapse border border-gray-300">
           {error && (
             <>

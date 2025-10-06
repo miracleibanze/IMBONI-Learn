@@ -7,14 +7,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
 
 :root {
-}
-
-body {
-  font-family: "Inter", sans-serif;
-  @apply h-full min-h-screen flex flex-col;
-}
-
-:root {
   --foreground-rgb: 255, 255, 255;
   --background-start-rgb: 0, 0, 0;
   --background-end-rgb: 0, 0, 0;
@@ -24,6 +16,16 @@ body {
   --color-darkPrimary: #0c4a6e;
   --color-opacityPrimary: #0284c74d;
   --color-overlayPrimary: #0284c733;
+}
+
+html,
+body {
+  font-family: "Inter", sans-serif;
+  @apply h-full min-h-screen flex flex-col;
+}
+html.dark,
+html.dark body {
+  background-color: theme("colors.gray.950");
 }
 
 main {

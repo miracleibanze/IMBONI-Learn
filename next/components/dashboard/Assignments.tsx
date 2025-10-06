@@ -155,7 +155,7 @@ const Assignments: FC<{ session: User }> = ({ session }) => {
       )}
 
       <PopupModal
-        visible={selectedAssignment ? true : false}
+        visible={!!selectedAssignment}
         onClose={() => setSelectedAssignment(null)}
       >
         {selectedAssignment ? (
