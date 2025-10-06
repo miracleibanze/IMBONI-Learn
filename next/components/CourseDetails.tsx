@@ -7,19 +7,10 @@ import { useSession } from "next-auth/react";
 import axios from "axios";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  ChevronRight,
-  Crown,
-  Settings,
-  UserCircle,
-  UserCircle2Icon,
-} from "lucide-react";
+import { ChevronRight, Crown, Settings, UserCircle2Icon } from "lucide-react";
 
 import Error from "@/app/error";
-import GoBack from "@/components/GoBack";
-import PopupModal from "@/components/designs/PopupModal";
 import { CourseDetailsSkeleton } from "@/components/designs/Skeletons";
-import { LoadingCircle } from "@/app/loading";
 import {
   fetchDetailedCourse,
   toggleCourseStatus,
@@ -180,10 +171,9 @@ const CourseDetails: FC = () => {
 
   return (
     <>
-      <GoBack />
       {!detailedCourseLoading ? (
         <>
-          <div className="p-4 w-full max-w-screen-2xl mx-auto grid lg:grid-cols-3 grid-cols-1 gap-6">
+          <div className="py-4 sm:px-4 px-2 w-full max-w-screen-2xl mx-auto grid lg:grid-cols-3 grid-cols-1 gap-6">
             <div className="lg:col-span-2">
               <div className="mb-4 relative ">
                 <Image
@@ -211,7 +201,7 @@ const CourseDetails: FC = () => {
                   </span>
                 ))}
               </div>
-              <div className="grid grid-cols-2 py-4">
+              <div className="grid sm:grid-cols-2 py-4">
                 <div>
                   <p className="mt-4 text-lg font-semibold">
                     {t("price")}:{" "}
@@ -266,21 +256,21 @@ const CourseDetails: FC = () => {
                   ) : (
                     <UserCircle2Icon className="w-12 h-12 rounded-full" />
                   )}
-                  <div className="ml-3">
-                    <p className="text-gray-800 dark:text-zinc-200 font-semibold">
+                  <div className="ml-3 overflow-hidden">
+                    <p className="text-gray-800 dark:text-zinc-200 font-semibold w-full line-clamp-1">
                       {data?.instructor.name}
                       {session &&
                         data?.instructor._id === session.user._id &&
                         ` (${t("you")})`}
                     </p>
-                    <p className="text-gray-600 dark:text-zinc-100 text-sm">
+                    <p className="text-gray-600 dark:text-zinc-100 w-full text-sm line-clamp-1">
                       {data?.instructor.email}
                     </p>
                   </div>
                 </Link>
               </div>
               <div className="relative rounded-lg px-4 py-6 border border-white/30 shadow shadow-opacityPrimary mb-6 w-full flex-shrink-0 flex flex-col gap-6">
-                {hasPrice && (
+                {hasPrice && session?.user.role !== "admin" && (
                   <div>
                     <h2 className="text-xl font-bold text-darkPrimary mb-2">
                       {t("joinCourseTitle", {
@@ -402,19 +392,19 @@ const CourseDetails: FC = () => {
                       <li>{t("creatorPanel.engageStudents")}</li>
                       <li>{t("creatorPanel.publishTips")}</li>
                     </ul>
-                    <div className="mt-4 flex gap-3">
+                    <div className="mt-4 flex sm:flex-row flex-col gap-3">
                       <button
                         onClick={() =>
                           router.push(`/iLearn/courses/${data?._id}/edit`)
                         }
-                        className="button bg-primary text-white px-4 py-2 rounded-md"
+                        className="button bg-primary text-white px-4 py-2 rounded-md max-sm:flex-1 w-full"
                       >
                         {t("creatorPanel.editCourse")}
                       </button>
                       <button
                         onClick={toggleCoursePublish}
                         disabled={isUpdatingStatus}
-                        className="button bg-secondary text-white px-4 py-2 rounded-md"
+                        className="button bg-secondary text-white px-4 py-2 rounded-md max-sm:flex-1 w-full"
                       >
                         {coursePublished
                           ? t("creatorPanel.unpublish")
@@ -497,13 +487,19 @@ const CourseDetails: FC = () => {
                       <li>{t("adminPanel.manageUsers")}</li>
                       <li>{t("adminPanel.viewAnalytics")}</li>
                     </ul>
-                    <div className="mt-4 flex gap-3">
-                      <Link href={`${pathname}/analytics`}>
+                    <div className="mt-4 flex sm:flex-row flex-col gap-3">
+                      <Link
+                        href={`${pathname}/analytics`}
+                        className="max-sm:flex-1 w-full"
+                      >
                         <button className="button bg-primary text-white px-4 py-2 rounded-md">
                           {t("adminPanel.analytics")}
                         </button>
                       </Link>
-                      <Link href={`${pathname}/moderate`}>
+                      <Link
+                        href={`${pathname}/moderate`}
+                        className="max-sm:flex-1 w-full"
+                      >
                         <button className="button bg-secondary text-white px-4 py-2 rounded-md">
                           {t("adminPanel.moderate")}
                         </button>
@@ -521,7 +517,7 @@ const CourseDetails: FC = () => {
           )}
 
           <div
-            className={`w-full flex pt-6 px-4 gap-2 ${
+            className={`w-full flex pt-6 px-4 mb-12 gap-2 ${
               data?.instructor._id === session?.user._id || enrolled
                 ? "justify-between"
                 : "justify-end"
@@ -535,7 +531,7 @@ const CourseDetails: FC = () => {
                 <Settings size={16} /> {t("settings")}
               </button>
             )}
-            {!hasPrice && (
+            {(!hasPrice || session?.user.role === "admin") && (
               <button
                 className="button bg-primary text-white flex gap-2 items-center disabled:bg-zinc-700/50"
                 disabled={

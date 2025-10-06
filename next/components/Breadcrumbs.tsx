@@ -20,7 +20,7 @@ export default function Breadcrumbs() {
   if (!crumbs.length) return null;
 
   return (
-    <nav className="flex flex-wrap items-center gap-1 text-sm pt-20 pb-4">
+    <nav className="flex flex-wrap items-center gap-1 text-sm pt-20 pb-4 px-4 max-sm:pl-[50px]">
       <Home />
       {crumbs.map((crumb, i) => (
         <span key={i} className="flex items-center">

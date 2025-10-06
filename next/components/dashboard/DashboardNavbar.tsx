@@ -312,25 +312,27 @@ const DashboardNavbar: FC<{ left?: number }> = ({ left }) => {
                 </span>
               )}
             </div>
-            {isNotificationWindowBoxOpen && (
-              <>
-                <div
-                  className="fixed inset-0 bg-gray-900/90 -z-50 top-14"
-                  onClick={toggleNotificationWindowBox}
-                />
-                <div
-                  ref={notificationRef}
-                  className="absolute max-[400px]:right-0 right-4 top-full translate-y-2 translate-x-4 w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-md z-50 py-3 popupHeight overflow-y-auto overflow-x-hidden"
-                >
-                  <NotificationPopup
-                    handleCancelChanges={() =>
-                      setIsNotificationWindowBoxOpen(false)
-                    }
-                    closePopup={toggleNotificationWindowBox}
+            <div
+              className="max-sm:fixed top-14 right-0 left-[40px]"
+              ref={notificationRef}
+            >
+              {isNotificationWindowBoxOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 bg-gray-900/90 -z-50 top-14"
+                    onClick={toggleNotificationWindowBox}
                   />
-                </div>
-              </>
-            )}
+                  <div className="absolute max-[400px]:right-0 right-4 top-full translate-y-2 sm:translate-x-4 w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-md z-50 py-3 popupHeight overflow-y-auto overflow-x-hidden">
+                    <NotificationPopup
+                      handleCancelChanges={() =>
+                        setIsNotificationWindowBoxOpen(false)
+                      }
+                      closePopup={toggleNotificationWindowBox}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
           </div>
           <div className="relative">
             <div
@@ -369,7 +371,7 @@ const DashboardNavbar: FC<{ left?: number }> = ({ left }) => {
                     className="fixed inset-0 bg-gray-900/90 -z-50 top-14"
                     onClick={toggleSettingWindowBox}
                   />
-                  <div className="absolute -right-2 top-full translate-y-4 w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-s-md z-50 py-3 popupHeight overflow-y-auto overflow-x-visible">
+                  <div className="absolute sm:-right-2 right-0 top-full translate-y-4 w-80 max-[400px]:w-full bg-white dark:bg-darkPrimary border border-zinc-400 shadow-md rounded-s-md z-50 py-3 popupHeight overflow-y-auto overflow-x-visible">
                     <SettingsPopup
                       closePopup={toggleSettingWindowBox}
                       showPreferences={() =>
