@@ -34,6 +34,7 @@ const breadcrumbSlice = createSlice({
     clearBreadcrumbs: (state) => {
       state.items = [];
       state.base = [];
+      state.endpoint = null;
     },
   },
 });

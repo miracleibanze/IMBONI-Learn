@@ -7,7 +7,7 @@ import { usePathname } from "next/navigation";
 import { fetchStudents, updateOtherUserField } from "@/redux/slices/userSlice";
 import Link from "next/link";
 import formatNumber from "@/features/formatNumber";
-import { LoadingCircle } from "@/app/loading";
+import { LoadingCircle, LoadingIcon } from "@/app/loading";
 import Container from "@/components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
 
@@ -67,7 +67,11 @@ export default function Page() {
       <h1 className="text-2xl font-bold mb-6">
         {t("title")} {/* ✅ Manage Student Subscriptions */}
       </h1>
-      {loading && <LoadingCircle />}
+      {loading && (
+        <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
+          <LoadingIcon />
+        </p>
+      )}
 
       <div className="w-full overflow-x-auto">
         <table className="w-full border-collapse border border-gray-300 text-sm">
@@ -97,7 +101,7 @@ export default function Page() {
                       {pageIndex * 12 + index + 1}.
                     </td>
                     <td className="border p-2 text-sky-600 dark:text-sky-400 hover:underline">
-                      <Link href={`/iLearn/profile/${student.username}`}>
+                      <Link href={`${pathname}/${student.username}`}>
                         {student.name}
                       </Link>
                     </td>

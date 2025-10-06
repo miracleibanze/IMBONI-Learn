@@ -753,43 +753,50 @@
   "userProfile": {
     "userNotFound": "Utilisateur non trouvé",
     "unableToLoad": "Impossible de charger le profil utilisateur",
-    "learningProgress": "Progression de l'apprentissage",
+    "roles": {
+      "student": "Étudiant",
+      "instructor": "Instructeur",
+      "admin": "Administrateur"
+    },
+    "joinedOn": "Inscrit le {date}",
+    "follow": "Suivre",
+    "aboutTitle": "À propos",
+    "aboutPlaceholder": "Cet utilisateur n'a pas encore ajouté de biographie.",
+    "statsTitle": "Statistiques",
+    "learningProgress": "Progression d'apprentissage",
     "completion": "Achèvement",
     "noProgressData": "Aucune donnée de progression disponible pour le moment.",
-    "quizPerformance": "Performance au quiz",
+    "quizPerformance": "Résultats des quiz",
     "scorePercentage": "Score (%)",
     "noQuizData": "Aucune donnée de quiz disponible pour le moment.",
     "teachingOverview": "Aperçu de l'enseignement",
-    "instructorDescription": "{name} est un instructeur expérimenté avec une passion pour partager ses connaissances et aider les étudiants à réussir leur apprentissage.",
+    "instructorDescription": "{name} est un instructeur expérimenté passionné par le partage des connaissances et l'aide aux étudiants pour réussir leur parcours d'apprentissage.",
     "courseSpecialties": "Spécialités de cours",
     "specialty": {
       "webDevelopment": "Développement Web",
       "dataScience": "Science des données",
-      "programmingFundamentals": "Fondamentaux de la programmation"
+      "programmingFundamentals": "Bases de la programmation"
     },
-    "teachingStyle": "Style d'enseignement",
-    "teachingStyleDescription": "Apprentissage pratique basé sur des projets avec des applications réelles et des retours personnalisés.",
-    "roles": {
-      "student": "Étudiant",
-      "instructor": "Instructeur",
-      "admin": "Admin"
-    },
+    "teachingStyle": "Méthode d'enseignement",
+    "teachingStyleDescription": "Apprentissage pratique basé sur des projets réels avec un accompagnement personnalisé.",
     "platformAdministration": "Administration de la plateforme",
-    "adminDescription": "{name} aide à maintenir et améliorer la plateforme d'apprentissage pour assurer la meilleure expérience à tous les utilisateurs.",
+    "adminDescription": "{name} aide à maintenir et à améliorer la plateforme d'apprentissage pour offrir la meilleure expérience à tous les utilisateurs.",
     "responsibilities": "Responsabilités",
-    "joinedOn": "Inscrit le {date}",
-
     "admin": {
       "maintenance": "Maintenance de la plateforme",
-      "userSupport": "Support utilisateur",
+      "userSupport": "Assistance aux utilisateurs",
       "contentModeration": "Modération du contenu",
       "systemUpdates": "Mises à jour du système"
     },
     "contact": "Contact",
-    "contactDescription": "Pour toute demande concernant la plateforme, veuillez utiliser les canaux officiels de support.",
+    "contactDescription": "Pour toute question concernant la plateforme, veuillez utiliser les canaux d'assistance officiels.",
     "recentAchievements": {
       "title": "Réalisations récentes",
-      "none": "Aucune réalisation à afficher pour le moment."
+      "none": "Aucune réalisation à afficher pour le moment.",
+      "courseTitle": "Progression du cours",
+      "courseDescription": "{completed} sur {total} modules terminés.",
+      "quizTitle": "Maîtrise du quiz",
+      "quizDescription": "Score obtenu : {score}%."
     }
   },
   "profilePage": {

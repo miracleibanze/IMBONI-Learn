@@ -27,7 +27,7 @@ export default function Breadcrumbs() {
           {crumb.href ? (
             <Link
               href={crumb.href}
-              className="hover:text-blue-600 font-medium transition"
+              className="hover:text-blue-600 font-medium transition text-blue-700 dark:text-blue-300 undeline"
             >
               {crumb.name}
             </Link>

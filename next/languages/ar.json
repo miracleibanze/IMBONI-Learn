@@ -755,44 +755,53 @@
   "userProfile": {
     "userNotFound": "المستخدم غير موجود",
     "unableToLoad": "تعذر تحميل ملف المستخدم",
-    "learningProgress": "تقدم التعلم",
-    "completion": "الإكمال",
-    "noProgressData": "لا توجد بيانات تقدم التعلم حتى الآن.",
-    "quizPerformance": "أداء الاختبار",
-    "scorePercentage": "النتيجة (%)",
-    "noQuizData": "لا توجد بيانات للاختبار حتى الآن.",
-    "teachingOverview": "نظرة عامة على التدريس",
-    "instructorDescription": "{name} مدرّس ذو خبرة ولديه شغف بمشاركة المعرفة ومساعدة الطلاب على النجاح في رحلتهم التعليمية.",
-    "courseSpecialties": "تخصصات الدورات",
-    "specialty": {
-      "webDevelopment": "تطوير الويب",
-      "dataScience": "علوم البيانات",
-      "programmingFundamentals": "أساسيات البرمجة"
-    },
     "roles": {
       "student": "طالب",
       "instructor": "مدرب",
       "admin": "مسؤول"
     },
     "joinedOn": "انضم في {date}",
+    "follow": "متابعة",
+    "aboutTitle": "نبذة",
+    "aboutPlaceholder": "لم يضف هذا المستخدم سيرة ذاتية بعد.",
+    "statsTitle": "الإحصائيات",
+    "learningProgress": "تقدم التعلم",
+    "completion": "الإنجاز",
+    "noProgressData": "لا توجد بيانات تقدم متاحة بعد.",
+    "quizPerformance": "أداء الاختبارات",
+    "scorePercentage": "النسبة المئوية للنتيجة (%)",
+    "noQuizData": "لا توجد بيانات للاختبارات حتى الآن.",
+    "teachingOverview": "نظرة عامة على التدريس",
+    "instructorDescription": "{name} مدرب ذو خبرة وشغوف بمشاركة المعرفة ومساعدة الطلاب على النجاح في رحلتهم التعليمية.",
+    "courseSpecialties": "تخصصات الدورات",
+    "specialty": {
+      "webDevelopment": "تطوير الويب",
+      "dataScience": "علوم البيانات",
+      "programmingFundamentals": "أساسيات البرمجة"
+    },
     "teachingStyle": "أسلوب التدريس",
-    "teachingStyleDescription": "تعلم عملي قائم على المشاريع مع تطبيقات حقيقية وملاحظات مخصصة.",
+    "teachingStyleDescription": "تعلم عملي قائم على المشاريع مع تطبيقات واقعية وتغذية راجعة مخصصة.",
     "platformAdministration": "إدارة المنصة",
     "adminDescription": "{name} يساعد في صيانة وتحسين منصة التعلم لضمان أفضل تجربة لجميع المستخدمين.",
     "responsibilities": "المسؤوليات",
     "admin": {
       "maintenance": "صيانة المنصة",
-      "userSupport": "دعم المستخدم",
-      "contentModeration": "إشراف المحتوى",
+      "userSupport": "دعم المستخدمين",
+      "contentModeration": "مراجعة المحتوى",
       "systemUpdates": "تحديثات النظام"
     },
-    "contact": "اتصل",
+    "contact": "اتصال",
     "contactDescription": "للاستفسارات المتعلقة بالمنصة، يرجى استخدام قنوات الدعم الرسمية.",
     "recentAchievements": {
       "title": "الإنجازات الأخيرة",
-      "none": "لا توجد إنجازات للعرض حتى الآن."
+      "none": "لا توجد إنجازات للعرض بعد.",
+      "courseTitle": "تقدم الدورة",
+      "courseDescription": "أكمل {completed} من أصل {total} وحدة.",
+      "quizTitle": "إتقان الاختبار",
+      "quizDescription": "حصل على درجة {score}%."
     }
   },
+
   "profilePage": {
     "editProfile": "تعديل الملف الشخصي",
     "profilePicture": "صورة الملف الشخصي",

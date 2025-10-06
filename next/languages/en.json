@@ -756,6 +756,16 @@
   "userProfile": {
     "userNotFound": "User not found",
     "unableToLoad": "Unable to load user profile",
+    "roles": {
+      "student": "Student",
+      "instructor": "Instructor",
+      "admin": "Admin"
+    },
+    "joinedOn": "Joined on {date}",
+    "follow": "Follow",
+    "aboutTitle": "About",
+    "aboutPlaceholder": "This user hasn't added a bio yet.",
+    "statsTitle": "Stats",
     "learningProgress": "Learning Progress",
     "completion": "Completion",
     "noProgressData": "No learning progress data available yet.",
@@ -775,12 +785,6 @@
     "platformAdministration": "Platform Administration",
     "adminDescription": "{name} helps maintain and improve the learning platform to ensure the best experience for all users.",
     "responsibilities": "Responsibilities",
-    "roles": {
-      "student": "Student",
-      "instructor": "Instructor",
-      "admin": "Admin"
-    },
-    "joinedOn": "Joined On {date}",
     "admin": {
       "maintenance": "Platform maintenance",
       "userSupport": "User support",
@@ -791,9 +795,14 @@
     "contactDescription": "For platform-related inquiries, please use the official support channels.",
     "recentAchievements": {
       "title": "Recent Achievements",
-      "none": "No achievements to display yet."
+      "none": "No achievements to display yet.",
+      "courseTitle": "Course Progress",
+      "courseDescription": "Completed {completed} out of {total} modules.",
+      "quizTitle": "Quiz Mastery",
+      "quizDescription": "Achieved a score of {score}%."
     }
   },
+
   "profilePage": {
     "editProfile": "Edit Profile",
     "profilePicture": "Profile Picture",

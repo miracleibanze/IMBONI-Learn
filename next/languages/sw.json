@@ -754,42 +754,50 @@
   "userProfile": {
     "userNotFound": "Mtumiaji hajapatikana",
     "unableToLoad": "Imeshindikana kupakia wasifu wa mtumiaji",
-    "learningProgress": "Maendeleo ya Kujifunza",
-    "completion": "Ukamalishaji",
-    "noProgressData": "Hakuna data ya maendeleo ya kujifunza kwa sasa.",
-    "quizPerformance": "Utendaji wa Mtihani",
-    "scorePercentage": "Alama (%)",
-    "noQuizData": "Hakuna data ya mtihani kwa sasa.",
-    "teachingOverview": "Muhtasari wa Kufundisha",
-    "instructorDescription": "{name} ni mwalimu mwenye uzoefu anayependa kushiriki maarifa na kusaidia wanafunzi kufanikisha safari yao ya kujifunza.",
-    "courseSpecialties": "Maeneo Maalum ya Kozi",
-    "specialty": {
-      "webDevelopment": "Uundaji Wavuti",
-      "dataScience": "Sayansi ya Data",
-      "programmingFundamentals": "Misingi ya Uprogramu"
-    },
     "roles": {
       "student": "Mwanafunzi",
       "instructor": "Mwalimu",
       "admin": "Msimamizi"
     },
-    "joinedOn": "Alijiunga mnamo {date}",
+    "joinedOn": "Aliungana tarehe {date}",
+    "follow": "Fuata",
+    "aboutTitle": "Kuhusu",
+    "aboutPlaceholder": "Mtumiaji huyu hajajaongeza maelezo binafsi bado.",
+    "statsTitle": "Takwimu",
+    "learningProgress": "Maendeleo ya Kujifunza",
+    "completion": "Ukamalishaji",
+    "noProgressData": "Hakuna data ya maendeleo ya kujifunza kwa sasa.",
+    "quizPerformance": "Utendaji wa Maswali ya Mtihani",
+    "scorePercentage": "Alama (%)",
+    "noQuizData": "Hakuna data ya maswali ya mtihani kwa sasa.",
+    "teachingOverview": "Muhtasari wa Kufundisha",
+    "instructorDescription": "{name} ni mwalimu mwenye uzoefu na shauku ya kushiriki maarifa na kuwasaidia wanafunzi kufanikiwa katika safari yao ya kujifunza.",
+    "courseSpecialties": "Utaalamu wa Kozi",
+    "specialty": {
+      "webDevelopment": "Uundaji Tovuti",
+      "dataScience": "Sayansi ya Takwimu",
+      "programmingFundamentals": "Misingi ya Uprogramu"
+    },
     "teachingStyle": "Mtindo wa Kufundisha",
-    "teachingStyleDescription": "Mafunzo ya vitendo, msingi wa miradi yenye matumizi halisi na mrejesho wa kibinafsi.",
+    "teachingStyleDescription": "Kujifunza kwa vitendo kulikojikita katika miradi halisi na mrejesho wa kibinafsi.",
     "platformAdministration": "Usimamizi wa Jukwaa",
-    "adminDescription": "{name} husaidia kudumisha na kuboresha jukwaa la kujifunzia ili kuhakikisha uzoefu bora kwa watumiaji wote.",
+    "adminDescription": "{name} husaidia kudumisha na kuboresha jukwaa la kujifunzia kuhakikisha uzoefu bora kwa watumiaji wote.",
     "responsibilities": "Majukumu",
     "admin": {
       "maintenance": "Matengenezo ya jukwaa",
-      "userSupport": "Msaada wa watumiaji",
+      "userSupport": "Msaada kwa watumiaji",
       "contentModeration": "Uhakiki wa maudhui",
       "systemUpdates": "Sasisho za mfumo"
     },
     "contact": "Wasiliana",
-    "contactDescription": "Kwa maswali yanayohusiana na jukwaa, tafadhali tumia njia rasmi za msaada.",
+    "contactDescription": "Kwa maswali kuhusu jukwaa, tafadhali tumia njia rasmi za msaada.",
     "recentAchievements": {
       "title": "Mafanikio ya Hivi Karibuni",
-      "none": "Hakuna mafanikio ya kuonyesha kwa sasa."
+      "none": "Hakuna mafanikio ya kuonyesha kwa sasa.",
+      "courseTitle": "Maendeleo ya Kozi",
+      "courseDescription": "Umemaliza moduli {completed} kati ya {total}.",
+      "quizTitle": "Ufanisi wa Mtihani",
+      "quizDescription": "Amefikia alama ya {score}%."
     }
   },
   "profilePage": {

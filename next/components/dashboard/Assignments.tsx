@@ -15,7 +15,7 @@ import { FC, useEffect, useState } from "react";
 import { User } from "next-auth";
 import { addGeneralNotification } from "@/redux/slices/NotificationsSlice";
 import PopupModal from "@/components/designs/PopupModal";
-import { LoadingCircle } from "@/app/loading";
+import { LoadingCircle, LoadingIcon } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 
 const Assignments: FC<{ session: User }> = ({ session }) => {
@@ -170,7 +170,9 @@ const Assignments: FC<{ session: User }> = ({ session }) => {
             close={() => setSelectedAssignment(null)}
           />
         ) : (
-          <LoadingCircle />
+          <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
+            <LoadingIcon />
+          </p>
         )}
       </PopupModal>
     </div>

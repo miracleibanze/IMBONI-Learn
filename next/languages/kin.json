@@ -755,42 +755,50 @@
   "userProfile": {
     "userNotFound": "Ukoresha ntabonetse",
     "unableToLoad": "Ntibishobotse gupakurura porofili y’umukoresha",
-    "learningProgress": "Aho wigeze mu myigire",
-    "completion": "Ibyarangije",
-    "noProgressData": "Nta makuru y’aho wigeze ahari kugeza ubu.",
-    "quizPerformance": "Imikorere mu bizamini",
-    "scorePercentage": "Amanota (%)",
-    "noQuizData": "Nta makuru y’ibizamini ahari kugeza ubu.",
-    "teachingOverview": "Incamake y’ukwigisha",
-    "instructorDescription": "{name} ni umwarimu w’inzobere ufite umwete wo gusangiza ubumenyi no gufasha abanyeshuri gutsinda urugendo rwabo rw’imyigire.",
-    "courseSpecialties": "Ibyo yigisha byihariye",
-    "specialty": {
-      "webDevelopment": "Gukora imbuga za interineti",
-      "dataScience": "Ubumenyi bw’amakuru",
-      "programmingFundamentals": "Ibanze mu gukora porogaramu"
-    },
     "roles": {
-      "student": "Umuyeshuri",
-      "instructor": "Umwarimu",
+      "student": "Umwiga",
+      "instructor": "Umwigisha",
       "admin": "Umuyobozi"
     },
-    "joinedOn": "Yinjiye ku wa {date}",
-    "teachingStyle": "Uburyo bwo kwigisha",
-    "teachingStyleDescription": "Kwigisha bifatika, hashingiwe ku mishinga, bifite ibikwiye mu buzima busanzwe n’isesengura ryihariye.",
-    "platformAdministration": "Ubuyobozi bwa porogaramu",
-    "adminDescription": "{name} afasha kubungabunga no kunoza uru rubuga rw’imyigire kugira ngo abakoresha bose babone uburambe bwiza.",
+    "joinedOn": "Yinjiye ku itariki ya {date}",
+    "follow": "Kurikira",
+    "aboutTitle": "Ibyerekeye",
+    "aboutPlaceholder": "Umunyamuryango uyu ntabwo arashyiraho ibisobanuro bye.",
+    "statsTitle": "Ibyegeranyo",
+    "learningProgress": "Imbere yo kwiga",
+    "completion": "Irangiza",
+    "noProgressData": "Nta makuru y’aho ageze mu myigire aragaragara ubu.",
+    "quizPerformance": "Imikorere mu bizamini",
+    "scorePercentage": "Amanota (%)",
+    "noQuizData": "Nta makuru y’ibizamini araboneka ubu.",
+    "teachingOverview": "Incamake y'ibyo yigisha",
+    "instructorDescription": "{name} ni umwigisha w’inzobere ukunda gusangiza ubumenyi no gufasha abanyeshuri kugera ku ntsinzi mu myigire yabo.",
+    "courseSpecialties": "Ibyo yigisha cyane",
+    "specialty": {
+      "webDevelopment": "Gukora urubuga",
+      "dataScience": "Ubumenyi bw’imibare n’amakuru",
+      "programmingFundamentals": "Ibanze mu gukoresha porogaramu"
+    },
+    "teachingStyle": "Uburyo yigishamo",
+    "teachingStyleDescription": "Kwiga bikorwa mu bikorwa bifatika, byerekeranye n’isi nyakuri hamwe n’inyunganizi z’umwihariko.",
+    "platformAdministration": "Ubuyobozi bwa platform",
+    "adminDescription": "{name} afasha mu kubungabunga no kunoza urubuga rw’amasomo kugira ngo abanyeshuri bose bagire uburambe bwiza.",
     "responsibilities": "Inshingano",
     "admin": {
       "maintenance": "Kubungabunga urubuga",
       "userSupport": "Gufasha abakoresha",
-      "contentModeration": "Igenzura ry’ibirimo",
+      "contentModeration": "Kugenzura ibirimo",
       "systemUpdates": "Kuvugurura sisitemu"
     },
-    "contact": "Tuvugishe",
-    "contactDescription": "Kubibazo bijyanye n’urubuga, koresha inzira zemewe zo kudushakiraho ubufasha.",
+    "contact": "Twandikire",
+    "contactDescription": "Kubibazo birebana n’uru rubuga, kanda ku nzira zemewe zo kubona ubufasha.",
     "recentAchievements": {
-      "title": "Ibyagezweho vuba",
-      "none": "Nta byagezweho byo kwerekana kugeza ubu."
+      "title": "Ibikorwa byagezweho vuba",
+      "none": "Nta bikorwa byagezweho biraboneka ubu.",
+      "courseTitle": "Imbere mu masomo",
+      "courseDescription": "Yarangije {completed} muri {total} amasomo.",
+      "quizTitle": "Ubuhanga mu bizamini",
+      "quizDescription": "Yagize amanota {score}%."
     }
   },
   "profilePage": {

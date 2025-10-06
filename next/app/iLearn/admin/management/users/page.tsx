@@ -6,13 +6,15 @@ import { RootState, AppDispatch } from "@/redux/store";
 import { fetchStudents, fetchTeachers } from "@/redux/slices/userSlice";
 import Link from "next/link";
 import ErrorBox from "@/components/ErrorBox";
-import { LoadingCircle } from "@/app/loading";
+import { LoadingCircle, LoadingIcon } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 import { setBreadcrumbs } from "@/redux/slices/BreadcrumbSlice";
+import { usePathname } from "next/navigation";
 
 export default function Page() {
   const { t } = useTranslation("UsersAdminPage");
   const dispatch = useDispatch<AppDispatch>();
+  const pathname = usePathname();
   const { students, teachers, loading, error } = useSelector(
     (state: RootState) => state.user.allUsers
   );
@@ -60,7 +62,11 @@ export default function Page() {
 
       {/* Table */}
       <div className="w-full overflow-x-auto">
-        {loading && <LoadingCircle />}
+        {loading && (
+          <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
+            <LoadingIcon />
+          </p>
+        )}
         <table className="w-full border-collapse border border-gray-300">
           {error && (
             <>
@@ -100,7 +106,7 @@ export default function Page() {
               users.map((user) => (
                 <tr key={user._id}>
                   <td className="border border-gray-300 p-2 text-sky-600 dark:text-sky-400 hover:underline">
-                    <Link href={`/iLearn/profile/${user.username}`}>
+                    <Link href={`${pathname}/${user.username}`}>
                       {user.name}
                     </Link>
                   </td>

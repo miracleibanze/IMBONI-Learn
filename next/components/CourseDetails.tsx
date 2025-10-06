@@ -86,7 +86,7 @@ const CourseDetails: FC = () => {
   }, [user, data]);
 
   useEffect(() => {
-    dispatch(setBreadcrumbsEndpoint({ name: data?.title || "Studying..." }));
+    dispatch(setBreadcrumbsEndpoint({ name: data?.title || "..." }));
   }, [data]);
 
   if (error)
@@ -392,19 +392,19 @@ const CourseDetails: FC = () => {
                       <li>{t("creatorPanel.engageStudents")}</li>
                       <li>{t("creatorPanel.publishTips")}</li>
                     </ul>
-                    <div className="mt-4 flex sm:flex-row flex-col gap-3">
+                    <div className="mt-4 flex sm:flex-row flex-col flex-wrap gap-3">
                       <button
                         onClick={() =>
                           router.push(`/iLearn/courses/${data?._id}/edit`)
                         }
-                        className="button bg-primary text-white px-4 py-2 rounded-md max-sm:flex-1 w-full"
+                        className="button bg-primary text-white px-4 py-2 rounded-md flex-1 w-full"
                       >
                         {t("creatorPanel.editCourse")}
                       </button>
                       <button
                         onClick={toggleCoursePublish}
                         disabled={isUpdatingStatus}
-                        className="button bg-secondary text-white px-4 py-2 rounded-md max-sm:flex-1 w-full"
+                        className="button bg-secondary text-white px-4 py-2 rounded-md flex-1 w-full"
                       >
                         {coursePublished
                           ? t("creatorPanel.unpublish")
@@ -487,20 +487,20 @@ const CourseDetails: FC = () => {
                       <li>{t("adminPanel.manageUsers")}</li>
                       <li>{t("adminPanel.viewAnalytics")}</li>
                     </ul>
-                    <div className="mt-4 flex sm:flex-row flex-col gap-3">
+                    <div className="mt-4 flex sm:flex-row flex-col flex-wrap gap-3">
                       <Link
                         href={`${pathname}/analytics`}
-                        className="max-sm:flex-1 w-full"
+                        className="flex-1 w-full"
                       >
-                        <button className="button bg-primary text-white px-4 py-2 rounded-md">
+                        <button className="button bg-primary text-white px-4 py-2 rounded-md w-full">
                           {t("adminPanel.analytics")}
                         </button>
                       </Link>
                       <Link
                         href={`${pathname}/moderate`}
-                        className="max-sm:flex-1 w-full"
+                        className="flex-1 w-full"
                       >
-                        <button className="button bg-secondary text-white px-4 py-2 rounded-md">
+                        <button className="button bg-secondary text-white px-4 py-2 rounded-md w-full">
                           {t("adminPanel.moderate")}
                         </button>
                       </Link>

@@ -49,7 +49,7 @@ const DashLayout = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     // Clear only the page-level breadcrumbs (items) on each new page
     dispatch(clearBreadcrumbs());
-  }, [dispatch]);
+  }, [dispatch, pathname]);
 
   // Handle authentication + fetch user
   useEffect(() => {

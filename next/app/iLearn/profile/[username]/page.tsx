@@ -7,7 +7,7 @@ import { fetchDetailedUser } from "@/redux/slices/userSlice";
 import { AppDispatch, RootState } from "@/redux/store";
 import { FC, useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { LoadingCircle } from "@/app/loading";
+import { LoadingCircle, LoadingIcon } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 
 export default function Page() {
@@ -32,7 +32,11 @@ export default function Page() {
   }, [dispatch, pathname, username, user]);
 
   if (loading) {
-    return <LoadingCircle />;
+    return (
+      <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
+        <LoadingIcon />
+      </p>
+    );
   }
 
   if (username !== user?.username && !data) {

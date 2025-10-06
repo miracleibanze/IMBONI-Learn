@@ -54,11 +54,6 @@ export default function Page() {
       <h3 className="h3 font-bold mb-6">{t("title")}</h3>
 
       <div className="w-full overflow-x-auto flex gap-x-2 flex-wrap gap-y-4 px-4">
-        {loading && (
-          <p className="absolute top-1/2 -translate-y-1/2 right-1/2 -translate-x-1/2">
-            <span className="w-20 h-20 rounded-full aspect-square border-y-secondary border-x-primary border-4 flex-0 animate-spin transition-[1s]" />
-          </p>
-        )}
         {error && (
           <>
             <p className="text-red-600 italic">{error}</p>

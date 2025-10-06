@@ -158,8 +158,13 @@ export default function Page() {
     },
   ];
 
-  if (loading) return <LoadingCircle />;
-  if (error) return <Error />;
+  if (loading)
+    return (
+      <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
+        <LoadingIcon />
+      </p>
+    );
+  if (error) return <ErrorBox />;
 
   return (
     <div className="py-6 lg:px-6 px-2 max-w-7xl w-full mx-auto relative">
