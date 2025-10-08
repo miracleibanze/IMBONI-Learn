@@ -96,13 +96,13 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { title, description, courseId } = body;
+    const { title, description, courseId, picture } = body;
     const teacher = {
       id: session.user._id.toString(),
       username: session.user.username,
       name: session.user.name,
       about: session.user.about,
-      picture: session.user.picture,
+      picture: picture,
       role: session.user.role,
     };
     const newAnnouncement = new Announcement({

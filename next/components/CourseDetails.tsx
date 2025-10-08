@@ -113,6 +113,7 @@ const CourseDetails: FC = () => {
             instructorId: data.instructor._id,
             instructorName: data.instructor.name,
             coursePrice: data.price,
+            picture: user.picture,
           })
         : await axios.put("/api/courses/join-request", {
             courseId: data._id,

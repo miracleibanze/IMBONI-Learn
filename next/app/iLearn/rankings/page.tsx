@@ -99,7 +99,7 @@ export default function RankingPage() {
   }
 
   return (
-    <div className="w-full max-w-5xl">
+    <div className="w-full max-w-5xl mx-auto">
       <div className="flex items-center justify-between my-6 flex-wrap gap-6">
         <h1 className="text-2xl font-bold">{t("Rankings")}</h1>
         <div className="flex gap-3 flex-wrap">

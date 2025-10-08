@@ -54,6 +54,7 @@ export async function POST(req: Request) {
       courseTitle,
       type,
       deadline,
+      picture,
       courseId,
       questions,
       codeInstructions,
@@ -66,7 +67,7 @@ export async function POST(req: Request) {
       username: session.user.username,
       name: session.user.name,
       about: session.user.about,
-      picture: session.user.picture,
+      picture: picture,
       role: session.user.role,
     };
     if (type === "quiz") {

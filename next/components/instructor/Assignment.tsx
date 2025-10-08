@@ -33,6 +33,7 @@ const AssignmentForm: FC = () => {
   const [requiresManualGrading, setRequiresManualGrading] = useState(false);
 
   const { coursesCreated } = useSelector((state: RootState) => state.courses);
+  const { user } = useSelector((state: RootState) => state.user);
   const pathname = usePathname();
   const router = useRouter();
   const { data: session } = useSession();
@@ -154,6 +155,7 @@ const AssignmentForm: FC = () => {
         type,
         deadline,
         courseId,
+        picture: user?.picture,
         questions: type === "quiz" ? questions : [],
         codeInstructions: type === "coding" ? codeInstructions : "",
         maxScore,

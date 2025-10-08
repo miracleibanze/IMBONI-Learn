@@ -18,6 +18,7 @@ const AnnouncementForm: FC = () => {
   const { t } = useTranslation("createContent"); // i18n namespace
 
   const { coursesCreated } = useSelector((state: RootState) => state.courses);
+  const { user } = useSelector((state: RootState) => state.user);
 
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
@@ -44,7 +45,12 @@ const AnnouncementForm: FC = () => {
 
     setLoading(true);
     try {
-      await axios.post("/api/announcements", { title, description, courseId });
+      await axios.post("/api/announcements", {
+        title,
+        description,
+        courseId,
+        picture: user?.picture,
+      });
       dispatch(fetchAnnouncements());
       alert(t("successMessage"));
       router.push("/iLearn");

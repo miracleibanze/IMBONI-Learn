@@ -24,6 +24,7 @@ export async function POST(req: Request) {
       codeInstructions,
       deadline,
       questions,
+      picture,
     } = body;
 
     if (!title || !type || !courseId || !deadline) {
@@ -38,7 +39,7 @@ export async function POST(req: Request) {
       username: session.user.username,
       name: session.user.name,
       about: session.user.about,
-      picture: session.user.picture,
+      picture: picture,
       role: session.user.role,
     };
 

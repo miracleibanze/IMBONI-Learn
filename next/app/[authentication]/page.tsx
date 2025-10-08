@@ -17,7 +17,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
 import { LoadingCircle, LoadingIcon } from "@/app/loading";
 import ErrorBox from "@/components/ErrorBox";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, UserCircle2 } from "lucide-react";
 
 const MOCK_USERS = [
   "quinsmith12@gmail.com",
@@ -73,7 +73,7 @@ export default function Page() {
   // }, [dispatch, pathname, session?.user._id]);
 
   return (
-    <section className="w-full flex flex-col bg-gray-950 text-black">
+    <section className="w-full flex flex-col bg-gray-950 text-black dark:text-white">
       {/* Navbar */}
       <nav className="fixed top-0 right-0 left-0 z-[9999] bg-gradient-to-br from-sky-700 to-indigo-700 shadow-sm p-2 flex items-center justify-between px-6">
         <Image
@@ -197,14 +197,20 @@ export default function Page() {
                   You have selected a demo account. Here are your details:
                 </p>
                 <div className="flex items-center gap-3 mt-3">
-                  {session?.user?.picture && (
+                  {user?.picture ? (
                     <Image
-                      src={session.user.picture}
+                      src={user.picture}
                       alt="Profile"
                       width={64}
                       height={64}
                       className="w-16 h-16 rounded-full object-cover"
                     />
+                  ) : session?.user?.name ? (
+                    <div className="w-[5rem] h-[6rem] flex items-center justify-center rounded-md bg-primary text-white font-semibold text-2xl">
+                      {session.user.name.charAt(0).toUpperCase()}
+                    </div>
+                  ) : (
+                    <UserCircle2 className="w-[5rem] h-[6rem] text-gray-400" />
                   )}
                   <div className="text-left text-sm border-l border-gray-300 pl-3">
                     <p>

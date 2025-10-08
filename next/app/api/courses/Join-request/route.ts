@@ -44,8 +44,14 @@ export async function POST(req: Request) {
     }
 
     const body = await req.json();
-    const { courseId, courseName, instructorId, instructorName, coursePrice } =
-      body;
+    const {
+      courseId,
+      courseName,
+      instructorId,
+      instructorName,
+      coursePrice,
+      picture,
+    } = body;
     console.log("params : ", body);
     if (!courseId || !courseName || !instructorId || !instructorName) {
       return NextResponse.json(
@@ -63,7 +69,7 @@ export async function POST(req: Request) {
       instructorName,
       name: session.user.name,
       userId: session.user._id,
-      userPicture: session.user.picture,
+      userPicture: picture,
       coursePrice,
     });
 

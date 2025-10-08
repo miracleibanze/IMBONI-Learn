@@ -340,10 +340,10 @@ const DashboardNavbar: FC<{ left?: number }> = ({ left }) => {
               className="cursor-pointer flex items-center gap-2 min-w-max relative"
               onClick={toggleSettingWindowBox}
             >
-              {session?.user?.picture ? (
+              {user?.picture ? (
                 <Image
-                  src={session.user.picture}
-                  alt={session.user.name || "profile"}
+                  src={user.picture}
+                  alt={user.name || "profile"}
                   height={40}
                   width={40}
                   className="w-10 h-10 object-cover rounded-full"

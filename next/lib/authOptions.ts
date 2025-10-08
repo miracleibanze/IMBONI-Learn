@@ -51,7 +51,6 @@ export const authOptions: NextAuthOptions = {
             role: user.role,
             subscriptionPlan: user.subscriptionPlan,
             fees: user.fees,
-            picture: user.picture,
             lastActive: user.lastActive,
             preferredTheme: user.preferredTheme,
             preferredColorScheme: user.preferredColorScheme,
@@ -77,7 +76,6 @@ export const authOptions: NextAuthOptions = {
         token.email = user.email;
         token.subscriptionPlan = user.subscriptionPlan;
         token.fees = user.fees;
-        token.picture = user.picture;
         token.lastActive = user.lastActive;
         token.preferredTheme = user.preferredTheme;
         token.preferredColorScheme = user.preferredColorScheme;
@@ -101,7 +99,6 @@ export const authOptions: NextAuthOptions = {
           email: token.email,
           subscriptionPlan: token.subscriptionPlan,
           fees: token.fees,
-          picture: token.picture,
           lastActive: token.lastActive,
           preferredTheme: token.preferredTheme,
           preferredColorScheme: token.preferredColorScheme,
@@ -118,8 +115,9 @@ export const authOptions: NextAuthOptions = {
   },
 
   session: {
-    maxAge: 60 * 60 * 24 * 365, // 1 year
-    updateAge: 60 * 60 * 24, // Update session every 24 hours
+    strategy: "jwt",
+    maxAge: 60 * 60 * 24 * 365,
+    updateAge: 60 * 60 * 24,
   },
 
   secret: process.env.NEXTAUTH_SECRET,
