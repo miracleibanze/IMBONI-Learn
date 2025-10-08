@@ -158,7 +158,7 @@ const DashLayout = ({ children }: { children: React.ReactNode }) => {
       <div
         className={`sm:px-4 px-2 flex flex-col w-full flex-1 ${
           studyRegex.test(pathname) ? "pb-0" : "pb-20"
-        } max-sm:pl-[50px] ${breadcrumbs.length > 0 ? "pt-0" : "pt-16"}`}
+        } max-sm:pl-[50px] ${breadcrumbs.length > 0 ? "pt-2" : "pt-20"}`}
       >
         {children}
       </div>
