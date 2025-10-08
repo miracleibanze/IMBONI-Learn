@@ -7,6 +7,7 @@ import { useTranslation } from "@/hooks/useTranslation";
 import Image from "next/image";
 import PopupModal from "@/components/designs/PopupModal";
 import { Progress } from "@/components/UI/CoursesElements";
+import { UserCircle2 } from "lucide-react";
 
 type RankedUser = {
   _id: string;
@@ -98,30 +99,29 @@ export default function RankingPage() {
   }
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
-      <div className="flex items-center justify-between mb-6">
+    <div className="w-full max-w-5xl">
+      <div className="flex items-center justify-between my-6 flex-wrap gap-6">
         <h1 className="text-2xl font-bold">{t("Rankings")}</h1>
-        <div className="flex gap-3">
+        <div className="flex gap-3 flex-wrap">
+          <input
+            placeholder={t("Search name or username...")}
+            value={search}
+            onChange={onSearchChange}
+            className="w-md py-2 px-4 text-right rounded dark:bg-opacityPrimary"
+          />
           <select
             value={sort}
             onChange={(e) => {
               setSort(e.target.value as any);
               setPage(0);
             }}
-            className="border p-2 rounded"
+            className="border p-2 rounded dark:bg-primary dark:text-black"
           >
             <option value="score">{t("Overall Score")}</option>
             <option value="modules">{t("Module Progress")}</option>
             <option value="quizzes">{t("Quiz Performance")}</option>
             <option value="completed">{t("Completed Courses")}</option>
           </select>
-
-          <input
-            placeholder={t("Search name or username...")}
-            value={search}
-            onChange={onSearchChange}
-            className="border p-2 rounded w-64"
-          />
         </div>
       </div>
 
@@ -159,7 +159,11 @@ export default function RankingPage() {
                     </tr>
                   ) : (
                     users.map((u) => (
-                      <tr key={u._id} className="border-b hover:bg-gray-50">
+                      <tr
+                        key={u._id}
+                        onClick={() => openUserDetail(u._id)}
+                        className="border-b hover:bg-gray-50 dark:hover:bg-opacityPrimary"
+                      >
                         <td className="p-2">{u.rankOffset}</td>
                         <td className="p-2 flex items-center gap-3">
                           <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100">
@@ -249,17 +253,20 @@ export default function RankingPage() {
             <div>
               <div className="flex items-center gap-4 mb-4">
                 <div className="w-16 h-16 rounded-full overflow-hidden bg-gray-100">
-                  {userDetail.picture ? (
+                  {userDetail?.picture ? (
                     <Image
                       src={userDetail.picture}
                       width={64}
                       height={64}
                       alt={userDetail.name}
+                      className="w-16 h-16 object-cover rounded-md"
                     />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center">
-                      {userDetail.name?.charAt(0)}
+                  ) : userDetail?.name ? (
+                    <div className="w-16 h-16 flex items-center justify-center rounded-md bg-primary text-white font-semibold text-lg">
+                      {userDetail.name.charAt(0).toUpperCase()}
                     </div>
+                  ) : (
+                    <UserCircle2 className="w-16 h-16 text-gray-400" />
                   )}
                 </div>
                 <div>

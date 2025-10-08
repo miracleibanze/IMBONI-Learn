@@ -44,19 +44,24 @@ const PersonCard: FC<{ person: Partial<UserType>; className?: string }> = ({
           priority={true}
         />
       </div>
-      {person.picture ? (
+      {person?.picture ? (
         <Image
           src={person.picture}
-          alt="profile"
+          alt={person.name || "profile"}
           width={140}
           height={140}
           className="object-cover w-20 h-20 aspect-square -translate-y-1/2 rounded-full ml-2"
         />
+      ) : person?.name ? (
+        <div className="w-20 h-20 aspect-square -translate-y-1/2 rounded-full bg-primary flex items-center justify-center text-white font-semibold ml-2">
+          {person.name.charAt(0).toUpperCase()}
+        </div>
       ) : (
         <div className="w-20 h-20 aspect-square -translate-y-1/2 rounded-full bg-zinc-300 dark:bg-white p-3 ml-2">
           <User className="w-full h-full" color="white" />
         </div>
       )}
+
       <div className="flex-1 -translate-y-10 p-3 relative">
         <p className="font-semibold leading-tight">{person.name}</p>
         <p className="truncate-two-lines text-sm mb-2 leading-tight">

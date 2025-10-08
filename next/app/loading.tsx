@@ -49,7 +49,7 @@ export const LoadingCircle: FC = () => (
 const Loading: FC = () => {
   return (
     <div className="fixed inset-0 flex items-center justify-center bg-white dark:bg-black z-[9999]">
-      <div className="p-4 bg-primary rounded flex flex-col items-center gap-2 w-40">
+      <div className="p-4 bg-darkPrimary rounded flex flex-col items-center gap-2 w-40">
         <Image
           src="/logo.png"
           alt="Logo"

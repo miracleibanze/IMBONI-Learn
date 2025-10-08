@@ -254,14 +254,18 @@ const Announcements: FC<{ session: User }> = ({ session }) => {
             href={`/iLearn/profile/${selectedAnnouncement?.createdBy.username}`}
             className="flex items-center gap-4 group"
           >
-            {selectedAnnouncement?.createdBy.picture ? (
+            {selectedAnnouncement?.createdBy?.picture ? (
               <Image
-                src={selectedAnnouncement?.createdBy.picture}
-                alt="selectedAnnouncement?.createdBy"
+                src={selectedAnnouncement.createdBy.picture}
+                alt={selectedAnnouncement.createdBy.name || "profile"}
                 width={64}
                 height={64}
                 className="w-16 h-16 rounded-full object-cover border"
               />
+            ) : selectedAnnouncement?.createdBy?.name ? (
+              <div className="w-16 h-16 rounded-full bg-primary flex items-center justify-center text-white font-semibold text-lg">
+                {selectedAnnouncement.createdBy.name.charAt(0).toUpperCase()}
+              </div>
             ) : (
               <User2 className="w-16 h-16 bg-zinc-300 rounded-full text-white p-2" />
             )}

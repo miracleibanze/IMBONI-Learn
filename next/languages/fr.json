@@ -435,6 +435,7 @@
     "title": "Gérer les abonnements étudiants",
     "name": "Nom",
     "email": "Email",
+    "profile": "Profil",
     "fees": "Frais",
     "plan": "Plan",
     "previous": "Précédent",

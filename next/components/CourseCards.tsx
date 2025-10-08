@@ -9,6 +9,7 @@ import { Crown } from "lucide-react";
 import { useSession } from "next-auth/react";
 import { Progress } from "@/components/UI/CoursesElements";
 import { useTranslation } from "@/hooks/useTranslation";
+import { usePathname } from "next/navigation";
 
 interface CourseCardProps {
   course: DetailedCourseDocument;
@@ -25,7 +26,6 @@ export const CourseCard: FC<CourseCardProps> = ({
 }) => {
   const { t } = useTranslation("courseCard");
   const { data: session } = useSession();
-
   const isDraft = course.status === "Draft";
   const isPublished = course.status === "Published";
   const isCreatedAndPurchased = !created && purchased;
@@ -144,71 +144,82 @@ export const EnrolledCourseCard: FC<EnrolledCourseCardProps> = ({
   user,
 }) => {
   const { t } = useTranslation("courseCard");
-
+  const pathname = usePathname();
   const courseProgress = user?.progress.find(
     (p) => p.courseId.toString() === course._id.toString()
   );
 
   const progressPercentage = courseProgress
-    ? (courseProgress.completedModules / courseProgress.totalModules) * 100
+    ? Math.round(
+        (courseProgress.completedModules / courseProgress.totalModules) * 100
+      )
     : 0;
 
   return (
-    <div className="bg-white dark:bg-white/5 rounded-lg shadow-md overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
-      <div className="relative w-full bg-primary dark:bg-darkPrimary aspect-[3/2]">
-        <Image
-          src="/logo.png"
-          alt={course.title}
-          className="p-5 w-full h-full object-contain"
-          width={400}
-          height={190}
-        />
-        <div className="absolute top-3 right-3 bg-primary text-white px-2 py-1 rounded text-xs font-medium">
-          {t("enrolled")}
-        </div>
-      </div>
-
-      <div className="p-4">
-        <h3 className="font-semibold text-lg text-gray-800 dark:text-white mb-2 line-clamp-2">
-          {course.title}
-        </h3>
-        <p className="text-gray-600 dark:text-gray-300 text-sm mb-3 line-clamp-2">
-          {course.description}
-        </p>
-
-        <div className="mb-3">
-          <div className="flex justify-between items-center mb-1">
-            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
-              {t("progress")}
-            </span>
-            <span className="text-sm text-gray-600 dark:text-gray-400">
-              {Math.round(progressPercentage)}%
-            </span>
+    <>
+      <div className="bg-white dark:bg-white/5 rounded-lg shadow-md overflow-hidden border border-gray-200 dark:border-gray-700 hover:shadow-lg transition-shadow">
+        <div className="relative w-full bg-primary dark:bg-darkPrimary aspect-[3/2]">
+          <Image
+            src="/logo.png"
+            alt={course.title}
+            className="p-5 w-full h-full object-contain"
+            width={400}
+            height={190}
+          />
+          <div className="absolute top-3 right-3 bg-primary text-white px-2 py-1 rounded text-xs font-medium">
+            {t("enrolled")}
           </div>
-          <Progress value={progressPercentage} />
         </div>
 
-        {courseProgress && (
+        <div className="p-4">
+          <h3 className="font-semibold text-lg text-gray-800 dark:text-white mb-2 line-clamp-2">
+            {course.title}
+          </h3>
+          <p className="text-gray-600 dark:text-gray-300 text-sm mb-3 line-clamp-2">
+            {course.description}
+          </p>
+          <div className="mb-3">
+            <div className="flex justify-between items-center mb-1">
+              <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                {t("progress")}
+              </span>
+              <span className="text-sm text-gray-600 dark:text-gray-400">
+                {Math.round(progressPercentage)}%
+              </span>
+            </div>
+            <Progress
+              value={
+                courseProgress
+                  ? Math.round(
+                      (courseProgress.completedModules /
+                        courseProgress.totalModules || course.chapters) * 100
+                    )
+                  : 1
+              }
+            />
+          </div>
+
           <div className="text-xs text-gray-500 dark:text-gray-400 mb-3">
-            {courseProgress.completedModules} {t("of")}{" "}
-            {courseProgress.totalModules} {t("modulesCompleted")}
+            {courseProgress ? courseProgress.completedModules : "0"} {t("of")}{" "}
+            {courseProgress ? courseProgress.totalModules : ""}
+            {t("modulesCompleted")}
           </div>
-        )}
 
-        {courseProgress && (
           <div className="text-xs text-gray-500 dark:text-gray-400 mb-4">
             {t("lastAccessed")}:{" "}
-            {new Date(courseProgress.lastAccessed).toLocaleDateString()}
+            {courseProgress
+              ? new Date(courseProgress.lastAccessed).toLocaleDateString()
+              : "..."}
           </div>
-        )}
 
-        <Link
-          href={`/iLearn/courses/${course._id}`}
-          className="w-full bg-primary hover:bg-lightPrimary text-white py-2 px-4 rounded-lg text-center block transition-colors"
-        >
-          {t("continueLearning")}
-        </Link>
+          <Link
+            href={`${pathname}/${course._id}/study`}
+            className="w-full bg-primary hover:bg-lightPrimary text-white py-2 px-4 rounded-lg text-center block transition-colors"
+          >
+            {t("continueLearning")}
+          </Link>
+        </div>
       </div>
-    </div>
+    </>
   );
 };

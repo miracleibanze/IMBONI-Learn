@@ -34,7 +34,7 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
     (item) => item.courseId === courseId
   );
   const [current, setCurrent] = useState<number>(
-    userProgression?.lastAccessedModule || 0
+    userProgression?.lastAccessedModule || 1
   );
   const [contentView, setContentView] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -44,18 +44,49 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
   const pathname = usePathname();
 
   const markAsDone = async () => {
-    if (current === undefined || current === null) return;
+    if (!detailedCourse.data || current == null) return;
     setLoading(true);
     try {
-      const response = await axios.post(`/api/courses/${courseId}/${current}`);
-      dispatch(
-        updateProgress({ courseId: courseId, updatedProgress: response.data })
+      const response = await axios.post(
+        `/api/courses/${courseId}/${current}?total=${detailedCourse.data?.chapters}`
       );
-      setCurrent((c) => (c < courseChapters.data.length - 1 ? c + 1 : c));
+
+      dispatch(
+        updateProgress({
+          courseId,
+          updatedProgress: response.data,
+        })
+      );
+
+      setCurrent((c) => (c < courseChapters.data.length ? c + 1 : c));
       router.refresh();
     } catch (error: any) {
-      console.log(error);
-      setError(error?.message ? error.message : "Unable to marks as done");
+      console.error(error);
+      setError(error?.message || "Unable to mark as done");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const unmarkAsDone = async () => {
+    if (!detailedCourse.data || current == null) return;
+    setLoading(true);
+    try {
+      const response = await axios.delete(
+        `/api/courses/${courseId}/${current}`
+      );
+
+      dispatch(
+        updateProgress({
+          courseId,
+          updatedProgress: response.data,
+        })
+      );
+
+      router.refresh();
+    } catch (error: any) {
+      console.error(error);
+      setError(error?.message || "Unable to unmark as done");
     } finally {
       setLoading(false);
     }
@@ -64,17 +95,24 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
   // fetch course
   useEffect(() => {
     if (courseId) {
-      dispatch(fetchDetailedCourse(courseId));
-      dispatch(fetchCourseChapters(courseId));
+      if (!detailedCourse.data || detailedCourse.data._id !== courseId)
+        dispatch(fetchDetailedCourse(courseId));
+      if (!courseChapters.data || courseChapters.data.length === 0)
+        dispatch(fetchCourseChapters(courseId));
     }
   }, [dispatch, courseId, pathname]);
 
   // fetch chapter content
   useEffect(() => {
     console.log("current changed to :", current);
-    const chapter = courseChapters.data?.[current];
+    const chapter = courseChapters.data?.[current - 1];
     console.log("chapter content : ", chapter);
-    if (chapter && chapter.order !== undefined && chapter.order !== null) {
+    if (
+      chapter &&
+      chapter.order !== undefined &&
+      chapter.order !== null &&
+      (!chaptersContent.data || chaptersContent.data.order !== chapter.order)
+    ) {
       dispatch(
         fetchChaptersContent({
           courseId,
@@ -175,11 +213,12 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                     setContentView(true);
                   }}
                   className={`flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg transition ${
-                    i === current
+                    i === current - 1
                       ? "bg-lightPrimary dark:bg-darkPrimary text-blue-700 dark:text-white font-semibold"
                       : "hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-800 dark:text-gray-300"
                   }`}
                 >
+                  {c.order}
                   <span className="truncate">{c.title}</span>
                   {done ? (
                     <CheckCircle className="flex-shrink-0 ml-auto text-secondary w-4 h-4" />
@@ -214,16 +253,15 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
               <div className="max-w-3xl mx-auto">
                 {/* Title + description */}
                 <h1 className="text-2xl font-bold text-gray-950 dark:text-white">
-                  {`${chaptersContent.data.order + 1}. ${
-                    chaptersContent.data.title
-                  }`}
+                  {`${chaptersContent.data.order}. ${chaptersContent.data.title}`}
                 </h1>
                 <p className="mb-4 text-gray-600 dark:text-gray-400">
                   {chaptersContent.data.description}
                 </p>
 
-                {chaptersContent.data && chaptersContent.data.content ? (
-                  chaptersContent.data.content.map((item) => (
+                {chaptersContent.data &&
+                chaptersContent.data.content.length > 0 ? (
+                  chaptersContent.data.content.map((item: any) => (
                     <div className="relative w-full flex flex-col">
                       {/* Content Viewer */}
                       {item.type === "video" && (
@@ -351,18 +389,24 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                 {/* Actions */}
                 <div className="flex flex-col gap-6 mt-8">
                   <button
-                    disabled={
-                      loading ||
-                      (userProgression &&
-                        userProgression.completedModulesIds.includes(
-                          chaptersContent.data.order.toString()
-                        ))
+                    disabled={loading}
+                    onClick={
+                      userProgression &&
+                      userProgression.completedModulesIds.includes(
+                        chaptersContent.data.order.toString()
+                      )
+                        ? unmarkAsDone
+                        : markAsDone
                     }
-                    onClick={markAsDone}
                     className="px-5 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white rounded-lg flex items-center gap-2 ml-auto"
                   >
                     {loading ? (
                       <Loader2 className="animate-spin w-4 h-4" />
+                    ) : userProgression &&
+                      userProgression.completedModulesIds.includes(
+                        chaptersContent.data.order.toString()
+                      ) ? (
+                      "Unmark chapter"
                     ) : (
                       "Mark as Done"
                     )}
@@ -376,7 +420,7 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                       Previous
                     </button>
                     <button
-                      disabled={current === courseChapters.data.length - 1}
+                      disabled={current === courseChapters.data.length}
                       onClick={() => setCurrent((c) => c + 1)}
                       className="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white rounded-lg"
                     >

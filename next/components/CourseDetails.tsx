@@ -253,8 +253,12 @@ const CourseDetails: FC = () => {
                       height={40}
                       className="w-12 h-12 rounded-full object-cover"
                     />
+                  ) : data?.instructor?.name ? (
+                    <div className="w-12 h-12 flex items-center justify-center rounded-full bg-primary text-white font-semibold">
+                      {data.instructor.name.charAt(0).toUpperCase()}
+                    </div>
                   ) : (
-                    <UserCircle2Icon className="w-12 h-12 rounded-full" />
+                    <UserCircle2Icon className="w-12 h-12 rounded-full text-gray-400" />
                   )}
                   <div className="ml-3 overflow-hidden">
                     <p className="text-gray-800 dark:text-zinc-200 font-semibold w-full line-clamp-1">

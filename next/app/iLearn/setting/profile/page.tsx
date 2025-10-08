@@ -53,7 +53,7 @@ export default function Page() {
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Picture */}
         <div className="flex items-center gap-4">
-          {user && user.picture ? (
+          {user?.picture ? (
             <Image
               src={user.picture}
               width={200}
@@ -61,9 +61,14 @@ export default function Page() {
               alt={t("profilePicture")}
               className="w-[5rem] h-[6rem] object-cover"
             />
+          ) : user?.name ? (
+            <div className="w-[5rem] h-[6rem] flex items-center justify-center rounded-md bg-primary text-white font-semibold text-2xl">
+              {user.name.charAt(0).toUpperCase()}
+            </div>
           ) : (
-            <UserSquare2 className="w-[5rem] h-[6rem]" />
+            <UserSquare2 className="w-[5rem] h-[6rem] text-gray-400" />
           )}
+
           <input
             type="text"
             name="picture"

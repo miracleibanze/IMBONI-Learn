@@ -53,7 +53,7 @@ const SettingLayout = ({ children }: { children: React.ReactNode }) => {
 
       {/* User Info */}
       <div className="flex items-center gap-4 border rounded-xl p-4 bg-white dark:bg-opacityPrimary shadow-sm mb-6">
-        {user && user.picture ? (
+        {user?.picture ? (
           <Image
             src={user.picture}
             width={200}
@@ -61,9 +61,14 @@ const SettingLayout = ({ children }: { children: React.ReactNode }) => {
             alt={t("profilePicture")}
             className="w-[5rem] h-[6rem] object-cover"
           />
+        ) : user?.name ? (
+          <div className="w-[5rem] h-[6rem] flex items-center justify-center rounded-md bg-primary text-white text-2xl font-semibold">
+            {user.name.charAt(0).toUpperCase()}
+          </div>
         ) : (
-          <UserSquare2 className="w-[5rem] h-[6rem]" />
+          <UserSquare2 className="w-[5rem] h-[6rem] text-gray-500" />
         )}
+
         <div>
           <h2 className="text-lg font-semibold">
             {user?.name || session?.user?.name || t("user")}

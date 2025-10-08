@@ -100,117 +100,127 @@ export default function Page() {
         </button>
       </div>
 
-      <div className="w-full overflow-x-auto">
+      <div className="border rounded shadow p-4 relative">
         {loading && (
           <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
             <LoadingIcon />
           </p>
         )}
-        <table className="w-full border-collapse border border-gray-300">
-          {error && (
-            <>
-              <p className="text-red-600 italic">{error}</p>
-              <ErrorBox />
-            </>
-          )}
+        {error && (
+          <>
+            <p className="text-red-600 italic">{error}</p>
+            <ErrorBox />
+          </>
+        )}
+        {loading ? (
+          <div className="py-12 text-center text-gray-500">
+            {t("Loading...")}
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b">
+                    <th className="p-2">#</th>
+                    <th className="border border-gray-300 p-2">
+                      {t("table.title")}
+                    </th>
+                    <th className="border border-gray-300 p-2">
+                      {t("table.description")}
+                    </th>
+                    <th className="border border-gray-300 p-2">
+                      {t("table.students")}
+                    </th>
+                    <th className="border border-gray-300 p-2">
+                      {t("table.status")}
+                    </th>
+                    <th className="border border-gray-300 p-2">
+                      {t("table.time")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {courses.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="p-6 text-center italic text-gray-600"
+                      >
+                        {t("No users found.")}
+                      </td>
+                    </tr>
+                  ) : (
+                    courses.map((course, index) => (
+                      <tr
+                        key={course._id + index}
+                        className="border-b hover:bg-gray-50 dark:hover:bg-opacityPrimary"
+                      >
+                        <td className="p-2">{pageIndex * 12 + index + 1}.</td>
+                        <td className="p-2 text-sky-600 dark:text-sky-400 hover:underline">
+                          <Link
+                            href={`/iLearn/admin/management/courses/${course._id}`}
+                          >
+                            {course.title}
+                          </Link>
+                        </td>
+                        <td className="p-2">{course.description || "-"}</td>
+                        <td className="p-2">{course.students.length}</td>
+                        <td className="!p-0">
+                          <select
+                            className="border p-2 rounded w-full dark:bg-primary h-full dark:text-black"
+                            value={course.status}
+                            onChange={() =>
+                              toggleCoursePublish({
+                                id: course._id,
+                                isPublished: course.status === "Published",
+                              })
+                            }
+                          >
+                            {courseStatuses.map((plan) => (
+                              <option key={plan} value={plan}>
+                                {t(`status.${plan.toLowerCase()}`)}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                        <td className="p-2">
+                          {new Date(course.createdAt).toLocaleDateString()}
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-          <thead>
-            <tr>
-              <th className="border border-gray-300 p-2">{t("table.title")}</th>
-              <th className="border border-gray-300 p-2">
-                {t("table.description")}
-              </th>
-              <th className="border border-gray-300 p-2">
-                {t("table.students")}
-              </th>
-              <th className="border border-gray-300 p-2">
-                {t("table.status")}
-              </th>
-              <th className="border border-gray-300 p-2">{t("table.time")}</th>
-            </tr>
-          </thead>
-          <tbody className="relative">
-            {loading || error ? (
-              Array.from({ length: 8 }).map((_, index) => (
-                <tr key={index}>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                </tr>
-              ))
-            ) : courses.length === 0 ? (
-              <tr>
-                <td colSpan={5} className="text-center p-4">
-                  {t("noCourses", {
-                    more: pageIndex !== 0 ? t("more") : "",
-                    type: t(view),
-                  })}
-                </td>
-              </tr>
-            ) : (
-              courses.map((course) => (
-                <tr key={course._id}>
-                  <td className="border border-gray-300 p-2 text-sky-600 dark:text-sky-400 hover:underline">
-                    <Link
-                      href={`/iLearn/admin/management/courses/${course._id}`}
-                    >
-                      {course.title}
-                    </Link>
-                  </td>
-                  <td className="border border-gray-300 p-2">
-                    {course.description || "-"}
-                  </td>
-                  <td className="border border-gray-300 p-2">
-                    {course.students.length}
-                  </td>
-                  <td className="border !p-0">
-                    <select
-                      className="border p-2 rounded w-full dark:bg-primary h-full dark:text-black"
-                      value={course.status}
-                      onChange={() =>
-                        toggleCoursePublish({
-                          id: course._id,
-                          isPublished: course.status === "Published",
-                        })
-                      }
-                    >
-                      {courseStatuses.map((plan) => (
-                        <option key={plan} value={plan}>
-                          {t(`status.${plan.toLowerCase()}`)}
-                        </option>
-                      ))}
-                    </select>
-                  </td>
-                  <td className="border border-gray-300 p-2">
-                    {new Date(course.createdAt).toLocaleDateString()}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="mt-4 flex justify-between">
-        <button
-          disabled={pageIndex === 0}
-          className="px-3 py-1 rounded disabled:opacity-50 disabled:dark:text-black bg-primary"
-          onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
-        >
-          {t("pagination.previous")}
-        </button>
-        <span>
-          {t("pagination.page")} {pageIndex + 1}
-        </span>
-        <button
-          disabled={courses.length < 12}
-          className="px-3 py-1 bg-primary rounded disabled:opacity-50 disabled:dark:text-black"
-          onClick={() => setPageIndex((p) => p + 1)}
-        >
-          {t("pagination.next")}
-        </button>
+            {/* pagination */}
+            <div className="flex items-center justify-between mt-4">
+              {/* <div>
+                {t("Showing")} {pageIndex}
+              </div> */}
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  disabled={pageIndex === 0}
+                  onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
+                  className="px-3 py-1 border rounded disabled:opacity-50"
+                >
+                  {t("Prev")}
+                </button>
+                <div>
+                  {t("Page")} {pageIndex + 1}
+                </div>
+                <button
+                  disabled={courses.length < 12}
+                  onClick={() => setPageIndex((p) => p + 1)}
+                  className="px-3 py-1 border rounded disabled:opacity-50"
+                >
+                  {t("Next")}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

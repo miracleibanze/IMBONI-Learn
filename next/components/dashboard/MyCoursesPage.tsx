@@ -93,9 +93,7 @@ const MyCoursesPage: FC = () => {
               {areEnrolledCourses ? (
                 <EnrolledCourseCard course={course} user={user} />
               ) : (
-                <Link
-                  href={`/iLearn/${session?.user.role}/courses/${course._id}`}
-                >
+                <Link href={`${pathname}/${course._id}`}>
                   <CourseCard course={course} created={true} />
                 </Link>
               )}

@@ -50,16 +50,20 @@ const SettingsPopup: FC<Props> = ({ closePopup, showPreferences }) => {
   return (
     <>
       <div className="w-full relative flex gap-2 px-3">
-        {session?.user && session?.user.picture ? (
+        {session?.user?.picture ? (
           <Image
-            src={session?.user.picture}
+            src={session.user.picture}
             width={200}
             height={200}
-            alt="profile"
+            alt={session.user.name || "profile"}
             className="w-[5rem] h-[6rem] object-cover"
           />
+        ) : session?.user?.name ? (
+          <div className="w-[5rem] h-[6rem] flex items-center justify-center rounded-md bg-primary text-white font-semibold text-2xl">
+            {session.user.name.charAt(0).toUpperCase()}
+          </div>
         ) : (
-          <UserSquare2 className="w-[5rem] h-[6rem] " />
+          <UserSquare2 className="w-[5rem] h-[6rem] text-gray-400" />
         )}
         <div className="w-full flex-1 p-2 leading-tight">
           <div className="body-2 font-semibold leading-tight">

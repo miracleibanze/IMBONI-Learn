@@ -10,6 +10,8 @@ import { LoadingCircle, LoadingIcon } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 import { setBreadcrumbs } from "@/redux/slices/BreadcrumbSlice";
 import { usePathname } from "next/navigation";
+import Image from "next/image";
+import { UserCircle2 } from "lucide-react";
 
 export default function Page() {
   const { t } = useTranslation("UsersAdminPage");
@@ -61,86 +63,122 @@ export default function Page() {
       </div>
 
       {/* Table */}
-      <div className="w-full overflow-x-auto">
+
+      <div className="border rounded shadow p-4 relative">
         {loading && (
           <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
             <LoadingIcon />
           </p>
         )}
-        <table className="w-full border-collapse border border-gray-300">
-          {error && (
-            <>
-              <p className="text-red-600 italic">{error}</p>
-              <ErrorBox />
-            </>
-          )}
+        {loading ? (
+          <div className="py-12 text-center text-gray-500">
+            {t("Loading...")}
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b">
+                    <th className="p-2">#</th>
+                    <th className="border border-gray-300 p-2">
+                      {t("table.name")}
+                    </th>
+                    <th className="border border-gray-300 p-2">
+                      {t("table.email")}
+                    </th>
+                    <th className="border border-gray-300 p-2">
+                      {t("table.role")}
+                    </th>
+                    <th className="border border-gray-300 p-2">
+                      {t("table.about")}
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {users.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="p-6 text-center italic text-gray-600"
+                      >
+                        {t("No users found.")}
+                      </td>
+                    </tr>
+                  ) : (
+                    users.map((user, index) => (
+                      <tr
+                        key={user._id + index}
+                        className="border-b hover:bg-gray-50 dark:hover:bg-opacityPrimary"
+                      >
+                        <td className="p-2">{pageIndex * 12 + index + 1}.</td>
+                        <td className="p-2">
+                          <Link
+                            href={`${pathname}/${user.username}`}
+                            className="flex items-center gap-3"
+                          >
+                            <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100">
+                              {user.picture ? (
+                                <Image
+                                  src={user.picture}
+                                  width={40}
+                                  height={40}
+                                  alt={user.name || "profile"}
+                                  className="object-cover w-full h-full"
+                                />
+                              ) : user.name ? (
+                                <div className="w-full h-full flex items-center justify-center bg-primary text-white font-semibold">
+                                  {user.name.charAt(0).toUpperCase()}
+                                </div>
+                              ) : (
+                                <UserCircle2 className="w-full h-full text-gray-400 p-1" />
+                              )}
+                            </div>
+                            <div>
+                              <div className="font-semibold">{user.name}</div>
+                              <div className="text-xs text-gray-500">
+                                @{user.username}
+                              </div>
+                            </div>
+                          </Link>
+                        </td>
+                        <td className="p-2">{user.email}</td>
+                        <td className="p-2">{user.role}</td>
+                        <td className="p-2">{user.about || "_"}</td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-          <thead>
-            <tr>
-              <th className="border border-gray-300 p-2">{t("table.name")}</th>
-              <th className="border border-gray-300 p-2">{t("table.email")}</th>
-              <th className="border border-gray-300 p-2">{t("table.role")}</th>
-              <th className="border border-gray-300 p-2">{t("table.about")}</th>
-            </tr>
-          </thead>
-          <tbody className="relative">
-            {loading || error ? (
-              Array.from({ length: 8 }).map((_, index) => (
-                <tr key={index}>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                  <td className="border border-gray-300 p-2">...</td>
-                </tr>
-              ))
-            ) : users.length === 0 ? (
-              <tr>
-                <td colSpan={4} className="text-center p-4">
-                  {t("noUsers", {
-                    more: pageIndex !== 0 ? t("more") : "",
-                    type: t(view),
-                  })}
-                </td>
-              </tr>
-            ) : (
-              users.map((user) => (
-                <tr key={user._id}>
-                  <td className="border border-gray-300 p-2 text-sky-600 dark:text-sky-400 hover:underline">
-                    <Link href={`${pathname}/${user.username}`}>
-                      {user.name}
-                    </Link>
-                  </td>
-                  <td className="border border-gray-300 p-2">{user.email}</td>
-                  <td className="border border-gray-300 p-2">{user.role}</td>
-                  <td className="border border-gray-300 p-2">
-                    {user.about || "-"}
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Pagination */}
-      <div className="mt-4 flex justify-between">
-        <button
-          disabled={pageIndex === 0}
-          className="px-3 py-1 rounded disabled:opacity-50 disabled:dark:text-black bg-primary"
-          onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
-        >
-          {t("pagination.previous")}
-        </button>
-        <span>
-          {t("pagination.page")} {pageIndex + 1}
-        </span>
-        <button
-          disabled={users.length < 12}
-          className="px-3 py-1 rounded disabled:opacity-50 disabled:dark:text-black bg-primary"
-          onClick={() => setPageIndex((p) => p + 1)}
-        >
-          {t("pagination.next")}
-        </button>
+            {/* pagination */}
+            <div className="flex items-center justify-between mt-4">
+              {/* <div>
+                {t("Showing")} {pageIndex + 1}
+              </div> */}
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  disabled={pageIndex === 0}
+                  onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
+                  className="px-3 py-1 border rounded disabled:opacity-50"
+                >
+                  {t("Prev")}
+                </button>
+                <div>
+                  {t("Page")} {pageIndex + 1}
+                </div>
+                <button
+                  disabled={users.length < 12}
+                  onClick={() => setPageIndex((p) => p + 1)}
+                  className="px-3 py-1 border rounded disabled:opacity-50"
+                >
+                  {t("Next")}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

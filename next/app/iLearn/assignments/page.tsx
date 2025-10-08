@@ -41,6 +41,7 @@ export default function Page() {
   const { submittedAssignments } = useSelector(
     (state: RootState) => state.assignment
   );
+  const [imgError, setImgError] = useState(false);
   const [loadingAnswers, setLoadingAnswers] = useState(false);
   const [myAnswers, setMyAnswers] = useState<IAnswer | null>(null);
   const [showFullCodeModal, setShowFullCodeModal] = useState(false);
@@ -156,14 +157,19 @@ export default function Page() {
                       className="flex items-center gap-3 group px-3"
                       aria-label={`Go to instructor profile ${assignment.createdBy.name}`}
                     >
-                      {assignment.createdBy.picture ? (
+                      {assignment.createdBy.picture && !imgError ? (
                         <Image
                           src={assignment.createdBy.picture}
                           alt={`${assignment.createdBy.name}'s profile`}
                           width={48}
                           height={48}
                           className="w-12 h-12 rounded-full object-cover border"
+                          onError={() => setImgError(true)} // fallback if image fails to load
                         />
+                      ) : assignment.createdBy.name ? (
+                        <div className="w-12 h-12 rounded-full border bg-gray-100 flex items-center justify-center text-gray-700 font-semibold text-lg">
+                          {assignment.createdBy.name.charAt(0).toUpperCase()}
+                        </div>
                       ) : (
                         <UserCircle2Icon className="w-12 h-12 text-gray-500" />
                       )}

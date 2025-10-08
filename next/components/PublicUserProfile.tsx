@@ -24,6 +24,7 @@ import {
   Star,
   Award,
   Calendar,
+  User,
 } from "lucide-react";
 
 const PublicUserProfile: FC<{ data: UserType | null }> = ({ data }) => {
@@ -89,11 +90,21 @@ const PublicUserProfile: FC<{ data: UserType | null }> = ({ data }) => {
       <header className="flex flex-col md:flex-row items-center justify-between mb-8 p-6 bg-white dark:bg-white/5 border border-white/50 dark:border-zinc-300 shadow-md shadow-primary rounded-xl">
         <div className="flex items-center space-x-4 mb-4 md:mb-0">
           <div className="relative">
-            <img
-              src={data?.picture || "/api/placeholder/100/100"}
-              alt={data?.name}
-              className="w-24 h-24 rounded-full object-cover border-4 border-primary"
-            />
+            {data?.picture ? (
+              <img
+                src={data.picture}
+                alt={data.name || "profile"}
+                className="w-24 h-24 rounded-full object-cover border-4 border-primary"
+              />
+            ) : data?.name ? (
+              <div className="w-24 h-24 rounded-full border-4 border-primary bg-primary flex items-center justify-center text-white font-bold text-2xl">
+                {data.name.charAt(0).toUpperCase()}
+              </div>
+            ) : (
+              <div className="w-24 h-24 rounded-full border-4 border-primary bg-gray-200 flex items-center justify-center">
+                <User className="w-12 h-12 text-gray-500" />
+              </div>
+            )}
             <div className="absolute bottom-0 right-0 w-6 h-6 bg-green-500 rounded-full border-2 border-white"></div>
           </div>
           <div>

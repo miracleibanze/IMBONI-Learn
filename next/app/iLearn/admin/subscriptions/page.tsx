@@ -6,33 +6,20 @@ import { AppDispatch, RootState } from "@/redux/store";
 import { usePathname } from "next/navigation";
 import { fetchStudents, updateOtherUserField } from "@/redux/slices/userSlice";
 import Link from "next/link";
+import Image from "next/image";
+import { UserCircle2Icon } from "lucide-react";
 import formatNumber from "@/features/formatNumber";
-import { LoadingCircle, LoadingIcon } from "@/app/loading";
-import Container from "@/components/designs/Container";
 import { useTranslation } from "@/hooks/useTranslation";
+import { LoadingIcon } from "@/app/loading";
 
 export default function Page() {
   const pricingPlans = [
-    {
-      title: "pricing.basic", // ✅ i18n key
-      value: "basic",
-      price: 40000,
-      description: "pricing.basicDescription",
-    },
-    {
-      title: "pricing.pro",
-      value: "pro",
-      price: 120000,
-      description: "pricing.proDescription",
-    },
-    {
-      title: "pricing.course",
-      value: "course",
-      price: 20000,
-      description: "pricing.courseDescription",
-    },
+    { title: "pricing.basic", value: "basic" },
+    { title: "pricing.pro", value: "pro" },
+    { title: "pricing.course", value: "course" },
   ];
-  const { t } = useTranslation("subscriptions"); // ✅ namespace
+
+  const { t } = useTranslation("subscriptions");
   const { students, loading } = useSelector(
     (state: RootState) => state.user.allUsers
   );
@@ -54,126 +41,161 @@ export default function Page() {
     value: string | number,
     field: string
   ) => {
-    dispatch(
-      updateOtherUserField({
-        updates: { [field]: value },
-        userId,
-      })
-    );
+    dispatch(updateOtherUserField({ updates: { [field]: value }, userId }));
   };
 
   return (
-    <div className="p-4 max-w-5xl w-full mx-auto">
-      <h1 className="text-2xl font-bold mb-6">
-        {t("title")} {/* ✅ Manage Student Subscriptions */}
-      </h1>
-      {loading && (
-        <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-50">
+    <div className="w-full max-w-5xl mx-auto text-white">
+      <h1 className="text-2xl font-bold mb-6">{t("title")}</h1>
+
+      <div className="border rounded shadow p-4 relative">
+        <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-30">
           <LoadingIcon />
         </p>
-      )}
-
-      <div className="w-full overflow-x-auto">
-        <table className="w-full border-collapse border border-gray-300 text-sm">
-          <thead>
-            <tr className="bg-gray-100 dark:bg-opacityPrimary">
-              <th className="border p-2 w-10">#</th>
-              <th className="border p-2">{t("name")}</th>
-              <th className="border p-2">{t("email")}</th>
-              <th className="border p-2">{t("fees")}</th>
-              <th className="border p-2">{t("plan")}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {loading
-              ? Array.from({ length: 8 }).map((_, i) => (
-                  <tr key={i} className="animate-pulse">
-                    <td className="border p-2 text-gray-400">...</td>
-                    <td className="border p-2 bg-gray-200/50">&nbsp;</td>
-                    <td className="border p-2 bg-gray-200/50">&nbsp;</td>
-                    <td className="border p-2 bg-gray-200/50">&nbsp;</td>
-                    <td className="border p-2 bg-gray-200/50">&nbsp;</td>
+        {loading ? (
+          <div className="py-12 text-center text-gray-500">
+            {t("Loading...")}
+          </div>
+        ) : (
+          <>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left">
+                <thead>
+                  <tr className="border-b">
+                    <th className="p-2">#</th>
+                    <th className="p-2">{t("name")}</th>
+                    <th className="p-2">{t("email")}</th>
+                    <th className="p-2">{t("fees")}</th>
+                    <th className="p-2">{t("plan")}</th>
                   </tr>
-                ))
-              : studentsList.map((student: any, index) => (
-                  <tr key={student._id}>
-                    <td className="border p-2">
-                      {pageIndex * 12 + index + 1}.
-                    </td>
-                    <td className="border p-2 text-sky-600 dark:text-sky-400 hover:underline">
-                      <Link href={`${pathname}/${student.username}`}>
-                        {student.name}
-                      </Link>
-                    </td>
-                    <td className="border p-2">{student.email}</td>
-                    <td className="border p-0">
-                      <input
-                        type="string"
-                        value={student.fees}
-                        className="w-full p-2 text-right rounded dark:bg-opacityPrimary"
-                        onChange={(e) => {
-                          const raw = e.target.value.replace(/,/g, "");
-                          setStudentsList((prev) =>
-                            prev.map((item: any) =>
-                              item._id === student._id
-                                ? { ...item, fees: raw }
-                                : item
-                            )
-                          );
-                        }}
-                        onBlur={(e) => {
-                          const num = parseInt(
-                            e.target.value.replace(/,/g, "")
-                          );
-                          updateSubscription(student._id, num, "fees");
-                          e.target.value = formatNumber(num);
-                        }}
-                      />
-                    </td>
-                    <td className="border p-0">
-                      <select
-                        className="border p-2 rounded w-full dark:bg-opacityPrimary dark:text-black"
-                        value={student.value}
-                        onChange={(e) =>
-                          updateSubscription(
-                            student._id,
-                            e.target.value,
-                            "subscriptionPlan"
-                          )
-                        }
+                </thead>
+                <tbody>
+                  {studentsList.length === 0 ? (
+                    <tr>
+                      <td
+                        colSpan={7}
+                        className="p-6 text-center italic text-gray-600"
                       >
-                        {pricingPlans.map((plan) => (
-                          <option key={plan.value} value={plan.value}>
-                            {t(plan.title)}
-                          </option>
-                        ))}
-                      </select>
-                    </td>
-                  </tr>
-                ))}
-          </tbody>
-        </table>
-      </div>
+                        {t("No users found.")}
+                      </td>
+                    </tr>
+                  ) : (
+                    studentsList.map((student, index) => (
+                      <tr
+                        key={student._id + index}
+                        className="border-b hover:bg-gray-50 dark:hover:bg-opacityPrimary"
+                      >
+                        <td className="p-2">{pageIndex * 12 + index + 1}.</td>
+                        <td className="p-2">
+                          <Link
+                            href={`${pathname}/${student.username}`}
+                            className="flex items-center gap-3"
+                          >
+                            <div className="w-10 h-10 rounded-full overflow-hidden bg-gray-100">
+                              {student.picture ? (
+                                <Image
+                                  src={student.picture}
+                                  width={40}
+                                  height={40}
+                                  alt={student.name || "profile"}
+                                  className="object-cover w-full h-full"
+                                />
+                              ) : student.name ? (
+                                <div className="w-full h-full flex items-center justify-center bg-primary text-white font-semibold">
+                                  {student.name.charAt(0).toUpperCase()}
+                                </div>
+                              ) : (
+                                <UserCircle2Icon className="w-full h-full text-gray-400 p-1" />
+                              )}
+                            </div>
+                            <div>
+                              <div className="font-semibold">
+                                {student.name}
+                              </div>
+                              <div className="text-xs text-gray-500">
+                                @{student.username}
+                              </div>
+                            </div>
+                          </Link>
+                        </td>
+                        <td className="p-2">{student.email}</td>
+                        <td className="p-2">
+                          <input
+                            type="text"
+                            value={student.fees}
+                            className="w-full p-2 text-right rounded bg-gray-800 text-white"
+                            onChange={(e) => {
+                              const raw = e.target.value.replace(/,/g, "");
+                              setStudentsList((prev) =>
+                                prev.map((item: any) =>
+                                  item._id === student._id
+                                    ? { ...item, fees: raw }
+                                    : item
+                                )
+                              );
+                            }}
+                            onBlur={(e) => {
+                              const num = parseInt(
+                                e.target.value.replace(/,/g, "")
+                              );
+                              updateSubscription(student._id, num, "fees");
+                              e.target.value = formatNumber(num);
+                            }}
+                          />
+                        </td>
+                        <td className="p-2">
+                          <select
+                            className="border p-2 rounded w-full bg-gray-800 text-white"
+                            value={student.subscriptionPlan}
+                            onChange={(e) =>
+                              updateSubscription(
+                                student._id,
+                                e.target.value,
+                                "subscriptionPlan"
+                              )
+                            }
+                          >
+                            {pricingPlans.map((plan) => (
+                              <option key={plan.value} value={plan.value}>
+                                {t(plan.title)}
+                              </option>
+                            ))}
+                          </select>
+                        </td>
+                      </tr>
+                    ))
+                  )}
+                </tbody>
+              </table>
+            </div>
 
-      {/* Pagination */}
-      <div className="mt-4 flex justify-between items-center">
-        <button
-          disabled={pageIndex === 0}
-          className="px-3 py-1 bg-primary rounded disabled:opacity-50 disabled:dark:text-black"
-          onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
-        >
-          {t("previous")}
-        </button>
-        <span>
-          {t("page")} {pageIndex + 1}
-        </span>
-        <button
-          disabled={students.length < 12}
-          className="px-3 py-1 bg-primary rounded disabled:opacity-50 disabled:dark:text-black"
-          onClick={() => setPageIndex((p) => p + 1)}
-        >
-          {t("next")}
-        </button>
+            {/* pagination */}
+            <div className="flex items-center justify-between mt-4">
+              {/* <div>
+                {t("Showing")} {pageIndex + 1}
+              </div> */}
+              <div className="flex items-center gap-2 ml-auto">
+                <button
+                  disabled={pageIndex === 0}
+                  onClick={() => setPageIndex((p) => Math.max(0, p - 1))}
+                  className="px-3 py-1 border rounded disabled:opacity-50"
+                >
+                  {t("Prev")}
+                </button>
+                <div>
+                  {t("Page")} {pageIndex + 1}
+                </div>
+                <button
+                  disabled={studentsList.length < 12}
+                  onClick={() => setPageIndex((p) => p + 1)}
+                  className="px-3 py-1 border rounded disabled:opacity-50"
+                >
+                  {t("Next")}
+                </button>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
