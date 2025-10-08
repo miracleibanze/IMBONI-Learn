@@ -49,9 +49,11 @@ export default function Page() {
       <h1 className="text-2xl font-bold mb-6">{t("title")}</h1>
 
       <div className="border rounded shadow p-4 relative">
-        <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-30">
-          <LoadingIcon />
-        </p>
+        {loading && (
+          <p className="absolute inset-0 flex items-center justify-center bg-black/70 z-30">
+            <LoadingIcon />
+          </p>
+        )}
         {loading ? (
           <div className="py-12 text-center text-gray-500">
             {t("Loading...")}
