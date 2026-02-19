@@ -88,12 +88,31 @@ export default function Page() {
 
       <PopupModal
         noBackdrop={true}
-        visible={authentication !== "production"}
+        visible={authentication !== "register"}
         noClose={true}
         marginTop={16}
         className="flex-center shadow-md shadow-sky-600"
       >
-        <button
+        
+        {isChoosingToContinue && (
+          <div className="max-w-lg text-center space-y-4">
+          
+                  {authentication === "login" && <Login demo={() => {
+                  setIsChoosingDashboard(true);
+                  setIsChoosingToContinue(false);
+                }} />}
+          </div>
+        )}
+
+        {loading && (
+          <div className="absolute inset-0 flex items-center justify-center bg-zinc-200 z-50">
+            <LoadingIcon className="flex-0" />
+          </div>
+        )}
+        {/* Dashboard Selection */}
+        {(isChoosingDashboard || loadingUser) && (
+          <>
+          <button
           className="button bg-sky-600 text-white flex gap-1 items-center"
           onClick={async () => {
             if (isChoosingToContinue) {
@@ -116,55 +135,6 @@ export default function Page() {
         >
           <ArrowLeft size={16} /> Back
         </button>
-        {isChoosingToContinue && (
-          <div className="max-w-lg text-center space-y-4">
-            <h3 className="h3 text-sky-600 font-bold">⚠ Warning!</h3>
-            <p className="body-2 text-gray-700 dark:text-gray-300">
-              This website is currently under maintenance.
-            </p>
-            <p className="body-1 font-bold leading-tight">
-              Access is limited to{" "}
-              <span className="text-yellow-600">developer-related</span>{" "}
-              purposes only.
-            </p>
-            <div className="p-3 rounded border border-green-600 bg-green-100 dark:bg-green-600/30 text-left">
-              <span className="block font-bold mb-1">
-                Valid reasons include:
-              </span>
-              <ol className="list-decimal list-inside space-y-1 text-sm">
-                <li>Hiring me.</li>
-                <li>Seeking inspiration from my work.</li>
-                <li>Evaluating my expertise.</li>
-                <li>Other related reasons.</li>
-              </ol>
-            </div>
-            <div className="flex justify-end gap-2 pt-3">
-              <button
-                className="py-2 px-4 bg-red-600 hover:bg-red-700 text-white rounded shadow"
-                onClick={() => router.back()}
-              >
-                Cancel
-              </button>
-              <button
-                className="py-2 px-4 bg-sky-600 hover:bg-sky-700 text-white rounded shadow"
-                onClick={() => {
-                  setIsChoosingDashboard(true);
-                  setIsChoosingToContinue(false);
-                }}
-              >
-                Continue
-              </button>
-            </div>
-          </div>
-        )}
-
-        {loading && (
-          <div className="absolute inset-0 flex items-center justify-center bg-zinc-200 z-50">
-            <LoadingIcon className="flex-0" />
-          </div>
-        )}
-        {/* Dashboard Selection */}
-        {(isChoosingDashboard || loadingUser) && (
           <div className="max-w-lg text-center space-y-4 relative">
             <h3 className="h3 text-sky-600 font-bold">Welcome to LearnTech!</h3>
             {!haveChosenUser ? (
@@ -176,13 +146,13 @@ export default function Page() {
                 <div className="flex flex-col gap-3 mt-4">
                   {["Student", "Instructor", "Admin"].map((role, idx) => (
                     <button
-                      key={role}
-                      className={`px-4 py-2 rounded text-white font-medium hover:scale-105 transition-transform ${
+                    key={role}
+                    className={`px-4 py-2 rounded text-white font-medium hover:scale-105 transition-transform ${
                         idx === 0
-                          ? "bg-violet-600"
-                          : idx === 1
-                          ? "bg-green-600"
-                          : "bg-sky-600"
+                        ? "bg-violet-600"
+                        : idx === 1
+                        ? "bg-green-600"
+                        : "bg-sky-600"
                       }`}
                       onClick={() => handleSignIn(idx)}
                     >
@@ -199,12 +169,12 @@ export default function Page() {
                 <div className="flex items-center gap-3 mt-3">
                   {user?.picture ? (
                     <Image
-                      src={user.picture}
-                      alt="Profile"
+                    src={user.picture}
+                    alt="Profile"
                       width={64}
                       height={64}
                       className="w-16 h-16 rounded-full object-cover"
-                    />
+                      />
                   ) : session?.user?.name ? (
                     <div className="w-[5rem] h-[6rem] flex items-center justify-center rounded-md bg-primary text-white font-semibold text-2xl">
                       {session.user.name.charAt(0).toUpperCase()}
@@ -242,13 +212,13 @@ export default function Page() {
                     onClick={async () => {
                       await signOut({ callbackUrl: "/" });
                     }}
-                  >
+                    >
                     Cancel
                   </button>
                   <button
                     className="py-2 px-4 bg-sky-600 hover:bg-sky-700 text-white rounded shadow"
                     onClick={() => router.push(callBackUrl)}
-                  >
+                    >
                     Continue
                   </button>
                 </div>
@@ -256,13 +226,13 @@ export default function Page() {
             )}
             {error && <ErrorBox />}
           </div>
+      </>
         )}
+      {/* Auth Pages */}
       </PopupModal>
 
-      {/* Auth Pages */}
-      {authentication === "production" && <Login />}
-      {/* {authentication === "login" && <Login />} */}
-      {authentication === "register" && <Register />}
+                  {/* {authentication === "login" && <Login />} */}
+                  {authentication === "register" && <Register />}
     </section>
   );
 }

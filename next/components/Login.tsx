@@ -7,8 +7,9 @@ import Image from "next/image";
 import { pcBook1, pcBook4 } from "@/assets";
 import Loading from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
+import { ArrowRight, MoveRight } from "lucide-react";
 
-const LoginComponent: FC = () => {
+const LoginComponent: FC<{demo: () => void}> = ({demo}) => {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
@@ -44,19 +45,7 @@ const LoginComponent: FC = () => {
   };
 
   return (
-    <main className="w-full flex-1 min-h-full container flex items-center justify-center relative py-4 pt-20 m-auto">
-      {/* Background */}
-      <div className="fixed inset-0">
-        <Image
-          src={pcBook4}
-          alt="backgroundImage"
-          className="h-full w-full object-cover object-full"
-        />
-        <div className="absolute inset-0 backdrop-blur-sm" />
-      </div>
-
-      {/* Card */}
-      <div className="shadow-lg max-w-md rounded-2xl backdrop-blur-3xl z-[10] border-white/50 border-2 my-auto bg-black/40">
+    <div className="shadow-lg max-w-md rounded-2xl backdrop-blur-3xl z-[10] border-white/50 border-2 my-auto bg-black/40 text-start">
         <div className="p-8 text-white">
           <h4 className="h4 font-bold">{t("login.welcome")}</h4>
           <p className="body-2">
@@ -65,7 +54,20 @@ const LoginComponent: FC = () => {
             {t("login.signInPrompt")}
           </p>
         </div>
+        <div className="p-8">
 
+          <button
+            onClick={demo}
+            className="button rounded-full !bg-secondary text-black block w-full flex justify-between items-center"
+            >
+            <span>Use a demo account</span> <span><ArrowRight className="bg-primary rounded-full -m-3 p-0.5" /></span>
+          </button>
+          <div className="relative mt-6 text-center">
+
+          <div className="absolute h-0.5 text-secondary bg-primary top-1/2 -z-10 w-full flex-1" />
+          <p className="rounded-full px-6 bg-primary w-min mx-auto">or</p>
+            </div>
+          </div>
         {/* Error message */}
         <p className="body-2 text-red-500 px-8 mb-3">{error !== "" && error}</p>
 
@@ -131,14 +133,13 @@ const LoginComponent: FC = () => {
             .
           </p>
         </form>
-      </div>
-    </main>
+    </div>
   );
 };
 
-const Login: FC = () => (
+const Login: FC<{demo: () => void}> = ({demo}) => (
   <Suspense fallback={<Loading />}>
-    <LoginComponent />
+    <LoginComponent demo={demo} />
   </Suspense>
 );
 

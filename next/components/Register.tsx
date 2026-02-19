@@ -147,7 +147,7 @@ const RegisterComponent: FC = () => {
                 <label>
                   {t("fullName")}:
                   <input
-                    className="input !text-white mb-3"
+                    className="input !text-white flex-1 w-full mb-3"
                     type="text"
                     placeholder={t("fullNamePlaceholder")}
                     name="name"
@@ -320,7 +320,7 @@ const RegisterComponent: FC = () => {
           <p className="pt-4 mt-4 border-t border-lightPrimary">
             {t("alreadyHaveAccount")}{" "}
             <span
-              className="!text-darkPrimary cursor-pointer"
+              className="!text-lightPrimary backdrop-brightness-sm cursor-pointer"
               onClick={() => redirect("/login")}
             >
               {t("login")}

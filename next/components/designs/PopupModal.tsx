@@ -4,7 +4,7 @@ import { X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import React, { FC } from "react";
 import { dropIn } from "@/components/UI/Framer";
-import { usePathname } from "@/node_modules/next/navigation";
+import { usePathname } from "next/navigation";
 
 interface PopupProps {
   children: React.ReactNode;
@@ -34,7 +34,7 @@ const PopupModal: FC<PopupProps> = ({
     <AnimatePresence initial={false} onExitComplete={() => null}>
       {visible && (
         <main
-          className={`fixed inset-0 z-[9000] flex justify-center items-start min-h-[50dvh] pt-20 overflow-auto pb-8 ${
+          className={`fixed inset-0 z-[9000] min-h-[50dvh] pt-20 overflow-auto pb-8 ${
             className ? className : ""
           }`}
         >

@@ -9,7 +9,7 @@ import { usePathname } from "next/navigation";
 import { useDispatch, useSelector } from "react-redux";
 import { fetchAnalytics } from "@/redux/slices/AnalyticsSlice";
 import { AppDispatch, RootState } from "@/redux/store";
-import Link from "@/node_modules/next/link";
+import Link from "next/link";
 
 export const DashboardAnalytics: FC = () => {
   const { t } = useTranslation();
