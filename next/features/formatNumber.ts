@@ -9,3 +9,5 @@ const formatNumber = (value?: string | number) => {
 };
 
 export default formatNumber;
+
+
