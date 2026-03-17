@@ -8,9 +8,6 @@ import DashboardPage from "@app/iLearn/page";
 // Mock next-auth
 
 
-
-
-
 jest.mock("next-auth/react", () => ({
   useSession: jest.fn(),
 }));
