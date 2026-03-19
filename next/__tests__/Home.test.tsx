@@ -1,6 +1,12 @@
 import { render, screen } from "@testing-library/react";
 import "@testing-library/jest-dom"; // Ensures Jest DOM matchers are loaded
 import Home from "@app/page";
+
+
+
+
+
+
 import {
   setAboutRef,
   setCoursesRef,
