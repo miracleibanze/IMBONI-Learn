@@ -6,10 +6,6 @@ import Home from "@app/page";
 
 
 
-
-
-
-
 import {
   setAboutRef,
   setCoursesRef,
