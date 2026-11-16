@@ -1,11 +1,11 @@
 "use client";
 
-import { FC, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import axios from "axios";
 import { IAnswer } from "@/lib/models/Answers";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
-import { usePathname, useSearchParams } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { fetchCoursesCreated } from "@/redux/slices/coursesSlice";
 import {
   fetchCreatedAssignments,
@@ -18,21 +18,32 @@ import Container from "@/components/designs/Container";
 import { LoadingBar, LoadingCircle, LoadingIcon } from "@/app/loading";
 import { useTranslation } from "@/hooks/useTranslation";
 
+type AssignmentAnswer = Pick<
+  IAnswer,
+  | "userId"
+  | "name"
+  | "createdAt"
+  | "answers"
+  | "codeAnswer"
+  | "score"
+  | "totalQuestions"
+  | "requiresGrading"
+  | "gradedAt"
+>;
+
 export default function Page() {
-  const searchParams = useSearchParams();
-  const assignmentId = searchParams.get("id");
   const { t } = useTranslation("assignmentSubmissions");
 
-  const [selectedStudentId, setSelectedStudentId] = useState<string | null>(
-    null
-  );
   const [loading, setLoading] = useState(false);
   const [selectedAssignment, setSelectedAssignment] =
     useState<MutableAssignment | null>(null);
-  const [answers, setAnswers] = useState<IAnswer[]>([]);
-  const [selectedAnswer, setSelectedAnswer] = useState<IAnswer | null>(null);
+  const [answers, setAnswers] = useState<AssignmentAnswer[]>([]);
+  const [selectedAnswer, setSelectedAnswer] =
+    useState<AssignmentAnswer | null>(null);
   const [showFullCodeModal, setShowFullCodeModal] = useState(false);
   const [announced, setAnnounced] = useState(false);
+  const [gradingMarks, setGradingMarks] = useState("");
+  const [actionError, setActionError] = useState<string | null>(null);
   const [selectedCourse, setSelectedCourse] = useState<any | null>(null);
 
   const dispatch = useDispatch<AppDispatch>();
@@ -44,7 +55,7 @@ export default function Page() {
   );
 
   useEffect(() => {
-    if (selectedAssignment?.students?.length) setAnnounced(true);
+    setAnnounced(Boolean(selectedAssignment?.showMarks));
   }, [selectedAssignment]);
 
   useEffect(() => {
@@ -65,31 +76,97 @@ export default function Page() {
   };
 
   const handleStopAssignment = async () => {
-    await axios.patch(`/api/assignments/${assignmentId}`, {
-      deadlineReached: true,
-    });
+    if (!selectedAssignment) return;
+    setActionError(null);
+    try {
+      await axios.patch(`/api/assignments/${selectedAssignment._id}`, {
+        deadlineReached: true,
+      });
+      setSelectedAssignment({ ...selectedAssignment, isClosed: true });
+    } catch (error) {
+      console.error("Error closing assignment:", error);
+      setActionError("Could not close the assignment. Please try again.");
+    }
   };
 
   const handleAnnounceMarks = async () => {
-    await axios.patch(`/api/assignments/${assignmentId}`, { showMarks: true });
+    if (!selectedAssignment) return;
+    setActionError(null);
+    try {
+      await axios.patch(`/api/assignments/${selectedAssignment._id}`, {
+        showMarks: true,
+      });
+      setSelectedAssignment({ ...selectedAssignment, showMarks: true });
+      setAnnounced(true);
+    } catch (error) {
+      console.error("Error announcing assignment marks:", error);
+      setActionError("Could not announce marks. Please try again.");
+    }
   };
 
   const saveQuizMarks = async () => {
-    if (!selectedAssignment) return;
+    if (!selectedAssignment || selectedAssignment.type !== "quiz") return;
 
     setLoading(true);
-    const marks = answers.map((item) => ({
-      name: item.name,
-      id: item.userId,
-      marks: item.score,
-    }));
-    const response = await axios.patch("/api/assignments/submit", {
-      assignmentId: selectedAssignment._id,
-      marks,
-      type: selectedAssignment.type,
-    });
-    if (response.status === 200) setAnnounced(true);
-    setLoading(false);
+    setActionError(null);
+    try {
+      await axios.patch("/api/assignments/submit", {
+        assignmentId: selectedAssignment._id,
+        type: selectedAssignment.type,
+      });
+      setAnnounced(true);
+      setSelectedAssignment({
+        ...selectedAssignment,
+        isClosed: true,
+        showMarks: true,
+      });
+    } catch (error) {
+      console.error("Error saving quiz marks:", error);
+      setActionError("Could not save quiz marks. Please try again.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const gradeCodingAnswer = async () => {
+    if (
+      !selectedAssignment ||
+      selectedAssignment.type !== "coding" ||
+      !selectedAnswer ||
+      gradingMarks === ""
+    ) {
+      return;
+    }
+
+    setLoading(true);
+    setActionError(null);
+    try {
+      const score = Number(gradingMarks);
+      await axios.patch("/api/assignments/submit", {
+        assignmentId: selectedAssignment._id,
+        studentId: selectedAnswer.userId,
+        type: "coding",
+        marks: score,
+      });
+      const gradedAnswer = {
+        ...selectedAnswer,
+        score,
+        requiresGrading: false,
+        gradedAt: new Date(),
+      };
+      setSelectedAnswer(gradedAnswer);
+      setAnswers((current) =>
+        current.map((answer) =>
+          answer.userId === gradedAnswer.userId ? gradedAnswer : answer
+        )
+      );
+      setGradingMarks("");
+    } catch (error) {
+      console.error("Error grading coding submission:", error);
+      setActionError("Could not save the grade. Please try again.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -217,7 +294,10 @@ export default function Page() {
                       <button
                         key={item.userId}
                         className="w-full font-light gap-2 hover:bg-zinc-300 dark:hover:bg-white/30 py-2 rounded-md px-2 leading-none text-start shadow-sm shadow-zinc-700 dark:shadow-white/50 flex justify-between"
-                        onClick={() => setSelectedAnswer(item)}
+                        onClick={() => {
+                          setSelectedAnswer(item);
+                          setGradingMarks("");
+                        }}
                       >
                         <span>{`${index + 1}. ${item.name}`}</span>
                         {selectedAssignment.type === "quiz" && (
@@ -328,15 +408,43 @@ export default function Page() {
 
                             <div className="relative flex">
                               <input
-                                type="text"
-                                placeholder={`${t("marks")} ...%`}
+                                type="number"
+                                min={0}
+                                max={selectedAssignment.maxScore}
+                                step="any"
+                                value={gradingMarks}
+                                onChange={(event) =>
+                                  setGradingMarks(event.target.value)
+                                }
+                                placeholder={`${t("marks")} / ${selectedAssignment.maxScore}`}
                                 className="bg-inherit outline-none px-2 border border-zinc-300 dark:border-white/50 rounded-l"
+                                disabled={loading || announced}
                               />
-                              <button className="button text-sm text-secondary bg-primary rounded-l-none">
+                              <button
+                                type="button"
+                                onClick={gradeCodingAnswer}
+                                disabled={
+                                  loading ||
+                                  announced ||
+                                  gradingMarks === "" ||
+                                  Number(gradingMarks) < 0 ||
+                                  Number(gradingMarks) >
+                                    selectedAssignment.maxScore
+                                }
+                                className="button text-sm text-secondary bg-primary rounded-l-none disabled:opacity-50"
+                              >
                                 {t("score")}
                               </button>
                             </div>
                           </div>
+                          {!selectedAnswer.requiresGrading && (
+                            <p className="text-sm">
+                              {t("marks")}: {selectedAnswer.score}/
+                              {selectedAnswer.totalQuestions === 1
+                                ? selectedAssignment.maxScore
+                                : selectedAnswer.totalQuestions}
+                            </p>
+                          )}
 
                           <PopupModal
                             visible={showFullCodeModal}
@@ -361,6 +469,12 @@ export default function Page() {
             )}
           </div>
 
+          {actionError && (
+            <p role="alert" className="px-4 text-red-500 text-sm">
+              {actionError}
+            </p>
+          )}
+
           {announced && (
             <p className="px-4 text-green-400 italic text-sm">
               {t("marksAnnounced")}
@@ -370,13 +484,17 @@ export default function Page() {
           <div className="mt-6 flex gap-4">
             <button
               onClick={handleStopAssignment}
-              disabled={announced}
+              disabled={announced || selectedAssignment.isClosed}
               className="bg-red-600 text-white px-4 py-2 rounded disabled:bg-zinc-500"
             >
               {t("stopAssignment")}
             </button>
             <button
-              onClick={saveQuizMarks}
+              onClick={
+                selectedAssignment.type === "quiz"
+                  ? saveQuizMarks
+                  : handleAnnounceMarks
+              }
               disabled={announced}
               className="bg-green-600 text-white px-4 py-2 rounded disabled:bg-zinc-500"
             >

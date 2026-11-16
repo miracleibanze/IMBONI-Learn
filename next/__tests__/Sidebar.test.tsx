@@ -1,40 +1,34 @@
 import React from "react";
 import { render, screen } from "@testing-library/react";
+import { Provider } from "react-redux";
+import { store } from "@/redux/store";
 import Sidebar from "@components/Sidebar";
-import { User } from "next-auth";
 
 describe("Sidebar Component", () => {
-  const mockUser: User = {
-    id: "sdf34s4rfces",
-    name: "John Doe",
-    email: "john.doe@example.com",
-    role: "admin",
-    premium: true,
-    lastActive: Date.now(),
-    picture: "https://via.placeholder.com/80",
-  };
+  it("renders the dashboard navigation shell", () => {
+    render(
+      <Provider store={store}>
+        <Sidebar
+          status="unauthenticated"
+          handleToggleSidebar={() => undefined}
+        />
+      </Provider>
+    );
 
-  it("renders the user name and email correctly", () => {
-    render(<Sidebar user={mockUser} />);
-
-    // Check if the user's name is rendered
-    const userNameElement = screen.getByText(/John Doe/i);
-    expect(userNameElement).toBeInTheDocument();
-
-    // Check if the user's email is rendered
-    const userEmailElement = screen.getByText(/john.doe@example.com/i);
-    expect(userEmailElement).toBeInTheDocument();
+    expect(document.querySelector("aside")).toBeInTheDocument();
+    expect(screen.queryByText(/John Doe/i)).not.toBeInTheDocument();
   });
 
-  it("does not render the sidebar if user is not provided", () => {
-    // @ts-ignore - Intentionally passing undefined to test the component
-    render(<Sidebar user={undefined} />);
+  it("shows loading navigation placeholders while signed out", () => {
+    const { container } = render(
+      <Provider store={store}>
+        <Sidebar
+          status="unauthenticated"
+          handleToggleSidebar={() => undefined}
+        />
+      </Provider>
+    );
 
-    // Check if the sidebar content is not rendered
-    const userNameElement = screen.queryByText(/John Doe/i);
-    expect(userNameElement).not.toBeInTheDocument();
-
-    const userEmailElement = screen.queryByText(/john.doe@example.com/i);
-    expect(userEmailElement).not.toBeInTheDocument();
+    expect(container.querySelectorAll("main > div")).toHaveLength(5);
   });
 });

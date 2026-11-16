@@ -13,7 +13,7 @@ import Error from "@/app/error";
 import { CourseDetailsSkeleton } from "@/components/designs/Skeletons";
 import {
   fetchDetailedCourse,
-  toggleCourseStatus,
+  setCourseStatus,
 } from "@/redux/slices/coursesSlice";
 import { updateUserField } from "@/redux/slices/userSlice";
 import { AppDispatch, RootState } from "@/redux/store";
@@ -86,6 +86,10 @@ const CourseDetails: FC = () => {
   }, [user, data]);
 
   useEffect(() => {
+    setCoursePublished(data?.status === "Published");
+  }, [data?._id, data?.status]);
+
+  useEffect(() => {
     dispatch(setBreadcrumbsEndpoint({ name: data?.title || "..." }));
   }, [data]);
 
@@ -127,8 +131,16 @@ const CourseDetails: FC = () => {
 
       dispatch(
         hasPrice
-          ? updateUserField({ joinRequests: [...user.joinRequests, data._id] })
-          : updateUserField({ myCourses: [...user.myCourses, data._id] })
+          ? updateUserField({
+              joinRequests: Array.from(
+                new Set([...(user.joinRequests || []), data._id])
+              ),
+            })
+          : updateUserField({
+              myCourses: Array.from(
+                new Set([...(user.myCourses || []), data._id])
+              ),
+            })
       );
 
       setSubmitStatus(true);
@@ -143,9 +155,18 @@ const CourseDetails: FC = () => {
   const toggleCoursePublish = async () => {
     try {
       setIsUpdatingStatus(true);
+      setError(null);
       const res = await axios.patch(`/api/courses/${data?._id}`);
-      if (res.status === 200) setCoursePublished((prev) => !prev);
-      dispatch(toggleCourseStatus());
+      const status = res.data.status;
+      if (status === "Draft" || status === "Published") {
+        setCoursePublished(status === "Published");
+        dispatch(setCourseStatus(status));
+      }
+    } catch (requestError: any) {
+      setError(
+        requestError.response?.data?.message ||
+          "Unable to update course publication status."
+      );
     } finally {
       setIsUpdatingStatus(false);
     }

@@ -1,4 +1,4 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
 interface ContentType {
   type: string;
@@ -9,7 +9,7 @@ interface ContentType {
   answer?: number;
 }
 
-export interface ChapterDocument extends Document {
+export interface ChapterDocument {
   _id: string;
   title: string;
   content: ContentType[];
@@ -31,7 +31,7 @@ export interface instructorType {
   picture: string;
 }
 
-export interface CourseDocument extends Document {
+export interface CourseDocument {
   _id: string;
   title: string;
   description: string;
@@ -49,7 +49,7 @@ export interface CourseDocument extends Document {
   createdAt: Date;
 }
 
-export interface DetailedCourseDocument extends Document {
+export interface DetailedCourseDocument {
   _id: string;
   title: string;
   description: string;

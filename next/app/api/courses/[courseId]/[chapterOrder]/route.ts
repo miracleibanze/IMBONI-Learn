@@ -7,8 +7,8 @@ import { Course } from "@/lib/models/Course";
 import { getServerSession } from "next-auth";
 
 import { connectDB } from "@/lib/db";
-import { Content } from "@/lib/models/Content";
 import { authOptions } from "@/lib/authOptions";
+import { canAccessCourse } from "@/lib/courseAccess";
 
 export async function GET(
   req: NextRequest,
@@ -18,20 +18,36 @@ export async function GET(
     await connectDB();
 
     const { courseId, chapterOrder } = await params;
+    const order = Number(chapterOrder);
+    if (
+      !mongoose.Types.ObjectId.isValid(courseId) ||
+      !Number.isInteger(order) ||
+      order < 1
+    ) {
+      return NextResponse.json({ message: "Invalid course or chapter" }, { status: 400 });
+    }
 
-    // Find the course and filter only the chapter with that order
-    const course = await Course.findById(courseId).select("chapters").exec();
+    const session = await getServerSession(authOptions);
+    if (!session?.user?._id) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
+    const course = await Course.findById(courseId)
+      .select("chapters instructor students")
+      .exec();
 
     if (!course) {
       return NextResponse.json(
-        { success: false, message: "Course not found or has no chapters" },
+        { success: false, message: "Course not found" },
         { status: 404 }
       );
     }
+    if (!canAccessCourse(course, session.user._id, session.user.role)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
-    // Find the specific chapter by order
     const chapter = course.chapters.find(
-      (ch: any) => ch.order === parseInt(chapterOrder)
+      (ch: any) => ch.order === order
     );
 
     if (!chapter) {
@@ -41,8 +57,23 @@ export async function GET(
       );
     }
 
-    // ✅ Return only this chapter
-    return NextResponse.json(chapter, { status: 200 });
+    const safeChapter = chapter.toObject();
+    const content = Array.isArray(safeChapter.content)
+      ? safeChapter.content
+      : typeof safeChapter.content === "string"
+        ? [
+            {
+              type: "text",
+              description: safeChapter.description,
+              data: safeChapter.content,
+            },
+          ]
+        : [];
+    safeChapter.content = content.map((item: any) =>
+      item.type === "quiz" ? { ...item, answer: undefined } : item
+    );
+
+    return NextResponse.json(safeChapter, { status: 200 });
   } catch (error) {
     console.error("❌ Error fetching chapter:", error);
     return NextResponse.json(
@@ -56,85 +87,104 @@ export async function POST(
   req: NextRequest,
   { params }: { params: Promise<{ courseId: string; chapterOrder: string }> }
 ) {
-  await connectDB();
-
-  const { courseId, chapterOrder } = await params;
-  const url = new URL(req.url);
-  const totalParam = url.searchParams.get("total");
-  const totalModules = totalParam !== null ? Number(totalParam) : undefined;
-  const hasTotal = totalModules !== undefined && Number.isFinite(totalModules);
-
   try {
+    await connectDB();
     const session = await getServerSession(authOptions);
-    if (!session)
+    if (!session?.user?._id)
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-    const userId = session.user?._id;
-    if (!userId)
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    const { courseId, chapterOrder } = await params;
+    const order = Number(chapterOrder);
+    if (
+      !mongoose.Types.ObjectId.isValid(courseId) ||
+      !Number.isInteger(order) ||
+      order < 1
+    ) {
+      return NextResponse.json({ error: "Invalid course or chapter" }, { status: 400 });
+    }
 
-    const course = await Course.findById(courseId);
+    const course = await Course.findById(courseId).select(
+      "title chapters instructor students"
+    );
     if (!course)
       return NextResponse.json({ error: "Course not found" }, { status: 404 });
+    if (!canAccessCourse(course, session.user._id, session.user.role)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (!course.chapters.some((chapter: any) => chapter.order === order)) {
+      return NextResponse.json({ error: "Chapter not found" }, { status: 404 });
+    }
 
-    // See if a progress entry for this course already exists
-    const existing = await User.findOne(
-      { _id: userId, "progress.courseId": course._id },
-      { "progress.$": 1 }
+    const userId = session.user._id;
+    const chapterKey = String(order);
+    const user = await User.findById(userId).select("progress").exec();
+    if (!user) {
+      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    }
+
+    const existingProgress = user.progress.find(
+      (progress: any) => progress.courseId.toString() === course._id.toString()
     );
 
-    // If progress exists — update it
-    if (existing && existing.progress && existing.progress.length) {
-      const prog = existing.progress[0];
-      const chapterKey = String(chapterOrder);
-      const alreadyDone = (prog.completedModulesIds || [])
+    if (existingProgress) {
+      const alreadyDone = (existingProgress.completedModulesIds || [])
         .map(String)
         .includes(chapterKey);
-
-      // Build update ops dynamically
-      const updateOps: any = {
-        $addToSet: { "progress.$.completedModulesIds": chapterOrder },
-        $set: { "progress.$.lastAccessedModule": chapterOrder },
+      const update: Record<string, unknown> = {
+        $addToSet: { "progress.$.completedModulesIds": chapterKey },
+        $set: {
+          "progress.$.courseName": course.title,
+          "progress.$.totalModules": course.chapters.length,
+          "progress.$.lastAccessedModule": order,
+          "progress.$.lastAccessed": new Date(),
+        },
       };
 
-      // Only increment if the chapter wasn't already completed
-      if (!alreadyDone) updateOps.$inc = { "progress.$.completedModules": 1 };
-
-      // Add totalModules to the $set only if provided
-      if (hasTotal) updateOps.$set["progress.$.totalModules"] = totalModules;
+      if (!alreadyDone) {
+        update.$inc = { "progress.$.completedModules": 1 };
+      }
 
       const updatedUser = await User.findOneAndUpdate(
         { _id: userId, "progress.courseId": course._id },
-        updateOps,
+        update,
         { new: true }
       );
-
       const courseProgress = updatedUser?.progress.find(
         (p: any) => p.courseId.toString() === course._id.toString()
       );
 
-      return NextResponse.json(courseProgress, { status: 200 });
+      return courseProgress
+        ? NextResponse.json(courseProgress, { status: 200 })
+        : NextResponse.json({ error: "Progress update failed" }, { status: 500 });
     }
 
-    // If no progress entry exists — push a new one (include totalModules only if present)
-    const pushItem: any = {
-      courseId: course._id,
-      completedModulesIds: [chapterOrder],
-      completedModules: 1,
-      lastAccessedModule: chapterOrder,
-    };
-    if (hasTotal) pushItem.totalModules = totalModules;
-
-    const fallbackUser = await User.findByIdAndUpdate(
+    const updatedUser = await User.findByIdAndUpdate(
       userId,
-      { $push: { progress: pushItem } },
-      { new: true }
+      {
+        $push: {
+          progress: {
+            courseId: course._id,
+            courseName: course.title,
+            completedModulesIds: [chapterKey],
+            completedModules: 1,
+            totalModules: course.chapters.length,
+            lastAccessedModule: order,
+            lastAccessed: new Date(),
+          },
+        },
+      },
+      { new: true, runValidators: true }
     );
 
-    return NextResponse.json(fallbackUser, { status: 200 });
-  } catch (err: any) {
+    const courseProgress = updatedUser?.progress.find(
+      (progress: any) => progress.courseId.toString() === course._id.toString()
+    );
+    return courseProgress
+      ? NextResponse.json(courseProgress, { status: 200 })
+      : NextResponse.json({ error: "Progress update failed" }, { status: 500 });
+  } catch (err) {
     console.error("Error updating chapter progress:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to update progress" }, { status: 500 });
   }
 }
 
@@ -142,46 +192,71 @@ export async function DELETE(
   req: NextRequest,
   { params }: { params: Promise<{ courseId: string; chapterOrder: string }> }
 ) {
-  await connectDB();
-
-  const { courseId, chapterOrder } = await params;
-
   try {
+    await connectDB();
     const session = await getServerSession(authOptions);
-    if (!session)
+    if (!session?.user?._id) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
 
-    const userId = session.user?._id;
-    if (!userId)
-      return NextResponse.json({ error: "User not found" }, { status: 404 });
+    const { courseId, chapterOrder } = await params;
+    const order = Number(chapterOrder);
+    if (
+      !mongoose.Types.ObjectId.isValid(courseId) ||
+      !Number.isInteger(order) ||
+      order < 1
+    ) {
+      return NextResponse.json({ error: "Invalid course or chapter" }, { status: 400 });
+    }
 
-    const course = await Course.findById(courseId);
-    if (!course)
+    const course = await Course.findById(courseId).select(
+      "chapters instructor students"
+    );
+    if (!course) {
       return NextResponse.json({ error: "Course not found" }, { status: 404 });
+    }
+    if (!canAccessCourse(course, session.user._id, session.user.role)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
+    if (!course.chapters.some((chapter: any) => chapter.order === order)) {
+      return NextResponse.json({ error: "Chapter not found" }, { status: 404 });
+    }
 
+    const chapterKey = String(order);
     const updatedUser = await User.findOneAndUpdate(
-      { _id: userId, "progress.courseId": course._id },
       {
-        $pull: { "progress.$.completedModulesIds": chapterOrder },
+        _id: session.user._id,
+        progress: {
+          $elemMatch: {
+            courseId: course._id,
+            completedModulesIds: chapterKey,
+          },
+        },
+      },
+      {
+        $pull: { "progress.$.completedModulesIds": chapterKey },
         $inc: { "progress.$.completedModules": -1 },
-        $set: { "progress.$.lastAccessedModule": chapterOrder },
+        $set: {
+          "progress.$.lastAccessedModule": order,
+          "progress.$.lastAccessed": new Date(),
+        },
       },
       { new: true }
     );
 
-    if (!updatedUser)
-      return NextResponse.json(
-        { error: "Progress not found" },
-        { status: 404 }
-      );
-
-    const courseProgress = updatedUser.progress.find(
-      (p: any) => p.courseId.toString() === course._id.toString()
+    const user =
+      updatedUser ||
+      (await User.findById(session.user._id).select("progress").exec());
+    const courseProgress = user?.progress.find(
+      (progress: any) => progress.courseId.toString() === course._id.toString()
     );
+    if (!courseProgress) {
+      return NextResponse.json({ error: "Progress not found" }, { status: 404 });
+    }
 
     return NextResponse.json(courseProgress, { status: 200 });
-  } catch (err: any) {
+  } catch (err) {
     console.error("Error unmarking chapter:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Failed to update progress" }, { status: 500 });
   }
 }

@@ -1,6 +1,6 @@
-import mongoose, { Schema, Document } from "mongoose";
+import mongoose, { Schema } from "mongoose";
 
-export interface IJoinRequest extends Document {
+export interface IJoinRequest {
   _id: string;
   courseId: string;
   courseName: string;

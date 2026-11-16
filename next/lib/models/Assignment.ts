@@ -28,6 +28,7 @@ const AssignmentSchema = new Schema(
     deadline: { type: Date, default: Date.now },
     type: { type: String, required: true },
     isClosed: { type: Boolean, default: false },
+    showMarks: { type: Boolean, default: false },
 
     courseId: {
       type: mongoose.Schema.Types.ObjectId,

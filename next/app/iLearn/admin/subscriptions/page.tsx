@@ -27,6 +27,7 @@ export default function Page() {
   const dispatch = useDispatch<AppDispatch>();
   const pathname = usePathname();
   const [pageIndex, setPageIndex] = useState(0);
+  const [updateError, setUpdateError] = useState<string | null>(null);
 
   useEffect(() => {
     dispatch(fetchStudents({ index: pageIndex }));
@@ -36,17 +37,31 @@ export default function Page() {
     setStudentsList(students);
   }, [students]);
 
-  const updateSubscription = (
+  const updateSubscription = async (
     userId: string,
     value: string | number,
     field: string
   ) => {
-    dispatch(updateOtherUserField({ updates: { [field]: value }, userId }));
+    setUpdateError(null);
+    try {
+      await dispatch(
+        updateOtherUserField({ updates: { [field]: value }, userId })
+      ).unwrap();
+    } catch (error) {
+      setUpdateError(
+        typeof error === "string" ? error : "Unable to update subscription."
+      );
+    }
   };
 
   return (
     <div className="w-full max-w-5xl mx-auto text-white">
       <h1 className="text-2xl font-bold mb-6">{t("title")}</h1>
+      {updateError && (
+        <p role="alert" className="mb-4 text-red-500">
+          {updateError}
+        </p>
+      )}
 
       <div className="border rounded shadow p-4 relative">
         {loading && (
@@ -137,9 +152,12 @@ export default function Page() {
                               );
                             }}
                             onBlur={(e) => {
-                              const num = parseInt(
-                                e.target.value.replace(/,/g, "")
-                              );
+                              const num = Number(e.target.value.replace(/,/g, ""));
+                              if (!Number.isFinite(num) || num < 0) {
+                                setUpdateError("Fees must be a non-negative number.");
+                                setStudentsList(students);
+                                return;
+                              }
                               updateSubscription(student._id, num, "fees");
                               e.target.value = formatNumber(num);
                             }}

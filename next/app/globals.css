@@ -1,10 +1,7 @@
-@import-normalize;
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-
-@import url("https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css");
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap");
 
 :root {
   --foreground-rgb: 255, 255, 255;
@@ -117,25 +114,13 @@ main {
     /* background: ;: ; */
   }
   .truncate-two-lines {
-    display: --webkit-box;
+    display: -webkit-box;
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 2;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: normal;
   }
-  @keyframes shimmer {
-    0% {
-      background-position: -200% 0;
-    }
-    50% {
-      background-position: 200% 0;
-    }
-    100% {
-      background-position: 200% 0;
-    }
-  }
-
   .skeleton-shimmer {
     animation: shimmer 2.5s infinite linear;
     background: linear-gradient(
@@ -186,12 +171,29 @@ main {
   .label_note {
     @apply text-[12px] text-zinc-600 leading-none;
   }
+
+  :focus-visible {
+    outline: 2px solid var(--color-lightPrimary);
+    outline-offset: 2px;
+  }
+
   @keyframes shimmer {
     0% {
       background-position: -200% 0;
     }
     100% {
       background-position: 200% 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      scroll-behavior: auto !important;
+      transition-duration: 0.01ms !important;
     }
   }
   .animateIn {

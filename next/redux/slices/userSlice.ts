@@ -131,8 +131,23 @@ export const updateUserInfo = createAsyncThunk(
     }
   }
 );
+
+export const updateUserPreferences = createAsyncThunk(
+  "user/updateUserPreferences",
+  async (updates: Partial<UserType>, { rejectWithValue }) => {
+    try {
+      const response = await axios.patch("/api/user", updates);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(
+        error.response?.data?.message || "Failed to save preferences"
+      );
+    }
+  }
+);
+
 export const updateOtherUserField = createAsyncThunk(
-  "user/updateUserInfo",
+  "user/updateOtherUserField",
   async (
     { updates, userId }: { updates: Partial<UserType>; userId: string },
     { rejectWithValue }
@@ -200,10 +215,18 @@ const userSlice = createSlice({
       if (!state.user) return;
 
       const { courseId, updatedProgress } = action.payload;
-      console.log(action.payload);
-      state.user.progress = state.user.progress.map((p) =>
-        p.courseId === courseId ? { ...p, ...updatedProgress } : p
+      const progressIndex = state.user.progress.findIndex(
+        (progress) => progress.courseId === courseId
       );
+      if (progressIndex === -1) {
+        state.user.progress.push({ ...updatedProgress, courseId });
+      } else {
+        state.user.progress[progressIndex] = {
+          ...state.user.progress[progressIndex],
+          ...updatedProgress,
+          courseId,
+        };
+      }
     },
   },
   extraReducers: (builder) => {
@@ -294,6 +317,20 @@ const userSlice = createSlice({
         state.loadingUser = false;
         state.error = action.payload?.message || "Failed to update user info";
       })
+      .addCase(
+        updateUserPreferences.fulfilled,
+        (state, action: PayloadAction<UserType>) => {
+          state.user = action.payload;
+        }
+      )
+      .addCase(
+        updateOtherUserField.fulfilled,
+        (state, action: PayloadAction<UserType>) => {
+          state.allUsers.students = state.allUsers.students.map((student) =>
+            student._id === action.payload._id ? action.payload : student
+          );
+        }
+      )
 
       .addCase(updateUserProgress.pending, (state) => {
         state.loadingUser = true;

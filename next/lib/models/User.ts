@@ -6,7 +6,7 @@ const UserSchema = new Schema(
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true },
     username: { type: String, required: true, unique: true }, // as referrence
-    about: { type: String, required: true, unique: true }, // as referrence
+    about: { type: String, default: "" },
     password: { type: String, required: true },
     picture: { type: String },
     updates: { type: Boolean, default: false },
@@ -57,6 +57,7 @@ const UserSchema = new Schema(
         score: { type: Number, default: 0 },
         totalQuestions: { type: Number },
         completed: { type: Boolean, default: false },
+        requiresGrading: { type: Boolean, default: false },
       },
     ],
     myCourses: [{ type: Schema.Types.ObjectId, ref: "Course" }],

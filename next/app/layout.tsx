@@ -38,7 +38,7 @@ import { authOptions } from "@/lib/authOptions";
 const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
   const pathname = usePathname();
   return (
-    <html lang="en" className="dark">
+    <html lang="en">
       <head>
         <link
           href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css"
@@ -91,7 +91,7 @@ const RootLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
         className={`w-full ${
           !pathname.startsWith("/iLearn")
             ? "!bg-gray-950 !text-white"
-            : "dark:bg-white/5/90 bg-zinc-100 dark:bg-gray-950 text-black dark:text-zinc-200 mx-auto"
+            : "dark:bg-white/5 bg-zinc-100 dark:bg-gray-950 text-black dark:text-zinc-200 mx-auto"
         }`}
       >
         <Provider store={store}>
@@ -110,11 +110,24 @@ const MainLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
   const { isOpenNavigation, navbarBack, notification } = useSelector(
     (state: RootState) => state.navigation
   );
+  const currentLanguage = useSelector(
+    (state: RootState) => state.language.currentLanguage
+  );
+  const { user } = useSelector((state: RootState) => state.user);
   const { coursesToEnroll, myCourses } = useSelector(
     (state: RootState) => state.courses
   );
 
   const { data: session, status } = useSession();
+
+  useEffect(() => {
+    const preferredTheme =
+      user?.preferredTheme || session?.user?.preferredTheme || "dark";
+    document.documentElement.classList.toggle(
+      "dark",
+      preferredTheme === "dark"
+    );
+  }, [user?.preferredTheme, session?.user?.preferredTheme]);
 
   const navbarPaths = [
     "/",
@@ -133,34 +146,44 @@ const MainLayout: FC<{ children: React.ReactNode }> = ({ children }) => {
 
   useEffect(() => {
     const initializeAppLanguage = () => {
-      let langToSet = "en"; // Default fallback
-
-      if (pathname.startsWith("/iLearn") && session?.user?.language) {
-        // Dashboard path & user logged in → use session language
-        langToSet = session.user.language;
-      } else {
-        // For other paths → check browser language first
-        if (typeof window !== "undefined") {
-          const browserLanguage = navigator.language.split("-")[0];
-          const supportedLanguages = ["en", "fr", "sw", "ar"];
-
-          if (supportedLanguages.includes(browserLanguage)) {
-            langToSet = browserLanguage;
-          } else {
-            // Fallback to localStorage
-            const savedLanguage = localStorage.getItem("preferredLanguage");
-            if (savedLanguage && supportedLanguages.includes(savedLanguage)) {
-              langToSet = savedLanguage;
-            }
-          }
+      const supportedLanguages = ["en", "fr", "sw", "ar", "kin"];
+      let savedLanguage: string | null = null;
+      if (typeof window !== "undefined") {
+        try {
+          savedLanguage = window.localStorage.getItem("preferredLanguage");
+        } catch (error) {
+          console.warn("Could not read preferred language:", error);
         }
       }
+      const browserLanguage =
+        typeof navigator !== "undefined"
+          ? navigator.language.split("-")[0]
+          : "en";
+      const preferredLanguage =
+        pathname.startsWith("/iLearn") &&
+        (user?.language || session?.user?.language)
+          ? user?.language || session?.user?.language
+          : savedLanguage;
+      const langToSet =
+        preferredLanguage && supportedLanguages.includes(preferredLanguage)
+        ? preferredLanguage
+        : supportedLanguages.includes(browserLanguage)
+          ? browserLanguage
+          : "en";
 
       dispatch(initializeLanguage(langToSet));
     };
 
     initializeAppLanguage();
-  }, [dispatch, pathname, session?.user?.language]);
+  }, [dispatch, pathname, session?.user?.language, user?.language]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem("preferredLanguage", currentLanguage);
+    } catch (error) {
+      console.warn("Could not persist preferred language:", error);
+    }
+  }, [currentLanguage]);
 
   const handleLinkClick = () => {
     if (typeof window !== "undefined" && window.innerWidth < 768) {

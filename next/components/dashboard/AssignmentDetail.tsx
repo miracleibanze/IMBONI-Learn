@@ -7,7 +7,6 @@ import {
   setSubmittedAssignments,
 } from "@/redux/slices/assignmentsSlice";
 import axios from "axios";
-import { useSession } from "next-auth/react";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
 import { useTranslation } from "@/hooks/useTranslation";
@@ -36,8 +35,6 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
   const { submittedAssignments } = useSelector(
     (state: RootState) => state.assignment
   );
-  const { data: session } = useSession();
-
   const overDueDate = new Date(assignment.deadline) < new Date() && !completed;
 
   const handleQuizSubmit = async () => {
@@ -52,11 +49,8 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
 
     try {
       const submittedAssignment = {
-        userId: session?.user._id || "00000",
         type: "quiz",
-        name: session?.user.name || "",
         assignmentId: assignment._id,
-        assignmentName: assignment.title,
         answers: answers.map((answer) => Number(answer)),
       };
 
@@ -66,19 +60,21 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
       );
 
       if (response.status !== 201) {
-        setError(t("errorSubmitFail"));
-        return;
+        throw new Error(t("errorSubmitFail"));
       }
 
-      setSubmitting(false);
       setSubmitted(true);
       dispatch(
-        setSubmittedAssignments([...submittedAssignments.data, assignment._id])
+        setSubmittedAssignments(
+          Array.from(new Set([...submittedAssignments.data, assignment._id]))
+        )
       );
       close();
-    } catch (err: any) {
+    } catch (err) {
       console.error("Quiz submission error:", err);
       setError(t("errorServer"));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -93,11 +89,8 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
 
     try {
       const submittedAssignment = {
-        userId: session?.user._id || "00000",
         type: "coding",
-        name: session?.user.name || "",
         assignmentId: assignment._id,
-        assignmentName: assignment.title,
         codeAnswer,
       };
 
@@ -107,19 +100,21 @@ const AssignmentDetailModal: FC<AssignmentDetailProps> = ({
       );
 
       if (response.status !== 201) {
-        setError(t("errorSubmitFail"));
-        return;
+        throw new Error(t("errorSubmitFail"));
       }
 
-      setSubmitting(false);
       setSubmitted(true);
       dispatch(
-        setSubmittedAssignments([...submittedAssignments.data, assignment._id])
+        setSubmittedAssignments(
+          Array.from(new Set([...submittedAssignments.data, assignment._id]))
+        )
       );
       close();
-    } catch (err: any) {
+    } catch (err) {
       console.error("Code submission error:", err);
       setError(t("errorServer"));
+    } finally {
+      setSubmitting(false);
     }
   };
 

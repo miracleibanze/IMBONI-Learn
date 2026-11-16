@@ -82,7 +82,9 @@ export async function POST(request: Request) {
 
     // Fetch courses not enrolled by the user
     const courses = await Course.find({
-      _id: { $nin: user.myCourses }, // Use $nin to exclude multiple IDs
+      _id: { $nin: user.myCourses },
+      instructor: { $ne: userId },
+      status: "Published",
     })
       .select("title description students status createdAt plan price tags")
       .exec();

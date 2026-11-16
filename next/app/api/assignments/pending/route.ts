@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { connectDB } from "@/lib/db";
 import User from "@/lib/models/User";
 import { Assignment } from "@/lib/models/Assignment";
+import { Course } from "@/lib/models/Course";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/authOptions";
 
@@ -9,8 +10,10 @@ export async function GET(req: NextRequest) {
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
-    // console.log("❌ Unauthorized access attempt");
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
+  if (session.user.role !== "student") {
+    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
   const userId = session.user._id;
@@ -26,34 +29,46 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ message: "User not found" }, { status: 404 });
     }
 
-    const myCourseIds = user.myCourses || [];
-    const coursesCreatedIds = user.createdCourses || [];
-
-    const courseIds = [...myCourseIds, ...coursesCreatedIds];
-
-    // console.log("Courses found:", courseIds);
+    const enrolledCourses = await Course.find({ students: userId })
+      .select("_id")
+      .lean()
+      .exec();
+    const courseIds = Array.from(
+      new Set([
+        ...(user.myCourses || []).map((courseId: unknown) => String(courseId)),
+        ...enrolledCourses.map((course) => String(course._id)),
+      ])
+    );
 
     const pendingAssignments = await Assignment.find({
-      $and: [
-        {
-          courseId: {
-            $in: courseIds,
-          },
-        },
-        { students: { $ne: [userId] } },
-      ],
+      courseId: { $in: courseIds },
     })
       .sort({ createdAt: -1 })
       .limit(10)
-      .lean(); // Convert to plain objects
+      .lean()
+      .exec();
 
-    // console.log("Assignments found:", pendingAssignments.length);
-
-    return NextResponse.json(pendingAssignments);
-  } catch (error) {
-    console.log("Error fetching pending assignments:", error);
     return NextResponse.json(
-      { message: "Error fetching pending assignments", error },
+      pendingAssignments.map((assignment) => ({
+        ...assignment,
+        questions: assignment.showMarks
+          ? assignment.questions
+          : assignment.questions?.map((question: Record<string, unknown>) => {
+              const safeQuestion = { ...question };
+              delete safeQuestion.correctIndex;
+              return safeQuestion;
+            }),
+        students: assignment.students?.some(
+          (studentId: unknown) => String(studentId) === userId.toString()
+        )
+          ? [userId.toString()]
+          : [],
+      }))
+    );
+  } catch (error) {
+    console.error("Error fetching pending assignments:", error);
+    return NextResponse.json(
+      { message: "Error fetching pending assignments" },
       { status: 500 }
     );
   }

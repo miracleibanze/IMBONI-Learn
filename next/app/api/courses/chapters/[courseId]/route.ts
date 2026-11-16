@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from "next/server";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { Course } from "@/lib/models/Course";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
+import { canAccessCourse } from "@/lib/courseAccess";
 
 export async function GET(
   req: NextRequest,
@@ -10,35 +13,36 @@ export async function GET(
   await connectDB();
 
   const { courseId } = await params;
-  console.log("fetching chapters for course:", courseId);
+  if (!mongoose.Types.ObjectId.isValid(courseId)) {
+    return NextResponse.json({ message: "Invalid course ID" }, { status: 400 });
+  }
+
+  const session = await getServerSession(authOptions);
+  if (!session?.user?._id) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  }
 
   try {
-    const result = await Course.aggregate([
-      { $match: { _id: new mongoose.Types.ObjectId(courseId) } },
-      {
-        $project: {
-          chapters: {
-            $map: {
-              input: "$chapters",
-              as: "chapter",
-              in: {
-                order: "$$chapter.order",
-                title: "$$chapter.title",
-              },
-            },
-          },
-        },
-      },
-    ]);
-
-    if (!result.length || !result[0].chapters) {
+    const course = await Course.findById(courseId)
+      .select("chapters instructor students")
+      .exec();
+    if (!course) {
       return NextResponse.json(
-        { success: false, message: "Course or chapters not found" },
+        { success: false, message: "Course not found" },
         { status: 404 }
       );
     }
+    if (!canAccessCourse(course, session.user._id, session.user.role)) {
+      return NextResponse.json({ error: "Forbidden" }, { status: 403 });
+    }
 
-    return NextResponse.json(result[0].chapters, { status: 200 });
+    return NextResponse.json(
+      course.chapters.map((chapter: any) => ({
+        order: chapter.order,
+        title: chapter.title,
+      })),
+      { status: 200 }
+    );
   } catch (error) {
     console.error(error);
     return NextResponse.json(

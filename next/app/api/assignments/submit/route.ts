@@ -1,200 +1,277 @@
+import { authOptions } from "@/lib/authOptions";
+import { canManageAssignment, canSubmitAssignment } from "@/lib/assignmentAccess";
 import { connectDB } from "@/lib/db";
-import { Answer, AnswerQuestion } from "@/lib/models/Answers";
+import { Answer } from "@/lib/models/Answers";
 import { Assignment } from "@/lib/models/Assignment";
 import User from "@/lib/models/User";
+import { Types } from "mongoose";
+import { getServerSession } from "next-auth";
 import { NextResponse } from "next/server";
 
 export async function POST(req: Request) {
-  await connectDB();
-
   try {
-    const body = await req.json();
-    const {
-      userId,
-      type,
-      name,
-      assignmentId,
-      assignmentName,
-      answers,
-      codeAnswer,
-    } = body;
+    const session = await getServerSession(authOptions);
+    if (!session?.user?._id) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
 
-    if (!userId || !assignmentId || !type) {
+    const body = await req.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
       return NextResponse.json(
-        { message: "Missing required fields." },
+        { message: "Invalid request body" },
         { status: 400 }
       );
     }
 
-    // Check if assignment exists and get its details
+    const { type, assignmentId, answers, codeAnswer } = body;
+    if (
+      !Types.ObjectId.isValid(assignmentId) ||
+      !["quiz", "coding"].includes(type)
+    ) {
+      return NextResponse.json(
+        { message: "Invalid assignment submission" },
+        { status: 400 }
+      );
+    }
+
+    await connectDB();
     const assignment = await Assignment.findById(assignmentId);
     if (!assignment) {
       return NextResponse.json(
-        { message: "Assignment not found." },
+        { message: "Assignment not found" },
         { status: 404 }
       );
     }
 
-    if (type === "quiz") {
-      if (!Array.isArray(answers) || answers.length === 0) {
-        return NextResponse.json(
-          { message: "No quiz answers provided." },
-          { status: 400 }
-        );
-      }
-
-      // Calculate score - FIXED: Ensure both values are numbers for comparison
-      let score = 0;
-      answers.forEach((userAnswer, index) => {
-        // Convert both to numbers for proper comparison
-        const userAnswerNum = Number(userAnswer);
-        const correctAnswerNum = Number(
-          assignment.questions[index]?.correctIndex
-        );
-
-        if (userAnswerNum === correctAnswerNum) {
-          score++;
-        }
-      });
-
-      await Answer.findOneAndDelete({
-        $and: [{ userId: userId }, { assignmentId: assignmentId }],
-      });
-      // Save answer
-      await new Answer({
-        userId,
-        name,
-        assignmentId,
-        answers,
-        score, // Store the calculated score
-        totalQuestions: answers.length,
-      }).save();
-
-      await User.findByIdAndUpdate(
-        userId,
-        {
-          $pull: { quizzes: { quizId: assignmentId } }, // Remove existing if any
-        },
-        { new: true }
-      );
-      // Update user's quizzes array
-      await User.findByIdAndUpdate(
-        userId,
-        {
-          $addToSet: {
-            quizzes: {
-              quizId: assignmentId,
-              quizName: assignmentName,
-              score: score,
-              totalQuestions: answers.length,
-              completed: true,
-            },
-          },
-        },
-        { new: true }
-      );
-    } else if (type === "coding") {
-      if (!codeAnswer) {
-        return NextResponse.json(
-          { message: "No code answer provided." },
-          { status: 400 }
-        );
-      }
-
-      // For coding assignments, score is 0 initially until graded by instructor
-      await new Answer({
-        userId,
-        name,
-        assignmentId,
-        codeAnswer,
-        score: 0, // Initial score, to be updated by instructor
-        totalQuestions: 1, // Coding assignments typically have 1 "question"
-        requiresGrading: true, // Flag that this needs instructor attention
-      }).save();
-
-      // Add to user's quizzes with 0 score (to be updated later)
-      await User.findByIdAndUpdate(
-        userId,
-        {
-          $addToSet: {
-            quizzes: {
-              quizId: assignmentId,
-              quizName: assignmentName,
-              score: 0,
-              totalQuestions: 1,
-              completed: true,
-              requiresGrading: true, // Flag for instructor
-            },
-          },
-        },
-        { new: true }
+    const userId = session.user._id.toString();
+    if (assignment.type !== type) {
+      return NextResponse.json(
+        { message: "Submission type does not match the assignment" },
+        { status: 400 }
       );
     }
+    if (
+      assignment.isClosed ||
+      new Date(assignment.deadline).getTime() < Date.now()
+    ) {
+      return NextResponse.json(
+        { message: "This assignment is closed" },
+        { status: 409 }
+      );
+    }
+    if (
+      !(await canSubmitAssignment(
+        userId,
+        session.user.role || "",
+        assignment.courseId
+      ))
+    ) {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    }
 
-    // Add student to assignment
+    if (type === "quiz") {
+      if (
+        !Array.isArray(answers) ||
+        answers.length !== assignment.questions.length ||
+        answers.some(
+          (answer, index) =>
+            !Number.isInteger(answer) ||
+            answer < 0 ||
+            answer >= assignment.questions[index].options.length
+        )
+      ) {
+        return NextResponse.json(
+          { message: "Invalid quiz answers" },
+          { status: 400 }
+        );
+      }
+
+      const score = answers.reduce(
+        (total: number, answer: number, index: number) =>
+          total +
+          (answer === assignment.questions[index]?.correctIndex ? 1 : 0),
+        0
+      );
+      await Answer.findOneAndUpdate(
+        { userId, assignmentId },
+        {
+          $set: {
+            userId,
+            name: session.user.name || "Student",
+            assignmentId,
+            answers,
+            score,
+            totalQuestions: assignment.questions.length,
+            requiresGrading: false,
+          },
+          $unset: { codeAnswer: 1 },
+        },
+        { new: true, upsert: true, runValidators: true }
+      );
+      await User.findByIdAndUpdate(userId, {
+        $pull: { quizzes: { quizId: assignmentId } },
+      });
+      await User.findByIdAndUpdate(userId, {
+        $addToSet: {
+          quizzes: {
+            quizId: assignmentId,
+            quizName: assignment.title,
+            score,
+            totalQuestions: assignment.questions.length,
+            completed: true,
+            requiresGrading: false,
+          },
+        },
+      });
+    } else {
+      if (
+        typeof codeAnswer !== "string" ||
+        !codeAnswer.trim() ||
+        codeAnswer.length > 50000
+      ) {
+        return NextResponse.json(
+          { message: "Invalid code submission" },
+          { status: 400 }
+        );
+      }
+
+      await Answer.findOneAndUpdate(
+        { userId, assignmentId },
+        {
+          $set: {
+            userId,
+            name: session.user.name || "Student",
+            assignmentId,
+            codeAnswer,
+            score: 0,
+            totalQuestions: 1,
+            requiresGrading: true,
+          },
+          $unset: { answers: 1 },
+        },
+        { new: true, upsert: true, runValidators: true }
+      );
+      await User.findByIdAndUpdate(userId, {
+        $pull: { quizzes: { quizId: assignmentId } },
+      });
+      await User.findByIdAndUpdate(userId, {
+        $addToSet: {
+          quizzes: {
+            quizId: assignmentId,
+            quizName: assignment.title,
+            score: 0,
+            totalQuestions: 1,
+            completed: true,
+            requiresGrading: true,
+          },
+        },
+      });
+    }
+
     await Assignment.findByIdAndUpdate(assignmentId, {
       $addToSet: { students: userId },
     });
 
     return NextResponse.json(
-      {
-        message: "Answer submitted successfully",
-      },
+      { message: "Answer submitted successfully" },
       { status: 201 }
     );
   } catch (error) {
-    console.log("Answer submission error:", error);
+    console.error("Answer submission error:", error);
     return NextResponse.json(
-      { message: "Internal Server Error. Contact +250794881466 for help." },
+      { message: "Internal Server Error" },
       { status: 500 }
     );
   }
 }
 
 export async function PATCH(req: Request) {
-  await connectDB();
-  const body = await req.json();
-  const { marks, assignmentId, studentId, type } = body;
-  console.log("type : ", type);
   try {
-    if (type === "quiz") {
-      // For quiz assignments, update the assignment marks
-      const updates: any = {
-        marks: marks,
-        isClosed: true,
-      };
-      console.log("updates : ", updates);
+    const session = await getServerSession(authOptions);
+    if (!session?.user?._id) {
+      return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
+    }
 
-      const update = await Assignment.findByIdAndUpdate(
-        assignmentId,
-        { $set: updates },
-        { new: true }
-      )
+    const body = await req.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return NextResponse.json(
+        { message: "Invalid request body" },
+        { status: 400 }
+      );
+    }
+
+    const { marks, assignmentId, studentId, type } = body;
+    if (
+      !Types.ObjectId.isValid(assignmentId) ||
+      !["quiz", "coding"].includes(type)
+    ) {
+      return NextResponse.json(
+        { message: "Invalid grading request" },
+        { status: 400 }
+      );
+    }
+
+    await connectDB();
+    const assignment = await Assignment.findById(assignmentId);
+    if (!assignment) {
+      return NextResponse.json(
+        { error: "Assignment not found" },
+        { status: 404 }
+      );
+    }
+    if (
+      assignment.type !== type ||
+      !(await canManageAssignment(
+        session.user._id.toString(),
+        session.user.role || "",
+        assignment
+      ))
+    ) {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    }
+
+    if (type === "quiz") {
+      const submissions = await Answer.find({ assignmentId })
+        .select("userId name score")
         .lean()
         .exec();
-
-      if (!update) {
+      const persistedMarks = submissions.map((submission) => ({
+        name: submission.name,
+        id: submission.userId,
+        marks: String(submission.score),
+      }));
+      await Assignment.findByIdAndUpdate(assignmentId, {
+        $set: {
+          marks: persistedMarks,
+          isClosed: true,
+          showMarks: true,
+        },
+      });
+    } else {
+      if (!Types.ObjectId.isValid(studentId)) {
         return NextResponse.json(
-          { error: "Assignment not found" },
-          { status: 404 }
-        );
-      }
-    } else if (type === "coding") {
-      // For coding assignments, update the student's quiz score
-      if (!studentId) {
-        return NextResponse.json(
-          { error: "Student ID is required for coding assignments" },
+          { message: "Invalid student ID" },
           { status: 400 }
         );
       }
 
-      // Find the answer to get total questions context if needed
+      const numericMarks = Number(marks);
+      if (
+        !Number.isFinite(numericMarks) ||
+        numericMarks < 0 ||
+        numericMarks > assignment.maxScore
+      ) {
+        return NextResponse.json(
+          { message: "Marks are outside the allowed range" },
+          { status: 400 }
+        );
+      }
+
       const answer = await Answer.findOne({
         assignmentId,
         userId: studentId,
         codeAnswer: { $exists: true },
       });
-
       if (!answer) {
         return NextResponse.json(
           { error: "Student answer not found" },
@@ -202,34 +279,32 @@ export async function PATCH(req: Request) {
         );
       }
 
-      // Update the user's quiz score
-      await User.findByIdAndUpdate(
-        studentId,
-        {
-          $set: {
-            "quizzes.$[elem].score": marks,
-            "quizzes.$[elem].requiresGrading": false, // Remove grading flag
-          },
-        },
-        {
-          arrayFilters: [{ "elem.quizId": assignmentId }],
-          new: true,
-        }
-      );
-
-      // Update the answer document with the score and grading info
       await Answer.findByIdAndUpdate(answer._id, {
         $set: {
-          score: marks,
+          score: numericMarks,
           requiresGrading: false,
           gradedAt: new Date(),
         },
       });
+      const user = await User.findOneAndUpdate(
+        { _id: studentId, "quizzes.quizId": assignmentId },
+        {
+          $set: {
+            "quizzes.$.score": numericMarks,
+            "quizzes.$.requiresGrading": false,
+          },
+        },
+        { new: true }
+      );
+      if (!user) {
+        return NextResponse.json(
+          { message: "Student quiz record not found" },
+          { status: 404 }
+        );
+      }
 
-      // Also update the assignment to mark this student as graded
       await Assignment.findByIdAndUpdate(assignmentId, {
         $addToSet: { gradedStudents: studentId },
-        $set: { requiresManualGrading: false }, // Optionally remove manual grading flag if all are graded
       });
     }
 
@@ -238,7 +313,7 @@ export async function PATCH(req: Request) {
       { status: 200 }
     );
   } catch (error) {
-    console.log("Marks update error:", error);
+    console.error("Assignment grading error:", error);
     return NextResponse.json(
       { message: "Internal Server Error" },
       { status: 500 }

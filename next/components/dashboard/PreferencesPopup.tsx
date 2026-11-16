@@ -9,7 +9,7 @@ import { useSession } from "next-auth/react";
 import Image from "next/image";
 import { useDispatch, useSelector } from "react-redux";
 import { setLanguage } from "@/redux/slices/languageSlice";
-import { updateUserField } from "@/redux/slices/userSlice";
+import { updateUserPreferences } from "@/redux/slices/userSlice";
 import { AppDispatch, RootState } from "@/redux/store";
 
 interface PreferencesPopupProps {
@@ -17,16 +17,20 @@ interface PreferencesPopupProps {
 }
 
 const PreferencesPopup: FC<PreferencesPopupProps> = ({ closePopup }) => {
-  const root = document.documentElement;
   const dispatch = useDispatch<AppDispatch>();
   const { user } = useSelector((state: RootState) => state.user);
   const { currentLanguage } = useSelector((state: RootState) => state.language);
-  const { data: session } = useSession();
+  const { data: session, update: updateSession } = useSession();
   const { t } = useTranslation("Settings");
-  const [currentTheme, setCurrentTheme] = useState(user?.preferredColorScheme);
+  const currentTheme =
+    user?.preferredColorScheme || session?.user?.preferredColorScheme;
   const [theme, setTheme] = useState<string>(
-    root.classList.contains("dark") ? "dark" : "light"
+    typeof document !== "undefined" &&
+      document.documentElement.classList.contains("dark")
+      ? "dark"
+      : "light"
   );
+  const [preferenceError, setPreferenceError] = useState<string | null>(null);
   const languageOptions = [
     { code: "en", name: "English" },
     { code: "fr", name: "Français" },
@@ -35,39 +39,65 @@ const PreferencesPopup: FC<PreferencesPopupProps> = ({ closePopup }) => {
     { code: "ar", name: "العربية" },
   ];
 
-  const handleLanguageChange = (langCode: string) => {
-    dispatch(setLanguage(langCode));
-    if (session?.user) dispatch(updateUserField({ language: langCode }));
+  const savePreference = async (updates: {
+    language?: string;
+    preferredTheme?: string;
+    preferredColorScheme?: string;
+    preferredSidebarBg?: string;
+  }) => {
+    if (!session?.user) {
+      setPreferenceError("Sign in to save preferences.");
+      return false;
+    }
+
+    setPreferenceError(null);
+    try {
+      const savedUser = await dispatch(
+        updateUserPreferences(updates)
+      ).unwrap();
+      const savedPreferences = {
+        language: savedUser.language,
+        preferredTheme: savedUser.preferredTheme,
+        preferredColorScheme: savedUser.preferredColorScheme,
+        preferredSidebarBg: savedUser.preferredSidebarBg,
+      };
+      try {
+        await updateSession(savedPreferences);
+      } catch (error) {
+        console.warn("Preferences were saved, but the session did not refresh:", error);
+      }
+      if (updates.language) dispatch(setLanguage(updates.language));
+      return true;
+    } catch (error) {
+      setPreferenceError(
+        typeof error === "string" ? error : "Unable to save preferences."
+      );
+      return false;
+    }
   };
 
-  const handlePreferredTheme = (theme: string) => {
-    const root = document.documentElement;
+  const handleLanguageChange = (langCode: string) => {
+    void savePreference({ language: langCode });
+  };
+
+  const handlePreferredTheme = async (theme: string) => {
     const selectedTheme = themePresets[theme as ThemeName];
-    if (selectedTheme) {
+    if (
+      selectedTheme &&
+      (await savePreference({ preferredColorScheme: theme }))
+    ) {
       Object.entries(selectedTheme).forEach(([key, value]) => {
-        return root.style.setProperty(key, value as string);
+        document.documentElement.style.setProperty(key, value as string);
       });
-      setCurrentTheme(theme);
-      dispatch(
-        updateUserField({
-          preferredColorScheme: theme,
-        })
-      );
     }
   };
 
   const handleChooseSidebarBg = (code: string) => {
-    dispatch(updateUserField({ preferredSidebarBg: code }));
+    void savePreference({ preferredSidebarBg: code });
   };
 
-  const toggleTheme = (themeMode: string) => {
-    dispatch(
-      updateUserField({
-        preferredTheme: themeMode,
-      })
-    );
-
-    if (themeMode && themeMode !== "") {
+  const toggleTheme = async (themeMode: string) => {
+    if (await savePreference({ preferredTheme: themeMode })) {
       const root = document.documentElement;
       if (themeMode === "dark" && !root.classList.contains("dark")) {
         root.classList.add("dark");
@@ -75,7 +105,6 @@ const PreferencesPopup: FC<PreferencesPopupProps> = ({ closePopup }) => {
       } else if (themeMode === "light" && root.classList.contains("dark")) {
         root.classList.remove("dark");
         setTheme("light");
-      } else {
       }
     }
   };
@@ -89,6 +118,11 @@ const PreferencesPopup: FC<PreferencesPopupProps> = ({ closePopup }) => {
       >
         <ChevronRight />
       </button>
+      {preferenceError && (
+        <p role="alert" className="text-sm text-red-600">
+          {preferenceError}
+        </p>
+      )}
 
       {/* Language Switcher Section - Add this */}
       <div className="py-3 mt-2">

@@ -1,21 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { usePathname, useRouter } from "next/navigation";
-import {
-  CheckCircle,
-  Circle,
-  Loader2,
-  FileText,
-  PlayCircle,
-  HelpCircle,
-  Menu,
-  X,
-} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
+import { CheckCircle, Circle, Loader2, Menu } from "lucide-react";
 import axios from "axios";
 import { useDispatch, useSelector } from "react-redux";
 import { AppDispatch, RootState } from "@/redux/store";
 import {
+  clearCourseStudyData,
   fetchChaptersContent,
   fetchCourseChapters,
   fetchDetailedCourse,
@@ -24,6 +16,62 @@ import { LoadingIcon } from "@/app/loading";
 import ChapterQuiz from "@/components/CourseStudyQuiz";
 import { updateProgress } from "@/redux/slices/userSlice";
 import { setBreadcrumbsEndpoint } from "@/redux/slices/BreadcrumbSlice";
+
+function getSafeMediaSource(value: string) {
+  const source = value.trim();
+  if (source.startsWith("/") && !source.startsWith("//")) return source;
+
+  try {
+    const url = new URL(source);
+    return url.protocol === "https:" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
+
+function getSafeVideoEmbedSource(value: string) {
+  const embeddedSource = value.match(
+    /<iframe\b[^>]*\bsrc\s*=\s*(["'])(.*?)\1/i
+  )?.[2];
+  const source = (embeddedSource || value).trim();
+
+  try {
+    const url = new URL(source);
+    if (url.protocol !== "https:") return null;
+
+    if (url.hostname === "youtu.be") {
+      const videoId = url.pathname.slice(1);
+      return videoId
+        ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`
+        : null;
+    }
+
+    if (
+      url.hostname === "youtube.com" ||
+      url.hostname === "www.youtube.com" ||
+      url.hostname === "youtube-nocookie.com" ||
+      url.hostname === "www.youtube-nocookie.com"
+    ) {
+      const videoId =
+        url.searchParams.get("v") ||
+        url.pathname.match(/^\/embed\/([^/]+)/)?.[1];
+      return videoId
+        ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(videoId)}`
+        : null;
+    }
+
+    if (url.hostname === "vimeo.com") {
+      const videoId = url.pathname.match(/^\/(\d+)/)?.[1];
+      return videoId
+        ? `https://player.vimeo.com/video/${videoId}`
+        : null;
+    }
+
+    return url.hostname === "player.vimeo.com" ? url.toString() : null;
+  } catch {
+    return null;
+  }
+}
 
 export default function CourseStudy({ courseId }: { courseId: string }) {
   const { detailedCourse, courseChapters, chaptersContent } = useSelector(
@@ -40,17 +88,57 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const dispatch = useDispatch<AppDispatch>();
-  const router = useRouter();
   const pathname = usePathname();
+  const hasAppliedProgress = useRef(false);
+
+  const orderedChapters = useMemo(
+    () =>
+      [...courseChapters.data].sort(
+        (first, second) => (first.order || 0) - (second.order || 0)
+      ),
+    [courseChapters.data]
+  );
+  const activeChapter = useMemo(
+    () => orderedChapters.find((chapter) => chapter.order === current),
+    [orderedChapters, current]
+  );
+  const activeChapterIndex = useMemo(
+    () => orderedChapters.findIndex((chapter) => chapter.order === current),
+    [orderedChapters, current]
+  );
+
+  useEffect(() => {
+    if (
+      orderedChapters.length > 0 &&
+      !orderedChapters.some((chapter) => chapter.order === current)
+    ) {
+      setCurrent(orderedChapters[0].order || 1);
+    }
+  }, [orderedChapters, current]);
+
+  useEffect(() => {
+    hasAppliedProgress.current = false;
+  }, [courseId]);
+
+  useEffect(() => {
+    if (!hasAppliedProgress.current && userProgression?.lastAccessedModule) {
+      setCurrent(userProgression.lastAccessedModule);
+      hasAppliedProgress.current = true;
+    }
+  }, [userProgression?.lastAccessedModule]);
+
+  const chapterIsCompleted = Boolean(
+    userProgression?.completedModulesIds?.includes(String(current))
+  );
 
   const markAsDone = async () => {
     if (!detailedCourse.data || current == null) return;
     setLoading(true);
+    setError(null);
     try {
-      const response = await axios.post(
-        `/api/courses/${courseId}/${current}?total=${detailedCourse.data?.chapters}`
-      );
+      const response = await axios.post(`/api/courses/${courseId}/${current}`);
 
+      hasAppliedProgress.current = true;
       dispatch(
         updateProgress({
           courseId,
@@ -58,8 +146,8 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
         })
       );
 
-      setCurrent((c) => (c < courseChapters.data.length ? c + 1 : c));
-      router.refresh();
+      const nextChapter = orderedChapters[activeChapterIndex + 1];
+      if (nextChapter) setCurrent(nextChapter.order || current);
     } catch (error: any) {
       console.error(error);
       setError(error?.message || "Unable to mark as done");
@@ -71,6 +159,7 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
   const unmarkAsDone = async () => {
     if (!detailedCourse.data || current == null) return;
     setLoading(true);
+    setError(null);
     try {
       const response = await axios.delete(
         `/api/courses/${courseId}/${current}`
@@ -82,8 +171,6 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
           updatedProgress: response.data,
         })
       );
-
-      router.refresh();
     } catch (error: any) {
       console.error(error);
       setError(error?.message || "Unable to unmark as done");
@@ -95,58 +182,24 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
   // fetch course
   useEffect(() => {
     if (courseId) {
-      if (!detailedCourse.data || detailedCourse.data._id !== courseId)
-        dispatch(fetchDetailedCourse(courseId));
-      if (!courseChapters.data || courseChapters.data.length === 0)
-        dispatch(fetchCourseChapters(courseId));
+      dispatch(clearCourseStudyData());
+      dispatch(fetchDetailedCourse(courseId));
+      dispatch(fetchCourseChapters(courseId));
     }
-  }, [dispatch, courseId, pathname]);
+  }, [dispatch, courseId]);
 
   // fetch chapter content
   useEffect(() => {
-    console.log("current changed to :", current);
-    const chapter = courseChapters.data?.[current - 1];
-    console.log("chapter content : ", chapter);
-    if (
-      chapter &&
-      chapter.order !== undefined &&
-      chapter.order !== null &&
-      (!chaptersContent.data || chaptersContent.data.order !== chapter.order)
-    ) {
+    if (activeChapter?.order !== undefined && activeChapter.order !== null) {
       dispatch(
         fetchChaptersContent({
           courseId,
-          chapterOrder: chapter.order.toString(),
+          chapterOrder: activeChapter.order.toString(),
         })
       );
     }
     window.scrollTo(0, 0);
-  }, [dispatch, current, courseId, courseChapters.data]);
-
-  // check if chapter done
-  const isCompleted =
-    userProgression &&
-    userProgression.completedModulesIds &&
-    chaptersContent.data &&
-    chaptersContent.data.order
-      ? userProgression.completedModulesIds.includes(
-          chaptersContent.data.order.toString()
-        )
-      : false;
-
-  // small icon for type
-  const typeIcon = (type: string) => {
-    switch (type) {
-      case "video":
-        return <PlayCircle className="w-4 h-4 text-blue-500" />;
-      case "document":
-        return <FileText className="w-4 h-4 text-purple-500" />;
-      case "quiz":
-        return <HelpCircle className="w-4 h-4 text-yellow-500" />;
-      default:
-        return <Circle className="w-4 h-4 text-gray-400" />;
-    }
-  };
+  }, [dispatch, activeChapter, current, courseId]);
 
   useEffect(() => {
     const parentPath = pathname
@@ -163,7 +216,7 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
         href: parentUrl,
       })
     );
-  }, [detailedCourse]);
+  }, [detailedCourse.data, dispatch, pathname]);
 
   const quizCompleted =
     userProgression &&
@@ -193,38 +246,36 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
         </p>
         <ul className="space-y-2 pl-2">
           {!courseChapters.courseChaptersLoading ? (
-            courseChapters.data?.map((c: any, i: number) => {
-              const userProgression = user?.progress.find(
-                (item) => item.courseId === courseId
+            orderedChapters.map((chapter) => {
+              const isDone = Boolean(
+                userProgression?.completedModulesIds?.includes(
+                  String(chapter.order)
+                )
               );
 
-              const done =
-                userProgression && userProgression.completedModulesIds
-                  ? userProgression.completedModulesIds.includes(
-                      c.order.toString()
-                    )
-                  : false;
-
               return (
-                <li
-                  key={c.order}
-                  onClick={() => {
-                    setCurrent(c.order);
-                    setContentView(true);
-                  }}
-                  className={`flex items-center gap-3 cursor-pointer px-3 py-2 rounded-lg transition ${
-                    i === current - 1
-                      ? "bg-lightPrimary dark:bg-darkPrimary text-blue-700 dark:text-white font-semibold"
-                      : "hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-800 dark:text-gray-300"
-                  }`}
-                >
-                  {c.order}
-                  <span className="truncate">{c.title}</span>
-                  {done ? (
-                    <CheckCircle className="flex-shrink-0 ml-auto text-secondary w-4 h-4" />
-                  ) : (
-                    <Circle className="ml-auto w-4 h-4 flex-shrink-0" />
-                  )}
+                <li key={chapter.order}>
+                  <button
+                    type="button"
+                    aria-current={chapter.order === current ? "step" : undefined}
+                    onClick={() => {
+                      if (chapter.order !== undefined) setCurrent(chapter.order);
+                      setContentView(true);
+                    }}
+                    className={`w-full flex items-center gap-3 text-left cursor-pointer px-3 py-2 rounded-lg transition ${
+                      chapter.order === current
+                        ? "bg-lightPrimary dark:bg-darkPrimary text-blue-700 dark:text-white font-semibold"
+                        : "hover:bg-gray-200 dark:hover:bg-gray-800 text-gray-800 dark:text-gray-300"
+                    }`}
+                  >
+                    {chapter.order}
+                    <span className="truncate">{chapter.title}</span>
+                    {isDone ? (
+                      <CheckCircle className="flex-shrink-0 ml-auto text-secondary w-4 h-4" />
+                    ) : (
+                      <Circle className="ml-auto w-4 h-4 flex-shrink-0" />
+                    )}
+                  </button>
                 </li>
               );
             })
@@ -246,9 +297,13 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
           className="font-bold mb-6 lg:hidden block"
           onClick={() => setContentView(false)}
         />
+        {error && (
+          <p role="alert" className="mb-4 text-red-600">
+            {error}
+          </p>
+        )}
         {!chaptersContent.chaptersContentLoading ? (
           <>
-            {" "}
             {chaptersContent.data ? (
               <div className="max-w-3xl mx-auto">
                 {/* Title + description */}
@@ -259,153 +314,166 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                   {chaptersContent.data.description}
                 </p>
 
-                {chaptersContent.data &&
+                {Array.isArray(chaptersContent.data.content) &&
                 chaptersContent.data.content.length > 0 ? (
-                  chaptersContent.data.content.map((item: any) => (
-                    <div className="relative w-full flex flex-col">
-                      {/* Content Viewer */}
-                      {item.type === "video" && (
-                        <div className="mb-6 rounded-lg overflow-hidden shadow">
-                          {/\.(mp4|webm|ogg)$/i.test(item.data) ? (
-                            // 🎥 Case 1: direct video file
-                            <video
-                              controls
-                              className="w-full h-full rounded-lg aspect-video"
-                            >
-                              <source src={item.data} type="video/mp4" />
-                              Your browser does not support the video tag.
-                            </video>
-                          ) : item.data.startsWith("<iframe") ? (
-                            // 🌐 Case 2: raw iframe HTML stored as string
-                            <div
-                              className="mx-auto aspect-video rounded-lg bg-black overflow-hidden"
-                              dangerouslySetInnerHTML={{
-                                __html: item.data.replace(
-                                  /<iframe([^>]*)>/,
-                                  '<iframe$1 style="width:100%;height:100%;" class="w-full h-full">'
-                                ),
-                              }}
-                            />
-                          ) : (
-                            // 🔗 Case 3: just a link (like YouTube URL)
-                            <iframe
-                              src={item.data}
-                              className="w-full aspect-video rounded-lg"
-                              allowFullScreen
-                            />
-                          )}
-                          {item.duration && (
-                            <p className="text-sm mt-2">{item.duration}</p>
-                          )}
+                  chaptersContent.data.content.map((item: any, index: number) => {
+                    const safeSource =
+                      typeof item.data === "string"
+                        ? getSafeMediaSource(item.data)
+                        : null;
+                    const isVideoFile =
+                      Boolean(safeSource) &&
+                      /\.(mp4|webm|ogg)(?:$|[?#])/i.test(item.data);
+                    const embedSource =
+                      item.type === "video" &&
+                      typeof item.data === "string" &&
+                      !isVideoFile
+                        ? getSafeVideoEmbedSource(item.data)
+                        : null;
+                    const isPdf =
+                      Boolean(safeSource) &&
+                      /\.pdf(?:$|[?#])/i.test(item.data);
+                    const videoType = /\.webm(?:$|[?#])/i.test(item.data)
+                      ? "video/webm"
+                      : /\.ogg(?:$|[?#])/i.test(item.data)
+                        ? "video/ogg"
+                        : "video/mp4";
 
-                          {/* Download button for file-based videos */}
-                          {item.data.match(/\.(mp4|webm|ogg)$/i) && (
-                            <div className="mt-3">
-                              <a
-                                href={item.data}
-                                download
-                                className="inline-block px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
+                    return (
+                      <div
+                        key={`${courseId}-${current}-${item.type}-${index}`}
+                        className="relative w-full flex flex-col"
+                      >
+                        {item.type === "video" && (
+                          <div className="mb-6 rounded-lg overflow-hidden shadow">
+                            {isVideoFile ? (
+                              <video
+                                controls
+                                className="w-full h-full rounded-lg aspect-video"
                               >
-                                Download Video
-                              </a>
-                            </div>
-                          )}
-                          <p className="body-2 my-4 ">
-                            {item.description} Lorem ipsum dolor sit amet
-                            consectetur adipisicing elit. Laboriosam ex, et
-                            asperiores totam officiis velit, amet nihil quos
-                            sunt voluptates ab dolores id eos hic voluptatum
-                            maxime at, fugit provident?
-                          </p>
-                        </div>
-                      )}
-
-                      {item.type === "document" && (
-                        <div className="mb-6 rounded-lg overflow-hidden shadow p-2">
-                          {item.data.match(/\.(pdf)$/i) ? (
-                            <iframe
-                              src={item.data}
-                              className="w-full h-[600px] border rounded-lg aspect-video"
-                            />
-                          ) : (
-                            <a
-                              href={item.data}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="block p-4 border rounded-lg bg-gray-50 hover:bg-gray-100 text-center text-blue-600"
-                            >
-                              Open Document
-                            </a>
-                          )}
-
-                          {/* Download button for file-based docs */}
-                          {item.data.match(/\.(pdf)$/i) && (
-                            <div className="mt-3">
+                                <source src={safeSource || undefined} type={videoType} />
+                                Your browser does not support the video tag.
+                              </video>
+                            ) : embedSource ? (
+                              <iframe
+                                src={embedSource}
+                                title={item.description || "Course video"}
+                                className="w-full aspect-video rounded-lg"
+                                allow="fullscreen; picture-in-picture"
+                                referrerPolicy="strict-origin-when-cross-origin"
+                                sandbox="allow-scripts allow-presentation"
+                                allowFullScreen
+                              />
+                            ) : safeSource ? (
                               <a
-                                href={`/api/download?file=${encodeURIComponent(
-                                  item.data
-                                )}`}
-                                className="inline-block px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition"
+                                href={safeSource}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="block p-4 border rounded-lg text-center text-blue-600"
                               >
-                                Download Document
+                                Open Video
                               </a>
-                            </div>
-                          )}
-                          <p className="body-2 my-4">{item.description}</p>
-                        </div>
-                      )}
+                            ) : (
+                              <p role="alert" className="text-red-600">
+                                This video link is not supported.
+                              </p>
+                            )}
+                            {item.duration && (
+                              <p className="text-sm mt-2">{item.duration}</p>
+                            )}
+                            {isVideoFile && safeSource && (
+                              <div className="mt-3">
+                                <a
+                                  href={safeSource}
+                                  download
+                                  className="inline-block px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700 transition"
+                                >
+                                  Download Video
+                                </a>
+                              </div>
+                            )}
+                            {item.description && (
+                              <p className="body-2 my-4">{item.description}</p>
+                            )}
+                          </div>
+                        )}
 
-                      {item.type === "text" && (
-                        <div className="prose max-w-none mb-6 dark:prose-invert">
-                          {item.data}
-                        </div>
-                      )}
+                        {item.type === "document" && (
+                          <div className="mb-6 rounded-lg overflow-hidden shadow p-2">
+                            {isPdf && safeSource ? (
+                              <iframe
+                                src={safeSource}
+                                title={item.description || "Course document"}
+                                className="w-full h-[600px] border rounded-lg"
+                                referrerPolicy="strict-origin-when-cross-origin"
+                                sandbox=""
+                              />
+                            ) : safeSource ? (
+                              <a
+                                href={safeSource}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="block p-4 border rounded-lg bg-gray-50 hover:bg-gray-100 text-center text-blue-600"
+                              >
+                                Open Document
+                              </a>
+                            ) : (
+                              <p role="alert" className="text-red-600">
+                                This document link is not supported.
+                              </p>
+                            )}
+                            {isPdf && safeSource && (
+                              <div className="mt-3">
+                                <a
+                                  href={safeSource}
+                                  download
+                                  className="inline-block px-4 py-2 rounded-lg bg-green-600 text-white hover:bg-green-700 transition"
+                                >
+                                  Download Document
+                                </a>
+                              </div>
+                            )}
+                            <p className="body-2 my-4">{item.description}</p>
+                          </div>
+                        )}
 
-                      {item.type === "quiz" && (
-                        <div className="p-6 border rounded-lg bg-gray-50 dark:bg-gray-800">
-                          <h2 className="font-semibold mb-2">Quiz</h2>
-                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                        {item.type === "text" && (
+                          <div className="prose max-w-none mb-6 dark:prose-invert whitespace-pre-wrap">
                             {item.data}
-                          </p>
+                          </div>
+                        )}
 
-                          {/* quiz logic placeholder */}
-                          {chaptersContent.data && (
+                        {item.type === "quiz" && (
+                          <div className="p-6 border rounded-lg bg-gray-50 dark:bg-gray-800">
+                            <h2 className="font-semibold mb-2">Quiz</h2>
+                            <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                              {item.data}
+                            </p>
                             <ChapterQuiz
                               courseId={courseId}
-                              moduleId={chaptersContent.data.order}
+                              moduleId={activeChapter?.order ?? current}
                               options={item.options}
-                              answer={item.answer}
                               completed={quizCompleted}
                             />
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ))
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
                 ) : (
-                  <p>Not other contents yet</p>
+                  <p>No lesson content has been added yet.</p>
                 )}
 
                 {/* Actions */}
                 <div className="flex flex-col gap-6 mt-8">
                   <button
-                    disabled={loading}
-                    onClick={
-                      userProgression &&
-                      userProgression.completedModulesIds.includes(
-                        chaptersContent.data.order.toString()
-                      )
-                        ? unmarkAsDone
-                        : markAsDone
-                    }
+                    disabled={loading || !activeChapter}
+                    onClick={chapterIsCompleted ? unmarkAsDone : markAsDone}
                     className="px-5 py-2 bg-green-600 hover:bg-green-700 disabled:bg-gray-400 text-white rounded-lg flex items-center gap-2 ml-auto"
                   >
                     {loading ? (
                       <Loader2 className="animate-spin w-4 h-4" />
-                    ) : userProgression &&
-                      userProgression.completedModulesIds.includes(
-                        chaptersContent.data.order.toString()
-                      ) ? (
+                    ) : chapterIsCompleted ? (
                       "Unmark chapter"
                     ) : (
                       "Mark as Done"
@@ -413,15 +481,26 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                   </button>
                   <div className="relative flex justify-between gap-3">
                     <button
-                      disabled={current === 0}
-                      onClick={() => setCurrent((c) => c - 1)}
+                      disabled={activeChapterIndex <= 0}
+                      onClick={() => {
+                        const previousChapter =
+                          orderedChapters[activeChapterIndex - 1];
+                        if (previousChapter?.order !== undefined) {
+                          setCurrent(previousChapter.order);
+                        }
+                      }}
                       className="px-5 py-2 bg-gray-300 hover:bg-gray-400 dark:bg-gray-700 dark:hover:bg-gray-600 text-gray-950 dark:text-white rounded-lg"
                     >
                       Previous
                     </button>
                     <button
-                      disabled={current === courseChapters.data.length}
-                      onClick={() => setCurrent((c) => c + 1)}
+                      disabled={activeChapterIndex < 0 || activeChapterIndex >= orderedChapters.length - 1}
+                      onClick={() => {
+                        const nextChapter = orderedChapters[activeChapterIndex + 1];
+                        if (nextChapter?.order !== undefined) {
+                          setCurrent(nextChapter.order);
+                        }
+                      }}
                       className="px-5 py-2 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-400 text-white rounded-lg"
                     >
                       Next
@@ -430,8 +509,12 @@ export default function CourseStudy({ courseId }: { courseId: string }) {
                 </div>
               </div>
             ) : (
-              <p className="text-gray-400 text-center">
-                Select a chapter to begin studying
+              <p role={chaptersContent.chaptersContentError ? "alert" : undefined} className="text-gray-400 text-center">
+                {chaptersContent.chaptersContentError
+                  ? String(chaptersContent.chaptersContentError)
+                  : courseChapters.courseChaptersError
+                    ? String(courseChapters.courseChaptersError)
+                    : "Select a chapter to begin studying"}
               </p>
             )}
           </>

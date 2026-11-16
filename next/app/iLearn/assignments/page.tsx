@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import {
   fetchpendingAssignments,
   MutableAssignment,
-  setSubmittedAssignments,
 } from "@/redux/slices/assignmentsSlice";
 import { LineSkeleton } from "@/components/designs/Skeletons";
 import Image from "next/image";
@@ -108,18 +107,12 @@ export default function Page() {
                     <div
                       className="block group mb-4"
                       onClick={() => {
-                        if (!isSubmitted) {
-                          dispatch(
-                            setSubmittedAssignments([
-                              ...submittedAssignments.data,
-                              assignment._id,
-                            ])
-                          );
-                        }
                         if (assignment.isClosed === true) {
-                          router.push(
-                            `/iLearn/assignments?ref=${assignment?._id}`
-                          );
+                          if (isSubmitted || assignment.students.includes(user?._id || "")) {
+                            router.push(
+                              `/iLearn/assignments?ref=${assignment?._id}`
+                            );
+                          }
                         } else {
                           setSelectedAssignment(assignment);
                         }
@@ -127,6 +120,11 @@ export default function Page() {
                     >
                       <h2 className="h5 font-semibold text-darkPrimary dark:text-primary group-hover:underline flex justify-between">
                         {assignment.title}{" "}
+                        {assignment.isClosed && (
+                          <span className="text-red-500">
+                            {t("closed")}
+                          </span>
+                        )}
                         {((user && assignment.students.includes(user._id)) ||
                           isSubmitted) && (
                           <span className="text-darkPrimary flex mx-2 items-center">
@@ -231,10 +229,17 @@ export default function Page() {
                     new Date(myAnswers.createdAt).toLocaleString()}
                 </span>
               </p>
-              <p className="w-full flex justify-end text-2xl font-bold text-secondary whitespace-nowrap">
-                <span>{t("marks")}:&nbsp;</span>
-                <span>{` ${myAnswers.score}/${myAnswers.totalQuestions}`}</span>
-              </p>
+              {selectedAssignment?.showMarks && (
+                <p className="w-full flex justify-end text-2xl font-bold text-secondary whitespace-nowrap">
+                  <span>{t("marks")}:&nbsp;</span>
+                  <span>
+                    {myAnswers.score}/
+                    {selectedAssignment.type === "coding"
+                      ? selectedAssignment.maxScore
+                      : myAnswers.totalQuestions}
+                  </span>
+                </p>
+              )}
 
               {selectedAssignment?.type === "quiz" &&
                 selectedAssignment?.questions &&
@@ -303,17 +308,6 @@ export default function Page() {
                     >
                       {t("viewFullscreen")}
                     </button>
-
-                    <div className="relative flex">
-                      <input
-                        type="text"
-                        placeholder={t("marksPlaceholder")}
-                        className="bg-inherit outline-none px-2 border border-zinc-300 dark:border-white/50 rounded-l"
-                      />
-                      <button className="button text-sm text-secondary bg-primary rounded-l-none">
-                        {t("score")}
-                      </button>
-                    </div>
                   </div>
 
                   <PopupModal

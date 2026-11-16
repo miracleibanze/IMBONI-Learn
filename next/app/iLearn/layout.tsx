@@ -1,7 +1,6 @@
 "use client";
 
 import DashboardNavbar from "@/components/dashboard/DashboardNavbar";
-import "../globals.css";
 import useFormattedPathSegment from "@/features/useFormattedPathSegment";
 import { useSession } from "next-auth/react";
 import React, { FC, useEffect } from "react";
@@ -73,9 +72,9 @@ const DashLayout = ({ children }: { children: React.ReactNode }) => {
   // Apply theme colors
   useEffect(() => {
     const preferred =
-      session?.user && session.user.preferredColorScheme
-        ? session.user.preferredColorScheme
-        : "sky";
+      user?.preferredColorScheme ||
+      session?.user?.preferredColorScheme ||
+      "sky";
     const scheme = themePresets[preferred as ThemeName];
     if (scheme) {
       const root = document.documentElement;
@@ -83,16 +82,16 @@ const DashLayout = ({ children }: { children: React.ReactNode }) => {
         root.style.setProperty(key, value);
       });
     }
-  }, [session, pathname]);
+  }, [session?.user?.preferredColorScheme, user?.preferredColorScheme, pathname]);
 
   useEffect(() => {
-    const theme = user?.preferredTheme;
+    const theme = user?.preferredTheme || session?.user?.preferredTheme;
     if (theme && theme !== "") {
       const root = document.documentElement;
       if (theme === "dark") root.classList.add("dark");
       else root.classList.remove("dark");
     }
-  }, [user]);
+  }, [user, session?.user?.preferredTheme]);
 
   useEffect(() => {
     const needToSave =

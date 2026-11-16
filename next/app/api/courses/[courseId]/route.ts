@@ -4,6 +4,7 @@ import { Course } from "@/lib/models/Course";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { authOptions } from "@/lib/authOptions";
+import { canAccessCourse } from "@/lib/courseAccess";
 
 export async function GET(
   req: NextRequest,
@@ -83,6 +84,16 @@ export async function GET(
       );
     }
 
+    if (courseData[0].status === "Draft") {
+      const session = await getServerSession(authOptions);
+      if (
+        !session?.user?._id ||
+        !canAccessCourse(courseData[0], session.user._id, session.user.role)
+      ) {
+        return NextResponse.json({ message: "Course not found" }, { status: 404 });
+      }
+    }
+
     return NextResponse.json(courseData[0]);
   } catch (error) {
     return NextResponse.json(
@@ -99,7 +110,6 @@ export async function PATCH(
   await connectDB();
 
   const { courseId } = await params;
-  await connectDB();
   const session = await getServerSession(authOptions);
 
   if (!session || !session.user) {
@@ -107,7 +117,14 @@ export async function PATCH(
   }
 
   try {
-    const course = await Course.findById(courseId).select("status").exec();
+    await connectDB();
+    if (!mongoose.Types.ObjectId.isValid(courseId)) {
+      return NextResponse.json({ message: "Invalid course ID" }, { status: 400 });
+    }
+
+    const course = await Course.findById(courseId)
+      .select("status instructor")
+      .exec();
     if (!course) {
       return NextResponse.json(
         { message: "Course not found" },
@@ -115,15 +132,14 @@ export async function PATCH(
       );
     }
 
-    // Only instructor can toggle the course status
     if (
-      // course.instructor.toString() !== session.user._id ||
-      session.user.role === "students"
+      session.user.role !== "admin" &&
+      (session.user.role !== "instructor" ||
+        course.instructor.toString() !== session.user._id)
     ) {
       return NextResponse.json({ message: "Forbidden" }, { status: 403 });
     }
 
-    // Toggle status: if currently 'published', switch to 'draft'; otherwise publish it
     course.status = course.status === "Published" ? "Draft" : "Published";
     await course.save();
 
@@ -135,7 +151,7 @@ export async function PATCH(
       { status: 200 }
     );
   } catch (err) {
-    console.log("Error toggling course status:", err);
+    console.error("Error toggling course status:", err);
     return NextResponse.json(
       { message: "Server error while toggling course status" },
       { status: 500 }

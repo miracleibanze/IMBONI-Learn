@@ -1,27 +1,46 @@
 import { NextResponse } from "next/server";
 import { Course } from "@/lib/models/Course";
 import { connectDB } from "@/lib/db";
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/authOptions";
+
+function escapeRegex(value: string) {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
 
 export async function GET(req: Request) {
   await connectDB();
 
   const { searchParams } = new URL(req.url);
   const query = searchParams.get("q")?.trim();
-  const indexParam = searchParams.get("index") || "0";
-
-  const index = parseInt(indexParam, 10);
+  const index = Number(searchParams.get("index") || "0");
+  if (!Number.isInteger(index) || index < 0) {
+    return NextResponse.json({ message: "Invalid page index" }, { status: 400 });
+  }
   const limit = 12;
   const skip = index * limit;
-  console.log("fetching courses ");
+  const requestedStatus = searchParams.get("status");
+  const status = requestedStatus === "Draft" ? "Draft" : "Published";
+
+  if (status === "Draft") {
+    const session = await getServerSession(authOptions);
+    if (!session?.user?._id || session.user.role !== "admin") {
+      return NextResponse.json({ message: "Forbidden" }, { status: 403 });
+    }
+  }
+
   if (query) {
-    const regex = new RegExp(query.split(" ").join("|"), "i");
-    console.log("using query");
+    const regex = new RegExp(
+      query.split(/\s+/).map(escapeRegex).join("|"),
+      "i"
+    );
 
     try {
       const courses = await Course.find({
+        status,
         $or: [{ title: { $regex: regex } }, { description: { $regex: regex } }],
       })
-        .populate("instructor", "name picture email") // Optional
+        .populate("instructor", "name picture email")
         .select("title description students status createdAt plan price tags")
         .skip(skip)
         .limit(limit);
@@ -35,27 +54,16 @@ export async function GET(req: Request) {
       );
     }
   } else {
-    console.log("with no query");
-    const status = searchParams.get("status");
-
     try {
-      const query: any = {};
-      if (status === "Published" || status === "Draft") {
-        query.status = status;
-      }
-
-      const courses = await Course.find(query)
+      const courses = await Course.find({ status })
         .select("title description students status createdAt plan price tags")
         .skip(skip)
         .limit(limit)
         .sort({ createdAt: -1 });
 
-      // console.log("courses found : ", courses);
-
-      console.log("and response : ", courses);
       return NextResponse.json(courses, { status: 200 });
     } catch (error) {
-      // console.log("🚨 Error fetching courses:", error);
+      console.error("Failed to fetch courses:", error);
       return NextResponse.json(
         { success: false, message: "Failed to fetch courses" },
         { status: 500 }
@@ -70,6 +78,7 @@ export async function POST() {
 
     // console.log("fetching top courses");
     let topCourses = await Course.aggregate([
+      { $match: { status: "Published" } },
       // Ensure students array exists
       {
         $addFields: {
@@ -129,7 +138,7 @@ export async function POST() {
           students: 1,
           tags: 1,
           thumbnail: 1,
-          chapters: 1,
+          chapters: { $size: "$chapters" },
           "instructor._id": "$instructorDetails._id",
           "instructor.name": "$instructorDetails.name",
           "instructor.email": "$instructorDetails.email",

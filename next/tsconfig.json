@@ -26,6 +26,9 @@
         "node_modules/@testing-library/user-events"
       ],
       "@reduxjs/toolkit": ["node_modules/@reduxjs/toolkit"],
+      "@app/*": ["./app/*"],
+      "@components/*": ["./components/*"],
+      "@redux/*": ["./redux/*"],
       "@/*": ["./*"]
     },
     /* JS support */

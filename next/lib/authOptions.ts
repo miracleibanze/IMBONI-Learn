@@ -4,9 +4,6 @@ import bcrypt from "bcryptjs";
 import { connectDB } from "@/lib/db";
 import User from "@/lib/models/User";
 
-// Ensure database is connected when the app starts
-connectDB();
-
 // NextAuth Options
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -17,13 +14,14 @@ export const authOptions: NextAuthOptions = {
         password: { label: "password", type: "password" },
       },
       async authorize(credentials) {
-        connectDB();
-
         try {
           if (!credentials?.email || !credentials?.password) {
             throw new Error("Email & password required");
           }
-          const user: any = await User.findOne({ email: credentials.email })
+          await connectDB();
+          const user: any = await User.findOne({
+            email: credentials.email.trim().toLowerCase(),
+          })
             .select("+password")
             .lean()
             .exec();
@@ -49,6 +47,7 @@ export const authOptions: NextAuthOptions = {
             about: user.about,
             email: user.email,
             role: user.role,
+            picture: user.picture,
             subscriptionPlan: user.subscriptionPlan,
             fees: user.fees,
             lastActive: user.lastActive,
@@ -66,7 +65,7 @@ export const authOptions: NextAuthOptions = {
   ],
 
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger, session }) {
       if (user) {
         token._id = user._id;
         token.role = user.role;
@@ -74,6 +73,7 @@ export const authOptions: NextAuthOptions = {
         token.username = user.username;
         token.about = user.about;
         token.email = user.email;
+        token.picture = user.picture;
         token.subscriptionPlan = user.subscriptionPlan;
         token.fees = user.fees;
         token.lastActive = user.lastActive;
@@ -81,6 +81,19 @@ export const authOptions: NextAuthOptions = {
         token.preferredColorScheme = user.preferredColorScheme;
         token.preferredSidebarBg = user.preferredSidebarBg;
         token.language = user.language;
+      }
+      if (trigger === "update" && session) {
+        const preferenceFields = [
+          "preferredTheme",
+          "preferredColorScheme",
+          "preferredSidebarBg",
+          "language",
+        ] as const;
+        for (const field of preferenceFields) {
+          if (typeof session[field] === "string") {
+            token[field] = session[field];
+          }
+        }
       }
       return token;
     },
@@ -97,6 +110,7 @@ export const authOptions: NextAuthOptions = {
           username: token.username,
           about: token.about,
           email: token.email,
+          picture: token.picture,
           subscriptionPlan: token.subscriptionPlan,
           fees: token.fees,
           lastActive: token.lastActive,

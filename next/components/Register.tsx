@@ -20,7 +20,6 @@ const RegisterComponent: FC = () => {
   const [showPassword, setShowPassword] = useState(false);
   const [step, setStep] = useState(0);
   const [error, setError] = useState("");
-  const [isPremium, setIsPremium] = useState(false);
   const [validation, setValidation] = useState({
     length: false,
     uppercase: false,
@@ -33,7 +32,7 @@ const RegisterComponent: FC = () => {
     name: "",
     email: "",
     password: "",
-    role: "",
+    role: "student",
     updates: false,
   });
 
@@ -111,9 +110,6 @@ const RegisterComponent: FC = () => {
       [event.target.name]: event.target.value,
     }));
 
-    if (event.target.name === "role" && event.target.value !== "student") {
-      setIsPremium(true);
-    } else setIsPremium(false);
   };
 
   return (
@@ -148,7 +144,7 @@ const RegisterComponent: FC = () => {
                   {t("fullName")}:
                   <input
                     className="input !text-white flex-1 w-full mb-3"
-                    type="text"
+                    type="email"
                     placeholder={t("fullNamePlaceholder")}
                     name="name"
                     value={formData.name}
@@ -285,17 +281,11 @@ const RegisterComponent: FC = () => {
                 defaultValue="student"
               >
                 <option value="student">{t("roleStudent")}</option>
-                <option value="instructor">{t("roleInstructor")}</option>
-                <option value="admin">{t("roleAdmin")}</option>
               </select>
-
-              {isPremium && (
-                <p className="text-white text-sm mt-2">{t("premiumInfo")}</p>
-              )}
 
               <button
                 type="submit"
-                disabled={isRegistering || isPremium}
+                disabled={isRegistering}
                 className="slide-in button rounded-full text-white w-full py-3 text-lg font-medium shadow-md transition duration-200 bg-primary hover:bg-darkPrimary mt-4"
               >
                 {isRegistering ? t("registering") : t("register")}

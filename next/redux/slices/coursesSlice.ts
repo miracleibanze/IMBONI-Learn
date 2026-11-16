@@ -214,11 +214,14 @@ interface CourseState {
   };
   courseChapters: {
     data: Partial<ChapterDocument>[];
+    courseId: string | null;
     courseChaptersLoading: boolean;
     courseChaptersError: any;
   };
   chaptersContent: {
     data: ChapterDocument | null;
+    courseId: string | null;
+    chapterOrder: string | null;
     chaptersContentLoading: boolean;
     chaptersContentError: any;
   };
@@ -270,11 +273,14 @@ const initialState: CourseState = {
   },
   courseChapters: {
     data: [],
+    courseId: null,
     courseChaptersLoading: false,
     courseChaptersError: null,
   },
   chaptersContent: {
     data: null,
+    courseId: null,
+    chapterOrder: null,
     chaptersContentLoading: false,
     chaptersContentError: null,
   },
@@ -294,17 +300,23 @@ const courseSlice = createSlice({
   name: "courses",
   initialState,
   reducers: {
-    toggleCourseStatus: (state) => {
-      if (!state.detailedCourse.data) {
-        // console.log("no detailedCourse");
-        return;
+    clearCourseStudyData: (state) => {
+      state.courseChapters.data = [];
+      state.courseChapters.courseId = null;
+      state.courseChapters.courseChaptersError = null;
+      state.chaptersContent.data = null;
+      state.chaptersContent.courseId = null;
+      state.chaptersContent.chapterOrder = null;
+      state.chaptersContent.chaptersContentLoading = false;
+      state.chaptersContent.chaptersContentError = null;
+    },
+    setCourseStatus: (
+      state,
+      action: PayloadAction<"Draft" | "Published">
+    ) => {
+      if (state.detailedCourse.data) {
+        state.detailedCourse.data.status = action.payload;
       }
-
-      state.detailedCourse.data = {
-        ...state.detailedCourse.data,
-        status:
-          state.detailedCourse.data.status === "Draft" ? "Published" : "Draft",
-      };
     },
   },
   extraReducers: (builder) => {
@@ -419,13 +431,16 @@ const courseSlice = createSlice({
           state.detailedCourse.detailedCourseError = action.payload;
         }
       )
-      .addCase(fetchCourseChapters.pending, (state) => {
+      .addCase(fetchCourseChapters.pending, (state, action) => {
+        state.courseChapters.courseId = action.meta.arg;
+        state.courseChapters.data = [];
         state.courseChapters.courseChaptersLoading = true;
         state.courseChapters.courseChaptersError = null;
       })
       .addCase(
         fetchCourseChapters.fulfilled,
-        (state, action: PayloadAction<CourseDocument[]>) => {
+        (state, action) => {
+          if (state.courseChapters.courseId !== action.meta.arg) return;
           state.courseChapters.courseChaptersLoading = false;
           state.courseChapters.data = JSON.parse(
             JSON.stringify(action.payload)
@@ -434,18 +449,28 @@ const courseSlice = createSlice({
       )
       .addCase(
         fetchCourseChapters.rejected,
-        (state, action: PayloadAction<any>) => {
+        (state, action) => {
+          if (state.courseChapters.courseId !== action.meta.arg) return;
           state.courseChapters.courseChaptersLoading = false;
           state.courseChapters.courseChaptersError = action.payload;
         }
       )
-      .addCase(fetchChaptersContent.pending, (state) => {
+      .addCase(fetchChaptersContent.pending, (state, action) => {
+        state.chaptersContent.courseId = action.meta.arg.courseId;
+        state.chaptersContent.chapterOrder = action.meta.arg.chapterOrder;
+        state.chaptersContent.data = null;
         state.chaptersContent.chaptersContentLoading = true;
         state.chaptersContent.chaptersContentError = null;
       })
       .addCase(
         fetchChaptersContent.fulfilled,
-        (state, action: PayloadAction<CourseDocument[]>) => {
+        (state, action) => {
+          if (
+            state.chaptersContent.courseId !== action.meta.arg.courseId ||
+            state.chaptersContent.chapterOrder !== action.meta.arg.chapterOrder
+          ) {
+            return;
+          }
           state.chaptersContent.chaptersContentLoading = false;
           state.chaptersContent.data = JSON.parse(
             JSON.stringify(action.payload)
@@ -454,7 +479,13 @@ const courseSlice = createSlice({
       )
       .addCase(
         fetchChaptersContent.rejected,
-        (state, action: PayloadAction<any>) => {
+        (state, action) => {
+          if (
+            state.chaptersContent.courseId !== action.meta.arg.courseId ||
+            state.chaptersContent.chapterOrder !== action.meta.arg.chapterOrder
+          ) {
+            return;
+          }
           state.chaptersContent.chaptersContentLoading = false;
           state.chaptersContent.chaptersContentError = action.payload;
         }
@@ -500,6 +531,6 @@ const courseSlice = createSlice({
   },
 });
 
-export const { toggleCourseStatus } = courseSlice.actions;
+export const { clearCourseStudyData, setCourseStatus } = courseSlice.actions;
 
 export default courseSlice.reducer;

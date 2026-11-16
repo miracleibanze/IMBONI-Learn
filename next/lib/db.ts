@@ -1,17 +1,27 @@
 import mongoose from "mongoose";
-import { Content } from "@/lib/models/Content";
-import { Chapter } from "@/lib/models/Course";
+
+let connectionPromise: Promise<typeof mongoose> | null = null;
 
 export async function connectDB() {
-  if (mongoose.connection.readyState >= 1) {
-    // console.log("✅ Already connected to MongoDB");
-    return;
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error("MONGODB_URI is not configured");
   }
 
-  try {
-    await mongoose.connect(process.env.MONGODB_URI as string);
-    // console.log("✅ Connected to MongoDB");
-  } catch (error) {
-    // console.log("❌ MongoDB connection error:", error);
+  if (mongoose.connection.readyState === 1) {
+    return mongoose;
   }
+
+  if (mongoose.connection.readyState === 0) {
+    connectionPromise = null;
+  }
+
+  if (!connectionPromise) {
+    connectionPromise = mongoose.connect(uri).catch((error) => {
+      connectionPromise = null;
+      throw error;
+    });
+  }
+
+  return connectionPromise;
 }

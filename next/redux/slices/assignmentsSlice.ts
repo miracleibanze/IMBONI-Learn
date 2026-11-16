@@ -26,6 +26,7 @@ export interface MutableAssignment {
   };
   courseId: string; // Simplified courseId type
   isClosed: boolean;
+  showMarks?: boolean;
   questions?: IAnswerQuestion[];
   codeInstructions?: string;
   marks?: [{ id: string; name: string; marks: string }];
